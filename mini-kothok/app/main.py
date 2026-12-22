@@ -61,7 +61,8 @@ async def login(body: Login, response: Response) -> dict[str, str]:
     if workspace_id is None:
         raise HTTPException(404, "Unknown workspace")
     response.set_cookie(
-        security.COOKIE, security.make_token(workspace_id), httponly=True, samesite="lax"
+        security.COOKIE, security.make_token(workspace_id), httponly=True, samesite="lax",
+        secure=os.environ.get("SECURE_COOKIE") == "1",
     )
     return {"workspace_id": str(workspace_id)}
 
