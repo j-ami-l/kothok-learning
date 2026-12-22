@@ -1,8 +1,50 @@
 name: mini-kothok
 
 services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg17-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mini
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${ADMIN_PASSWORD:?copy .env.example to .env}
+      APP_PASSWORD: ${APP_PASSWORD:?copy .env.example to .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # TCP, so it stays unhealthy until the init script finishes
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U admin -d mini"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    mem_limit: 256m
+
+  # Runs once, then stops
+  migrate:
+    build: .
+    command: ["python", "migrate.py"]
+    environment:
+      ADMIN_DATABASE_URL: postgresql://admin:${ADMIN_PASSWORD}@db:5432/mini
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     build: .
-    ports:
-      - "127.0.0.1:8100:8000"
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://app:${APP_PASSWORD}@db:5432/mini
+      SESSION_SECRET: ${SESSION_SECRET:?copy .env.example to .env}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     mem_limit: 256m
+
+volumes:
+  db-data:

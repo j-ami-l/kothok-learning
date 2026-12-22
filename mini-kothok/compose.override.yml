@@ -1,0 +1,8 @@
+# Laptop only (loaded automatically)
+services:
+  db:
+    ports: ["127.0.0.1:55432:5432"]
+  api:
+    ports: ["127.0.0.1:8100:8000"]
+    volumes: ["./app:/srv/app"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
