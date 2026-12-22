@@ -1,0 +1,8 @@
+name: mini-kothok
+
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8100:8000"
+    mem_limit: 256m
