@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>mini-kothok</title>
+<style>
+  body { font: 16px/1.6 system-ui, "Noto Sans Bengali", sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+  textarea, input { width: 100%; box-sizing: border-box; padding: .5rem; margin: .25rem 0; font: inherit; }
+  button, select { padding: .4rem .8rem; font: inherit; }
+  li { margin: .4rem 0; } small { color: #555; }
+</style>
+<h1>mini-kothok</h1>
+<select id="shop"><option>red-shop<option>blue-shop<option>demo-bank</select>
+<h2>Sources</h2>
+<form id="add"><input id="title" placeholder="Title" required>
+<textarea id="body" rows="3" placeholder="Business text" required></textarea><button>Add</button></form>
+<ul id="sources"></ul>
+<h2>Chat</h2>
+<ol id="chat"></ol>
+<form id="ask"><input id="question" placeholder="Ask in Bangla or English" required><button>Send</button></form>
+<script>
+const $ = (id) => document.getElementById(id);
+const post = (url, data) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data ?? {}) });
+let socket, reply;
+
+async function login() {
+  await post("/login", { workspace: $("shop").value });
+  socket?.close();
+  socket = new WebSocket(`ws://${location.host}/ws/chat`);
+  socket.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    if (msg.type === "delta") reply.append(msg.text);
+    if (msg.type === "done") {
+      const note = document.createElement("small");
+      note.textContent = ` [${msg.outcome}] ${msg.sources.join(", ")} ${JSON.stringify(msg.timings)}`;
+      reply.append(note);
+    }
+  };
+  $("chat").replaceChildren();
+  await load();
+}
+async function load() {
+  const rows = await (await fetch("/sources")).json();
+  $("sources").replaceChildren(...rows.map((row) => {
+    const item = document.createElement("li");
+    // textContent, never innerHTML: business text is untrusted
+    item.textContent = `${row.title} (${row.status}) `;
+    const button = document.createElement("button");
+    button.textContent = "Approve";
+    button.onclick = () => post(`/sources/${row.id}/approve`).then(load);
+    item.append(button);
+    return item;
+  }));
+  if (rows.some((row) => row.status === "pending" || row.status === "processing")) setTimeout(load, 1500);
+}
+$("shop").onchange = login;
+$("add").onsubmit = async (event) => { event.preventDefault(); await post("/sources", { title: $("title").value, body: $("body").value }); event.target.reset(); load(); };
+$("ask").onsubmit = (event) => {
+  event.preventDefault();
+  const asked = document.createElement("li"); asked.textContent = $("question").value;
+  reply = document.createElement("li");
+  $("chat").append(asked, reply);
+  socket.send(JSON.stringify({ text: $("question").value }));
+  event.target.reset();
+};
+login();
+</script>
+</html>

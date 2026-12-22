@@ -1,18 +1,22 @@
 """mini-kothok API."""
 
+import logging
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 
 from arq import create_pool
 from arq.connections import RedisSettings
-from fastapi import Depends, FastAPI, HTTPException, Response
-from pydantic import BaseModel, Field
+from fastapi import Depends, FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field, ValidationError
 
-from app import db, security
+from app import answers, db, security
 
+log = logging.getLogger("uvicorn.error")
 Workspace = Annotated[UUID, Depends(security.current_workspace)]
 
 
@@ -35,6 +39,15 @@ class Login(BaseModel):
 class SourceIn(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     body: str = Field(min_length=1, max_length=100_000)
+
+
+class Question(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.get("/")
+async def page() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("static") / "index.html")
 
 
 @app.get("/health")
@@ -84,3 +97,39 @@ async def approve_source(source_id: UUID, workspace_id: Workspace) -> dict[str, 
     if not rows:
         raise HTTPException(404, "No text to approve yet")
     return {"approved_chunks": len(rows)}
+
+
+@app.websocket("/ws/chat")
+async def chat(websocket: WebSocket) -> None:
+    # Browsers do not apply CORS to WebSockets, so check the page's address here
+    if websocket.headers.get("origin") != os.environ["PAGE_ORIGIN"]:
+        await websocket.close(1008)
+        return
+    workspace_id = security.read_token(websocket.cookies.get(security.COOKIE))
+    if workspace_id is None:
+        await websocket.close(4401)
+        return
+    await websocket.accept()
+    try:
+        while True:
+            try:
+                question = Question.model_validate_json(await websocket.receive_text())
+            except ValidationError:
+                await websocket.send_json({"type": "error", "message": "Bad message"})
+                continue
+            try:
+                result = await answers.answer(workspace_id, question.text)
+                async for word in result.words:
+                    await websocket.send_json({"type": "delta", "text": word})
+                await websocket.send_json({
+                    "type": "done", "outcome": result.outcome,
+                    "sources": result.sources, "timings": result.timings,
+                })
+            except WebSocketDisconnect:
+                raise
+            except Exception:
+                # One failed answer must not close the chat
+                log.exception("answer failed")
+                await websocket.send_json({"type": "error", "message": "Answer failed"})
+    except WebSocketDisconnect:
+        pass

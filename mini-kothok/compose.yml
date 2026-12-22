@@ -50,6 +50,8 @@ services:
       DATABASE_URL: postgresql://app:${APP_PASSWORD}@db:5432/mini
       REDIS_URL: redis://redis:6379/0
       SESSION_SECRET: ${SESSION_SECRET:?copy .env.example to .env}
+      PAGE_ORIGIN: http://localhost:8100
+      FAKE_LLM_MS: ${FAKE_LLM_MS:-400}
     depends_on:
       redis:
         condition: service_healthy
