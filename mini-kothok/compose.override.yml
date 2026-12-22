@@ -9,3 +9,10 @@ services:
   worker:
     volumes: ["./app:/srv/app"]
     command: ["arq", "app.worker.WorkerSettings", "--watch", "app"]
+  # Plays a customer's website, on another address
+  demo-site:
+    build: .
+    command: ["python", "-m", "http.server", "8101", "--directory", "demo-site"]
+    ports: ["127.0.0.1:8101:8101"]
+    volumes: ["./demo-site:/srv/demo-site"]
+    mem_limit: 64m

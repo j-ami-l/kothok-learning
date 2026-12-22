@@ -1,7 +1,7 @@
 """mini-kothok API."""
 
-import logging
 import os
+import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -10,13 +10,12 @@ from uuid import UUID
 
 from arq import create_pool
 from arq.connections import RedisSettings
-from fastapi import Depends, FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Response, WebSocket
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
-from app import answers, db, knowledge, security, testing
+from app import chat, db, knowledge, security, testing
 
-log = logging.getLogger("uvicorn.error")
 Workspace = Annotated[UUID, Depends(security.current_workspace)]
 
 
@@ -41,8 +40,8 @@ class SourceIn(BaseModel):
     body: str = Field(min_length=1, max_length=100_000)
 
 
-class Question(BaseModel):
-    text: str = Field(min_length=1, max_length=2000)
+class WidgetIn(BaseModel):
+    allowed_origin: str = Field(pattern=r"^https?://[^/]+$")
 
 
 @app.get("/")
@@ -131,8 +130,39 @@ async def reviewer_approve(number: int, workspace_id: Workspace) -> dict[str, in
     return await knowledge.reviewer_approve(workspace_id, number)
 
 
+@app.get("/widget.js")
+async def widget_script() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("static") / "widget.js")
+
+
+@app.post("/widget", status_code=201)
+async def create_widget(body: WidgetIn, workspace_id: Workspace) -> dict[str, str]:
+    key = secrets.token_urlsafe(12)
+    async with db.tenant_session(workspace_id) as conn:
+        await conn.execute(
+            "INSERT INTO widget (public_key, workspace_id, allowed_origin) VALUES ($1, $2, $3)",
+            key, workspace_id, body.allowed_origin,
+        )
+    return {"key": key, "embed": f'<script src="http://localhost:8100/widget.js" data-key="{key}"></script>'}
+
+
+@app.get("/inbox")
+async def inbox(workspace_id: Workspace) -> dict[str, object]:
+    """What the owner should look at. Test chats are not customers, so they are left out."""
+    async with db.tenant_session(workspace_id) as conn:
+        tickets = await conn.fetch("SELECT id, name, phone, issue, status FROM handoff ORDER BY created_at DESC")
+        unanswered = await conn.fetch(
+            "SELECT m.question, count(*) AS times FROM message m"
+            " JOIN conversation c ON c.id = m.conversation_id"
+            " WHERE m.outcome = 'not_sure' AND c.channel <> 'test'"
+            " GROUP BY m.question ORDER BY times DESC LIMIT 20"
+        )
+        chats = await conn.fetchval("SELECT count(*) FROM conversation WHERE channel <> 'test'")
+    return {"chats": chats, "handoffs": [dict(r) for r in tickets], "unanswered": [dict(r) for r in unanswered]}
+
+
 @app.websocket("/ws/chat")
-async def chat(websocket: WebSocket) -> None:
+async def dashboard_chat(websocket: WebSocket) -> None:
     # Browsers do not apply CORS to WebSockets, so check the page's address here
     if websocket.headers.get("origin") != os.environ["PAGE_ORIGIN"]:
         await websocket.close(1008)
@@ -141,29 +171,14 @@ async def chat(websocket: WebSocket) -> None:
     if workspace_id is None:
         await websocket.close(4401)
         return
-    await websocket.accept()
-    try:
-        while True:
-            try:
-                question = Question.model_validate_json(await websocket.receive_text())
-            except ValidationError:
-                await websocket.send_json({"type": "error", "message": "Bad message"})
-                continue
-            try:
-                # Read per question, so a publish applies in the middle of a chat
-                release, vertical = await knowledge.live_policy(workspace_id)
-                result = await answers.answer(workspace_id, question.text, app.state.queue, release, vertical)
-                async for word in result.words:
-                    await websocket.send_json({"type": "delta", "text": word})
-                await websocket.send_json({
-                    "type": "done", "outcome": result.outcome,
-                    "sources": result.sources, "timings": result.timings,
-                })
-            except WebSocketDisconnect:
-                raise
-            except Exception:
-                # One failed answer must not close the chat
-                log.exception("answer failed")
-                await websocket.send_json({"type": "error", "message": "Answer failed"})
-    except WebSocketDisconnect:
-        pass
+    await chat.serve(websocket, app.state.queue, workspace_id, "test")
+
+
+@app.websocket("/ws/widget")
+async def widget_chat(websocket: WebSocket, key: str = "") -> None:
+    async with db.plain_session() as conn:
+        widget = await conn.fetchrow("SELECT * FROM resolve_widget($1)", key)
+    if widget is None or websocket.headers.get("origin") != widget["allowed_origin"]:
+        await websocket.close(1008)
+        return
+    await chat.serve(websocket, app.state.queue, widget["workspace_id"], "widget_chat")
