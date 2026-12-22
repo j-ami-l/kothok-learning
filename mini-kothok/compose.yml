@@ -20,6 +20,19 @@ services:
       retries: 15
     mem_limit: 256m
 
+  redis:
+    image: redis:8.12.2-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    mem_limit: 64m
+
   # Runs once, then stops
   migrate:
     build: .
@@ -35,8 +48,11 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://app:${APP_PASSWORD}@db:5432/mini
+      REDIS_URL: redis://redis:6379/0
       SESSION_SECRET: ${SESSION_SECRET:?copy .env.example to .env}
     depends_on:
+      redis:
+        condition: service_healthy
       migrate:
         condition: service_completed_successfully
     healthcheck:
@@ -46,5 +62,27 @@ services:
       retries: 10
     mem_limit: 256m
 
+  # Same image as api, different command
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["arq", "app.worker.WorkerSettings"]
+    environment:
+      DATABASE_URL: postgresql://app:${APP_PASSWORD}@db:5432/mini
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "arq", "--check", "app.worker.WorkerSettings"]
+      interval: 30s
+      start_interval: 3s
+      start_period: 15s
+      timeout: 10s
+    mem_limit: 256m
+
 volumes:
   db-data:
+  redis-data:
