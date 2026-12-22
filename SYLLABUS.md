@@ -1,112 +1,126 @@
-# Syllabus
+# Syllabus: the complete Kothok
 
-**Written:** 2026-12-23, from Kothok `dev` at commit `78351c9`.
+**Written:** 2026-12-23. This guide teaches Kothok as the **finished product**: all features F0 to F12, voice, and deployment.
 
 ## 1. How this order was chosen
 
-First the real project was read: code, 26 decision records, requirements, 45 GitHub issues and the commit history. Then one question set the order:
+First the real project was read: code, 26 decision records, requirements, GitHub issues and history. Then one question set the order:
 
 > **What must you already know before this part makes sense?**
 
 ```
- Part 0  Big picture        "What are we building?"
+ Part 0  Big picture          "What are we building?"
     │
- Part 1  Planning + Git     "How does an idea become an issue, then code?"
+ Part 1  Planning and Git     "How does an idea become an issue, then code?"
     │
- Part 2  Docker             "How does it all start with one command?"
+ Part 2  Docker               "How does it all start with one command?"
     │
- Part 3  Backend            "How does one request travel safely?"
+ Part 3  Backend              "How does one request travel safely?"
     │
- Part 4  Knowledge in       "How does a PDF become searchable text?"
+ Part 4  Knowledge in         "How does a website become approved knowledge?"
     │
- Part 5  Answers out        "How does a question become a true answer?"
+ Part 5  Answers out          "How does a question become a true answer?"
     │
- Part 6  Latency            "How do we make it fast, and prove it?"
+ Part 6  Latency              "How do we make it fast, and prove it?"
     │
- Part 7  Frontend           "What does the user see?"
+ Part 7  Verification         "How do we prove the agent is right?"
     │
- Part 8  Quality            "How do we know it is correct?"
+ Part 8  Reaching customers   "How do real people use it, and how does it stay right?"
     │
- Part 9  Whole system       "Now put everything together."
+ Part 9  Ship it              "How does the whole system stay safe and alive?"
 ```
 
-Why this order works:
+- It follows **one piece of data**: a website goes in (Part 4), an answer comes out (Part 5), it is proved right (Part 7), a customer hears it (Part 8).
+- Speed comes **after** correctness. The task list does the same: F4-4 (measure) comes before F4-5 (make faster).
+- System design comes **near the end**, when you have already touched every box in the diagram.
 
-- It follows **one piece of data**: a document goes in (Part 4), an answer comes out (Part 5).
-- It is close to **the order the team built it** (F0 → F1 and F2 → F4 → F5), so the Git history matches the lessons.
-- Speed comes **after** correctness. The project does the same: F4-4 (measure) comes before F4-5 (make faster).
-- System design is **last**, because now every box in the diagram is something you have already touched.
+## 2. The two labels
 
-## 2. Every lesson has the same shape
+| Label | Meaning |
+|---|---|
+| 🧱 | The code is in `../kothok` today. The lesson links to it |
+| 📐 | Taught from the design: SRS, architecture and ADRs. The final file names may differ |
+
+Both are taught fully. The label only tells you whether to look for a file.
+
+## 3. Every lesson has the same shape
 
 ```
- What ──► Why ──► Picture ──► Step by step ──► In real Kothok ──► Practice ──► Check yourself ──► Summary
+ What ──► Why ──► Picture ──► Step by step ──► In Kothok ──► Practice ──► Check yourself ──► Summary
 ```
 
-Practice has three levels: 🟢 basic (follow it) · 🟡 medium (change it) · 🔴 deep (design, break or measure it).
+Practice levels: 🟢 basic (follow it) · 🟡 medium (change it) · 🔴 deep (design, break or measure it).
 
-## 3. The lessons
+## 4. The lessons
 
-| # | Lesson | Feature | Practice |
-|---|---|---|---|
-| | **Part 0: Big picture** | | |
-| 01 | [What is Kothok?](lessons/part-0-big-picture/01-what-is-kothok.md) | all | on paper |
-| 02 | [How programs talk](lessons/part-0-big-picture/02-how-programs-talk.md) | F0 | terminal |
-| 03 | [Kothok today: real, fake, planned](lessons/part-0-big-picture/03-kothok-today.md) | all | reading code |
-| | **Part 1: Planning and Git** | | |
-| 04 | [From idea to issue](lessons/part-1-planning/04-from-idea-to-issue.md) | process | on paper |
-| 05 | [The issue sequence](lessons/part-1-planning/05-issue-sequence.md) | process | `05-issues` |
-| 06 | [Git, step by step](lessons/part-1-planning/06-git.md) | F0-1 | git playground |
-| | **Part 2: Docker** | | |
-| 07 | [Docker basics](lessons/part-2-docker/07-docker-basics.md) | F0-2 | mini step 1 |
-| 08 | [Docker Compose](lessons/part-2-docker/08-compose.md) | F0-2 | mini step 2 |
-| 09 | [Kothok's Docker, line by line](lessons/part-2-docker/09-kothok-docker-tour.md) | F0-2 | reading, breaking |
-| | **Part 3: Backend** | | |
-| 10 | [Async: waiting without blocking](lessons/part-3-backend/10-async.md) | F0-9 | `10-async` |
-| 11 | [The path of one request](lessons/part-3-backend/11-request-path.md) | F0-4 | mini step 2 |
-| 12 | [Database and migrations](lessons/part-3-backend/12-database-migrations.md) | F0-3 | mini step 2 |
-| 13 | [Tenant isolation with RLS](lessons/part-3-backend/13-tenant-isolation.md) | F0-5 | mini step 2 |
-| 14 | [Sign-in, sessions, CSRF, roles](lessons/part-3-backend/14-auth.md) | F1 | `14-auth` |
-| | **Part 4: Knowledge in** | | |
-| 15 | [Uploads and file storage](lessons/part-4-knowledge/15-uploads-storage.md) | F2-3 | `15-uploads` |
-| 16 | [Background jobs](lessons/part-4-knowledge/16-background-jobs.md) | F2-3 | `16-jobs`, mini step 3 |
-| 17 | [Parsing and Bangla text](lessons/part-4-knowledge/17-parsing-bangla.md) | F2-3 | `17-bangla` |
-| 18 | [Chunking](lessons/part-4-knowledge/18-chunking.md) | F2-5 | `18-chunking` |
-| | **Part 5: Answers out** | | |
-| 19 | [Hybrid search](lessons/part-5-answers/19-hybrid-search.md) | F4-1, F4-2 | `19-search`, mini step 4 |
-| 20 | [Grounded answers and "not sure"](lessons/part-5-answers/20-grounded-answers.md) | F4-3, F0-7 | `20-prompt` |
-| 21 | [Streaming chat](lessons/part-5-answers/21-streaming-chat.md) | F0-10, F4-7 | mini step 4 |
-| 22 | [Agent versions and knowledge releases](lessons/part-5-answers/22-versions-releases.md) | F5, F3-6 | `22-releases` |
-| | **Part 6: Latency** | | |
-| 23 | [Measure first: p50, p95, budgets](lessons/part-6-latency/23-measuring.md) | F4-4 | `23-latency` |
-| 24 | [Parallel work](lessons/part-6-latency/24-parallel.md) | F4-5 | `10-async` 🔴 |
-| 25 | [Cache, fact lookup, reranker](lessons/part-6-latency/25-cache-facts-rerank.md) | F4-5, F4-6 | `25-cache`, mini step 5 |
-| | **Part 7: Frontend** | | |
-| 26 | [Next.js, two languages, typed client](lessons/part-7-frontend/26-frontend.md) | F0-6, F0-8 | `26-i18n` |
-| 27 | [Bundle size](lessons/part-7-frontend/27-bundle-size.md) | F8 | `27-bundle` |
-| | **Part 8: Quality** | | |
-| 28 | [Tests and CI](lessons/part-8-quality/28-tests-ci.md) | F0-3 | mini tests |
-| 29 | [Benchmark and verification](lessons/part-8-quality/29-verification.md) | F6, F7, F11 | `29-readiness` |
-| | **Part 9: The whole system** | | |
-| 30 | [System design, all together](lessons/part-9-system/30-system-design.md) | all | on paper |
-| 31 | [Security as one picture](lessons/part-9-system/31-security.md) | all | `31-ssrf` |
-| 32 | [Voice](lessons/part-9-system/32-voice.md) | F9 | budget sums |
-| 33 | [Deployment and operations](lessons/part-9-system/33-deployment.md) | REL | backup drill |
-| 34 | [What is still to build, and how](lessons/part-9-system/34-still-to-build.md) | F3, F6–F12 | mini design |
-| 35 | [Final project](lessons/part-9-system/35-final-project.md) | all | build a feature |
+| # | Lesson | Feature | Label | Practice |
+|---|---|---|---|---|
+| | **Part 0: Big picture** | | | |
+| 01 | [What is Kothok?](lessons/part-0-big-picture/01-what-is-kothok.md) | all | 📐 | on paper |
+| 02 | [How programs talk](lessons/part-0-big-picture/02-how-programs-talk.md) | F0 | 🧱 | terminal |
+| 03 | [A tour of the finished Kothok](lessons/part-0-big-picture/03-tour-of-finished-kothok.md) | all | 📐 | on paper |
+| | **Part 1: Planning and Git** | | | |
+| 04 | [From idea to issue](lessons/part-1-planning/04-from-idea-to-issue.md) | process | 🧱 | on paper |
+| 05 | [The issue sequence, F0 to v1.1](lessons/part-1-planning/05-issue-sequence.md) | process | 🧱 | `issues` |
+| 06 | [Git, step by step](lessons/part-1-planning/06-git.md) | F0-1 | 🧱 | git playground |
+| | **Part 2: Docker** | | | |
+| 07 | [Docker basics](lessons/part-2-docker/07-docker-basics.md) | F0-2 | 🧱 | mini step 1 |
+| 08 | [Docker Compose](lessons/part-2-docker/08-compose.md) | F0-2 | 🧱 | mini step 2 |
+| 09 | [Kothok's Docker, line by line](lessons/part-2-docker/09-kothok-docker-tour.md) | F0-2 | 🧱 | break it |
+| | **Part 3: Backend** | | | |
+| 10 | [Async: waiting without blocking](lessons/part-3-backend/10-async.md) | F0-9 | 🧱 | `async` |
+| 11 | [The path of one request](lessons/part-3-backend/11-request-path.md) | F0-4 | 🧱 | mini step 2 |
+| 12 | [Database and migrations](lessons/part-3-backend/12-database-migrations.md) | F0-3 | 🧱 | mini step 2 |
+| 13 | [Tenant isolation with RLS](lessons/part-3-backend/13-tenant-isolation.md) | F0-5 | 🧱 | mini step 2 |
+| 14 | [Sign-in, sessions, CSRF, roles](lessons/part-3-backend/14-auth.md) | F1 | 🧱 | `auth` |
+| | **Part 4: Knowledge in** | | | |
+| 15 | [Uploads and file storage](lessons/part-4-knowledge/15-uploads-storage.md) | F2-3 | 🧱 | `uploads` |
+| 16 | [Background jobs](lessons/part-4-knowledge/16-background-jobs.md) | F2-3 | 🧱 | `jobs`, mini step 3 |
+| 17 | [Parsing and Bangla text](lessons/part-4-knowledge/17-parsing-bangla.md) | F2-3 | 🧱 | `bangla` |
+| 18 | [The crawler and the SSRF guard](lessons/part-4-knowledge/18-crawler.md) | F2-4 | 📐 | `crawler` |
+| 19 | [Chunking](lessons/part-4-knowledge/19-chunking.md) | F2-5 | 🧱 | `chunking` |
+| 20 | [Facts: extract, missing, conflicting](lessons/part-4-knowledge/20-facts.md) | F3-2, F3-3 | 📐 | `facts`, mini step 6 |
+| 21 | [Approval and knowledge releases](lessons/part-4-knowledge/21-approval-releases.md) | F3-4 to F3-6 | 📐 | `releases`, mini step 6 |
+| | **Part 5: Answers out** | | | |
+| 22 | [Hybrid search](lessons/part-5-answers/22-hybrid-search.md) | F4-1, F4-2 | 🧱 | `search`, mini step 4 |
+| 23 | [Grounded answers and "not sure"](lessons/part-5-answers/23-grounded-answers.md) | F4-3, F11-4 | 🧱 | `prompt` |
+| 24 | [Streaming chat](lessons/part-5-answers/24-streaming-chat.md) | F0-10, F4-7 | 🧱 | mini step 4 |
+| 25 | [Agent builder, packs and versions](lessons/part-5-answers/25-agent-builder.md) | F5 | 🧱 | mini step 6 |
+| | **Part 6: Latency** | | | |
+| 26 | [Measure first: p50, p95, budgets](lessons/part-6-latency/26-measuring.md) | F4-4 | 🧱 | `latency` |
+| 27 | [Parallel work](lessons/part-6-latency/27-parallel.md) | F4-5 | 🧱 | `async` 🔴 |
+| 28 | [Cache, fact lookup, reranker](lessons/part-6-latency/28-cache-facts-rerank.md) | F4-5, F4-6 | 🧱 | `cache`, mini step 5 |
+| | **Part 7: Verification** | | | |
+| 29 | [The Bangla benchmark: choosing models](lessons/part-7-verification/29-benchmark.md) | F11 | 🧱 | `benchmark` |
+| 30 | [Scenarios and simulated callers](lessons/part-7-verification/30-test-callers.md) | F6 | 📐 | mini step 7 |
+| 31 | [Grading the answers](lessons/part-7-verification/31-grading.md) | F7-1, F7-2 | 📐 | `grading` |
+| 32 | [Readiness Score, gates, report](lessons/part-7-verification/32-readiness-score.md) | F7-3 to F7-5 | 📐 | `readiness`, mini step 7 |
+| | **Part 8: Reaching customers** | | | |
+| 33 | [The dashboard: Next.js, bn/en, typed client](lessons/part-8-customers/33-dashboard.md) | F0-6, F0-8 | 🧱 | `i18n` |
+| 34 | [The chat widget](lessons/part-8-customers/34-widget.md) | F8-1, F8-2 | 📐 | mini step 8 |
+| 35 | [Bundle size and Shadow DOM](lessons/part-8-customers/35-bundle-size.md) | F8-3 | 📐 | `bundle` |
+| 36 | [Voice: from sound to answer to sound](lessons/part-8-customers/36-voice-pipeline.md) | F9-1 | 📐 | `voice` |
+| 37 | [Voice turns, interruptions, tokens](lessons/part-8-customers/37-voice-turns.md) | F9-1, F9-2 | 📐 | `voice` 🔴 |
+| 38 | [Conversations and human handoff](lessons/part-8-customers/38-conversations-handoff.md) | F10 | 📐 | `handoff`, mini step 8 |
+| 39 | [Change monitoring and retesting](lessons/part-8-customers/39-change-monitoring.md) | F12 | 📐 | `changes`, mini step 9 |
+| | **Part 9: Ship it** | | | |
+| 40 | [Tests and CI](lessons/part-9-ship/40-tests-ci.md) | F0-3 | 🧱 | mini tests |
+| 41 | [Security as one picture](lessons/part-9-ship/41-security.md) | all | 📐 | attack mini-kothok |
+| 42 | [System design, all together](lessons/part-9-ship/42-system-design.md) | all | 📐 | on paper |
+| 43 | [Deployment: VPS, HTTPS, Vercel](lessons/part-9-ship/43-deployment.md) | REL-1 | 📐 | production Compose |
+| 44 | [Operations: backup, load test, incidents](lessons/part-9-ship/44-operations.md) | REL-2 to REL-4 | 📐 | backup drill |
+| 45 | [Final project](lessons/part-9-ship/45-final-project.md) | all | — | build a feature |
 
-## 4. Kothok features and where you learn them
+## 5. mini-kothok: the same product, small
 
-| Feature | Lessons | Feature | Lessons |
-|---|---|---|---|
-| F0 Foundation | 06–13, 21, 26 | F7 Grading, Readiness | 29 |
-| F1 Auth, workspaces | 14 | F8 Chat widget | 21, 27, 34 |
-| F2 Sources | 15–18 | F9 Voice | 32 |
-| F3 Facts, approval | 22, 34 | F10 Conversations, handoff | 34 |
-| F4 Answer Engine | 19–21, 23–25 | F11 Benchmark | 29 |
-| F5 Agent builder | 22 | F12 Change monitoring | 34 |
-| F6 Test runs | 29 | REL Release | 33 |
+```
+ 1 api ─► 2 database + RLS ─► 3 worker ─► 4 search + chat ─► 5 cache + timing
+                                                                   │
+ 9 change + retest ◄─ 8 widget + handoff ◄─ 7 test runs + score ◄─ 6 facts + approval + versions
+```
 
-## 5. Suggested speed
+Each step is a Git tag (`mini-step-1` to `mini-step-9`), so you can see exactly what each step added.
 
-One lesson takes 30–90 minutes. Parts 0–2 fit in one week, Parts 3–4 in the next, Parts 5–6 in the third, and Parts 7–9 in the fourth. Slower is fine. If you only have one day, read 01, 03, 08, 13, 20, 24 and 30.
+## 6. Suggested speed
+
+One lesson takes 30 to 90 minutes. Two parts a week is a good speed. If you only have one day, read 01, 03, 08, 13, 21, 23, 27, 32 and 42.

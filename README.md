@@ -1,7 +1,7 @@
 # Kothok Learning Project
 
-Learn the whole **Kothok** project, from "what is a server?" to "why is the answer fast and safe?".
-Everything here explains the real code in [`../kothok`](../kothok/README.md). You can break anything in this folder. It never touches the real project.
+Learn the **complete, finished Kothok**, from "what is a server?" to "why is the answer fast and safe?".
+Lessons link to the real code in [`../kothok`](../kothok/README.md), and use its design documents for parts that have no code yet. You can break anything in this folder. It never touches the real project.
 
 ## How the folder works
 
@@ -12,11 +12,11 @@ Everything here explains the real code in [`../kothok`](../kothok/README.md). Yo
 
 | Folder | What is inside |
 |---|---|
-| [SYLLABUS.md](SYLLABUS.md) | The full plan: 35 lessons in 10 parts, and why they are in this order |
+| [SYLLABUS.md](SYLLABUS.md) | The full plan: 45 lessons in 10 parts, and why they are in this order |
 | [PROGRESS.md](PROGRESS.md) | Your checklist. Tick a box when you can *explain* the lesson |
 | `lessons/` | The lessons, simple to deep |
 | `practice/` | Small coding exercises that check themselves |
-| [mini-kothok/](mini-kothok/README.md) | A small working copy of Kothok's ideas, built in 5 steps with Docker |
+| [mini-kothok/](mini-kothok/README.md) | A small working copy of Kothok's ideas, built in 9 steps with Docker |
 | `reference/` | [Words](reference/glossary.md) · [commands](reference/commands.md) · [every dependency and why](reference/dependencies.md) · [every decision and why](reference/decisions.md) · [when things break](reference/troubleshooting.md) |
 | [BUILD-LOG.md](BUILD-LOG.md) | What was done in this folder, why, and what went wrong |
 
