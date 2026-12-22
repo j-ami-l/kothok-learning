@@ -1,9 +1,10 @@
--- $1 question, $2 question vector. RLS limits the rows to one workspace.
+-- $1 question, $2 question vector, $3 knowledge release. RLS limits the rows to one workspace.
 WITH by_meaning AS (
     SELECT id, 1 - (embedding <=> $2::text::vector) AS cosine,
            row_number() OVER (ORDER BY embedding <=> $2::text::vector, id) AS rank
     FROM chunk
     WHERE review_status = 'approved'
+      AND release_from <= $3 AND (release_to IS NULL OR release_to > $3)
     ORDER BY rank LIMIT 20
 ),
 by_letters AS (
@@ -11,6 +12,7 @@ by_letters AS (
            row_number() OVER (ORDER BY word_similarity($1, content) DESC, id) AS rank
     FROM chunk
     WHERE review_status = 'approved' AND $1 <% content
+      AND release_from <= $3 AND (release_to IS NULL OR release_to > $3)
     ORDER BY rank LIMIT 20
 )
 SELECT c.source_id, s.title, c.content,

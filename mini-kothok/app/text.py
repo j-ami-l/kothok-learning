@@ -22,7 +22,7 @@ def chunk(title: str, body: str, max_chars: int = 400) -> list[str]:
             chunks.append(current)
             current = sentence
         else:
-            current = f"{current} {sentence}".strip()
+            current = f"{current}\n{sentence}".strip()
     if current:
         chunks.append(current)
     return [f"{clean(title)}\n{part}" for part in chunks]

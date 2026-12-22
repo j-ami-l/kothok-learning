@@ -15,6 +15,10 @@
 <form id="add"><input id="title" placeholder="Title" required>
 <textarea id="body" rows="3" placeholder="Business text" required></textarea><button>Add</button></form>
 <ul id="sources"></ul>
+<h2>Review</h2>
+<ul id="review"></ul>
+<h2>Versions</h2>
+<ul id="versions"></ul>
 <h2>Chat</h2>
 <ol id="chat"></ol>
 <form id="ask"><input id="question" placeholder="Ask in Bangla or English" required><button>Send</button></form>
@@ -40,14 +44,27 @@ async function login() {
   await load();
 }
 async function load() {
-  const rows = await (await fetch("/sources")).json();
+  const [rows, review, versions] = await Promise.all(["/sources", "/review", "/versions"].map(async (url) => (await fetch(url)).json()));
+  const line = (text) => Object.assign(document.createElement("li"), { textContent: text });
+  $("review").replaceChildren(
+    ...review.facts.map((f) => line(`${f.name} = ${f.value} (${f.review_status}, ${f.title})`)),
+    ...review.changes.map((c) => line(`Changed: ${c.name}: ${c.old} → ${c.new}`)),
+    ...review.conflicts.map((c) => line(`Conflict: ${c.map((x) => `${x.value} (${x.title})`).join(" or ")}`)),
+    ...review.missing.map((m) => line(`Missing: ${m}`)));
+  $("versions").replaceChildren(...versions.map((v) => {
+    const item = line(`Version ${v.number}, release ${v.release}: ${v.status} `);
+    const button = Object.assign(document.createElement("button"), { textContent: "Make live" });
+    button.onclick = async () => { const r = await post(`/versions/${v.number}/publish`); if (!r.ok) alert((await r.json()).detail); load(); };
+    if (v.status !== "live") item.append(button);
+    return item;
+  }));
   $("sources").replaceChildren(...rows.map((row) => {
     const item = document.createElement("li");
     // textContent, never innerHTML: business text is untrusted
     item.textContent = `${row.title} (${row.status}) `;
     const button = document.createElement("button");
     button.textContent = "Approve";
-    button.onclick = () => post(`/sources/${row.id}/approve`).then(load);
+    button.onclick = async () => { const r = await post(`/sources/${row.id}/approve`); if (!r.ok) alert((await r.json()).detail); load(); };
     item.append(button);
     return item;
   }));

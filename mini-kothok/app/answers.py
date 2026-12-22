@@ -48,11 +48,38 @@ async def _fake_llm(question: str, context: str) -> AsyncIterator[str]:
         yield word
 
 
-async def search(workspace_id: UUID, question: str) -> list[dict[str, object]]:
+async def search(workspace_id: UUID, question: str, release: int) -> list[dict[str, object]]:
     vector = text.vector_literal(text.embed(question))
     async with db.tenant_session(workspace_id) as conn:
         await conn.execute("SET LOCAL pg_trgm.word_similarity_threshold = 0.2")
-        return [dict(row) for row in await conn.fetch(SEARCH_SQL, question, vector)]
+        return [dict(row) for row in await conn.fetch(SEARCH_SQL, question, vector, release)]
+
+
+async def fact_lookup(workspace_id: UUID, question: str, release: int) -> tuple[str | None, list[str]] | None:
+    """Match a fact when every word of its name is in the question.
+
+    Returns None for no match, and (None, titles) when approved sources disagree.
+    """
+    async with db.tenant_session(workspace_id) as conn:
+        rows = await conn.fetch(
+            "SELECT f.name, f.value, s.title FROM fact f JOIN source s ON s.id = f.source_id"
+            " WHERE f.review_status = 'approved'"
+            " AND f.release_from <= $1 AND (f.release_to IS NULL OR f.release_to > $1)",
+            release,
+        )
+    asked = question.casefold()
+    found = [r for r in rows if all(word in asked for word in r["name"].casefold().split())]
+    if not found:
+        return None
+    values: dict[str, set[str]] = {}
+    for row in found:
+        values.setdefault(row["name"].casefold(), set()).add(row["value"])
+    if any(len(same) > 1 for same in values.values()):
+        return None, []
+    # The longest name is the most exact match
+    found.sort(key=lambda r: len(r["name"]), reverse=True)
+    found = [r for r in found if r["name"].casefold() == found[0]["name"].casefold()]
+    return f"{found[0]['name']}: {found[0]['value']}", [r["title"] for r in found]
 
 
 async def _keep(words: AsyncIterator[str], redis: Redis, key: str, titles: list[str]) -> AsyncIterator[str]:
@@ -64,7 +91,7 @@ async def _keep(words: AsyncIterator[str], redis: Redis, key: str, titles: list[
     await cache.put(redis, key, "".join(parts).strip(), titles)
 
 
-async def answer(workspace_id: UUID, question: str, redis: Redis, release: int = 1) -> Answer:
+async def answer(workspace_id: UUID, question: str, redis: Redis, release: int) -> Answer:
     question = text.clean(question)
     start = time.perf_counter()
     timings: dict[str, float] = {}
@@ -73,16 +100,25 @@ async def answer(workspace_id: UUID, question: str, redis: Redis, release: int =
         timings[name] = round((time.perf_counter() - start) * 1000, 1)
 
     key = cache.key(workspace_id, release, question)
-    # Start the search now; a cache hit cancels it
-    search_task = asyncio.create_task(search(workspace_id, question))
+    # Start all three now; the first good answer cancels the rest
+    fact_task = asyncio.create_task(fact_lookup(workspace_id, question, release))
+    search_task = asyncio.create_task(search(workspace_id, question, release))
     try:
         hit = await cache.get(redis, key)
         lap("cache_ms")
         if hit is not None:
             return Answer("cache_hit", _words(str(hit["reply"])), list(hit["sources"]), timings)
+        fact = await fact_task
+        lap("fact_ms")
+        if fact is not None and fact[0] is None:
+            # Never pick one of two different values
+            return Answer("not_sure", _words(not_sure_text(question)), timings=timings)
+        if fact is not None:
+            return Answer("fact_hit", _words(fact[0]), fact[1], timings)
         chunks = await search_task
         lap("search_ms")
     finally:
+        fact_task.cancel()
         search_task.cancel()
 
     # RRF only knows the order. These scores say if the best match is really related.

@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, HTTPException, Response, WebSocket, WebSoc
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ValidationError
 
-from app import answers, db, security
+from app import answers, db, knowledge, security
 
 log = logging.getLogger("uvicorn.error")
 Workspace = Annotated[UUID, Depends(security.current_workspace)]
@@ -88,15 +88,34 @@ async def list_sources(workspace_id: Workspace) -> list[dict[str, object]]:
     return [dict(row) for row in rows]
 
 
+@app.delete("/sources/{source_id}", status_code=204)
+async def delete_source(source_id: UUID, workspace_id: Workspace) -> None:
+    """Gone from every release at once, cached answers included."""
+    async with db.tenant_session(workspace_id) as conn:
+        if await conn.fetchval("DELETE FROM source WHERE id = $1 RETURNING id", source_id) is None:
+            raise HTTPException(404, "Source not found")
+    async for key in app.state.queue.scan_iter(f"mini:ans:{workspace_id}:*"):
+        await app.state.queue.delete(key)
+
+
+@app.get("/review")
+async def review(workspace_id: Workspace) -> dict[str, object]:
+    return await knowledge.review(workspace_id)
+
+
 @app.post("/sources/{source_id}/approve")
 async def approve_source(source_id: UUID, workspace_id: Workspace) -> dict[str, int]:
-    async with db.tenant_session(workspace_id) as conn:
-        rows = await conn.fetch(
-            "UPDATE chunk SET review_status = 'approved' WHERE source_id = $1 RETURNING id", source_id
-        )
-    if not rows:
-        raise HTTPException(404, "No text to approve yet")
-    return {"approved_chunks": len(rows)}
+    return await knowledge.approve(workspace_id, source_id)
+
+
+@app.get("/versions")
+async def list_versions(workspace_id: Workspace) -> list[dict[str, object]]:
+    return await knowledge.versions(workspace_id)
+
+
+@app.post("/versions/{number}/publish")
+async def publish(number: int, workspace_id: Workspace) -> dict[str, int]:
+    return await knowledge.make_live(workspace_id, number)
 
 
 @app.websocket("/ws/chat")
@@ -118,7 +137,9 @@ async def chat(websocket: WebSocket) -> None:
                 await websocket.send_json({"type": "error", "message": "Bad message"})
                 continue
             try:
-                result = await answers.answer(workspace_id, question.text, app.state.queue)
+                # Read per question, so a publish applies in the middle of a chat
+                release = await knowledge.live_release(workspace_id)
+                result = await answers.answer(workspace_id, question.text, app.state.queue, release)
                 async for word in result.words:
                     await websocket.send_json({"type": "delta", "text": word})
                 await websocket.send_json({

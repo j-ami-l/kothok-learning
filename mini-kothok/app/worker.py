@@ -7,7 +7,7 @@ from typing import Any
 from arq import Retry
 from arq.connections import RedisSettings
 
-from app import db, text
+from app import db, knowledge, text
 
 MAX_TRIES = 3
 
@@ -27,12 +27,20 @@ async def ingest_source(ctx: dict[str, Any], workspace_id: str, source_id: str) 
         # CPU work goes to a thread, so the event loop stays free
         rows = await asyncio.to_thread(_prepare, source["title"], source["body"])
         async with db.tenant_session(workspace_id) as conn:
-            # Delete first: running the job twice gives the same result
-            await conn.execute("DELETE FROM chunk WHERE source_id = $1", source_id)
+            # Delete first: running the job twice gives the same result.
+            # Only pending rows: approved ones belong to a release.
+            for table in ("chunk", "fact"):
+                await conn.execute(
+                    f"DELETE FROM {table} WHERE source_id = $1 AND review_status = 'pending'", source_id
+                )
             await conn.executemany(
                 "INSERT INTO chunk (workspace_id, source_id, content, embedding)"
                 " VALUES ($1, $2, $3, $4::text::vector)",
                 [(workspace_id, source_id, content, vector) for content, vector in rows],
+            )
+            await conn.executemany(
+                "INSERT INTO fact (workspace_id, source_id, name, value, snippet) VALUES ($1, $2, $3, $4, $5)",
+                [(workspace_id, source_id, *fact) for fact in knowledge.extract(source["body"])],
             )
             await conn.execute("UPDATE source SET status = 'done' WHERE id = $1", source_id)
         return len(rows)
