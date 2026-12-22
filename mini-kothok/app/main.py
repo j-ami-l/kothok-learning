@@ -118,7 +118,7 @@ async def chat(websocket: WebSocket) -> None:
                 await websocket.send_json({"type": "error", "message": "Bad message"})
                 continue
             try:
-                result = await answers.answer(workspace_id, question.text)
+                result = await answers.answer(workspace_id, question.text, app.state.queue)
                 async for word in result.words:
                     await websocket.send_json({"type": "delta", "text": word})
                 await websocket.send_json({

@@ -9,7 +9,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import UUID
 
-from app import db, text
+from redis.asyncio import Redis
+
+from app import cache, db, text
 
 SEARCH_SQL = Path(__file__).with_name("search.sql").read_text()
 MIN_COSINE = 0.35
@@ -53,15 +55,40 @@ async def search(workspace_id: UUID, question: str) -> list[dict[str, object]]:
         return [dict(row) for row in await conn.fetch(SEARCH_SQL, question, vector)]
 
 
-async def answer(workspace_id: UUID, question: str) -> Answer:
+async def _keep(words: AsyncIterator[str], redis: Redis, key: str, titles: list[str]) -> AsyncIterator[str]:
+    """Pass the words on, and save the full reply only when it finished."""
+    parts = []
+    async for word in words:
+        parts.append(word)
+        yield word
+    await cache.put(redis, key, "".join(parts).strip(), titles)
+
+
+async def answer(workspace_id: UUID, question: str, redis: Redis, release: int = 1) -> Answer:
     question = text.clean(question)
     start = time.perf_counter()
-    chunks = await search(workspace_id, question)
-    timings = {"search_ms": round((time.perf_counter() - start) * 1000, 1)}
+    timings: dict[str, float] = {}
+
+    def lap(name: str) -> None:
+        timings[name] = round((time.perf_counter() - start) * 1000, 1)
+
+    key = cache.key(workspace_id, release, question)
+    # Start the search now; a cache hit cancels it
+    search_task = asyncio.create_task(search(workspace_id, question))
+    try:
+        hit = await cache.get(redis, key)
+        lap("cache_ms")
+        if hit is not None:
+            return Answer("cache_hit", _words(str(hit["reply"])), list(hit["sources"]), timings)
+        chunks = await search_task
+        lap("search_ms")
+    finally:
+        search_task.cancel()
+
     # RRF only knows the order. These scores say if the best match is really related.
     good = [c for c in chunks if c["cosine"] >= MIN_COSINE or c["letters"] >= MIN_LETTERS]
     if not good:
         return Answer("not_sure", _words(not_sure_text(question)), timings=timings)
     context = "\n".join(str(c["content"]) for c in good)
     titles = list(dict.fromkeys(str(c["title"]) for c in good))
-    return Answer("grounded", _fake_llm(question, context), titles, timings)
+    return Answer("grounded", _keep(_fake_llm(question, context), redis, key, titles), titles, timings)
