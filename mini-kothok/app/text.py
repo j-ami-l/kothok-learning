@@ -12,6 +12,10 @@ def clean(text: str) -> str:
     return unicodedata.normalize("NFC", text).strip()
 
 
+def content_hash(value: str) -> str:
+    return hashlib.sha256(clean(value).encode()).hexdigest()
+
+
 def chunk(title: str, body: str, max_chars: int = 400) -> list[str]:
     """Join sentences until a chunk is full. The title is repeated in every chunk."""
     sentences = [s.strip() for s in re.split(r"(?<=[।.?!])\s+|\n+", clean(body)) if s.strip()]

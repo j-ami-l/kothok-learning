@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, HTTPException, Response, WebSocket
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from app import chat, db, knowledge, security, testing
+from app import chat, db, knowledge, security, testing, text
 
 Workspace = Annotated[UUID, Depends(security.current_workspace)]
 
@@ -70,9 +70,9 @@ async def login(body: Login, response: Response) -> dict[str, str]:
 async def add_source(body: SourceIn, workspace_id: Workspace) -> dict[str, object]:
     async with db.tenant_session(workspace_id) as conn:
         row = await conn.fetchrow(
-            "INSERT INTO source (workspace_id, title, body) VALUES ($1, $2, $3)"
+            "INSERT INTO source (workspace_id, title, body, content_hash) VALUES ($1, $2, $3, $4)"
             " RETURNING id, title, status",
-            workspace_id, body.title, body.body,
+            workspace_id, body.title, body.body, text.content_hash(body.body),
         )
     # Queue after the commit, or the worker may look before the row exists
     await app.state.queue.enqueue_job("ingest_source", str(workspace_id), str(row["id"]))
@@ -85,6 +85,24 @@ async def list_sources(workspace_id: Workspace) -> list[dict[str, object]]:
         # No WHERE on purpose: RLS does the filtering
         rows = await conn.fetch("SELECT id, title, status FROM source ORDER BY created_at DESC")
     return [dict(row) for row in rows]
+
+
+@app.put("/sources/{source_id}")
+async def recheck_source(source_id: UUID, body: SourceIn, workspace_id: Workspace) -> dict[str, bool]:
+    """Plays a re-crawl: the same text does nothing, new text waits for approval."""
+    new_hash = text.content_hash(body.body)
+    async with db.tenant_session(workspace_id) as conn:
+        old_hash = await conn.fetchval("SELECT content_hash FROM source WHERE id = $1", source_id)
+        if old_hash is None:
+            raise HTTPException(404, "Source not found")
+        if old_hash == new_hash:
+            return {"changed": False}
+        await conn.execute(
+            "UPDATE source SET body = $1, content_hash = $2, status = 'pending' WHERE id = $3",
+            body.body, new_hash, source_id,
+        )
+    await app.state.queue.enqueue_job("ingest_source", str(workspace_id), str(source_id))
+    return {"changed": True}
 
 
 @app.delete("/sources/{source_id}", status_code=204)
