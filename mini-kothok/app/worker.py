@@ -7,7 +7,7 @@ from typing import Any
 from arq import Retry
 from arq.connections import RedisSettings
 
-from app import db, knowledge, text
+from app import db, knowledge, testing, text
 
 MAX_TRIES = 3
 
@@ -52,6 +52,10 @@ async def ingest_source(ctx: dict[str, Any], workspace_id: str, source_id: str) 
         raise
 
 
+async def run_tests(ctx: dict[str, Any], workspace_id: str, number: int) -> dict[str, object]:
+    return await testing.run(workspace_id, number, ctx["redis"])
+
+
 async def startup(_: dict[str, Any]) -> None:
     await db.open_pool()
 
@@ -61,7 +65,7 @@ async def shutdown(_: dict[str, Any]) -> None:
 
 
 class WorkerSettings:
-    functions = [ingest_source]
+    functions = [ingest_source, run_tests]
     on_startup = startup
     on_shutdown = shutdown
     max_tries = MAX_TRIES

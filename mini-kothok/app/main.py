@@ -14,7 +14,7 @@ from fastapi import Depends, FastAPI, HTTPException, Response, WebSocket, WebSoc
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ValidationError
 
-from app import answers, db, knowledge, security
+from app import answers, db, knowledge, security, testing
 
 log = logging.getLogger("uvicorn.error")
 Workspace = Annotated[UUID, Depends(security.current_workspace)]
@@ -105,7 +105,10 @@ async def review(workspace_id: Workspace) -> dict[str, object]:
 
 @app.post("/sources/{source_id}/approve")
 async def approve_source(source_id: UUID, workspace_id: Workspace) -> dict[str, int]:
-    return await knowledge.approve(workspace_id, source_id)
+    result = await knowledge.approve(workspace_id, source_id)
+    # New knowledge is never trusted before it is tested
+    await app.state.queue.enqueue_job("run_tests", str(workspace_id), result["version"])
+    return result
 
 
 @app.get("/versions")
@@ -116,6 +119,16 @@ async def list_versions(workspace_id: Workspace) -> list[dict[str, object]]:
 @app.post("/versions/{number}/publish")
 async def publish(number: int, workspace_id: Workspace) -> dict[str, int]:
     return await knowledge.make_live(workspace_id, number)
+
+
+@app.get("/versions/{number}/report")
+async def report(number: int, workspace_id: Workspace) -> dict[str, object]:
+    return await testing.report(workspace_id, number)
+
+
+@app.post("/versions/{number}/reviewer-approve")
+async def reviewer_approve(number: int, workspace_id: Workspace) -> dict[str, int]:
+    return await knowledge.reviewer_approve(workspace_id, number)
 
 
 @app.websocket("/ws/chat")
@@ -138,8 +151,8 @@ async def chat(websocket: WebSocket) -> None:
                 continue
             try:
                 # Read per question, so a publish applies in the middle of a chat
-                release = await knowledge.live_release(workspace_id)
-                result = await answers.answer(workspace_id, question.text, app.state.queue, release)
+                release, vertical = await knowledge.live_policy(workspace_id)
+                result = await answers.answer(workspace_id, question.text, app.state.queue, release, vertical)
                 async for word in result.words:
                     await websocket.send_json({"type": "delta", "text": word})
                 await websocket.send_json({

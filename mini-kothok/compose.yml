@@ -72,6 +72,8 @@ services:
     environment:
       DATABASE_URL: postgresql://app:${APP_PASSWORD}@db:5432/mini
       REDIS_URL: redis://redis:6379/0
+      # Tests use the same engine, without the waiting
+      FAKE_LLM_MS: "0"
     depends_on:
       redis:
         condition: service_healthy

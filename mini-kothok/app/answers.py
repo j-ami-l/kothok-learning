@@ -11,12 +11,14 @@ from uuid import UUID
 
 from redis.asyncio import Redis
 
-from app import cache, db, text
+from app import cache, db, packs, text
 
 SEARCH_SQL = Path(__file__).with_name("search.sql").read_text()
 MIN_COSINE = 0.35
 MIN_LETTERS = 0.45
 NOT_SURE_BN = "আমি নিশ্চিত নই, আপনাকে একজন প্রতিনিধির সাথে যুক্ত করছি।"
+HANDOFF_BN = "এই বিষয়ে আমাদের একজন প্রতিনিধি আপনাকে সাহায্য করবেন।"
+HANDOFF_EN = "One of our people will help you with this."
 NOT_SURE_EN = "I am not sure about that. Let me connect you with a person."
 
 
@@ -28,8 +30,12 @@ class Answer:
     timings: dict[str, float] = field(default_factory=dict)
 
 
+def _in_language(question: str, bangla: str, english: str) -> str:
+    return bangla if re.search(r"[\u0980-\u09ff]", question) else english
+
+
 def not_sure_text(question: str) -> str:
-    return NOT_SURE_BN if re.search(r"[\u0980-\u09ff]", question) else NOT_SURE_EN
+    return _in_language(question, NOT_SURE_BN, NOT_SURE_EN)
 
 
 async def _words(reply: str) -> AsyncIterator[str]:
@@ -91,8 +97,11 @@ async def _keep(words: AsyncIterator[str], redis: Redis, key: str, titles: list[
     await cache.put(redis, key, "".join(parts).strip(), titles)
 
 
-async def answer(workspace_id: UUID, question: str, redis: Redis, release: int) -> Answer:
+async def answer(workspace_id: UUID, question: str, redis: Redis, release: int, vertical: str) -> Answer:
     question = text.clean(question)
+    # Rules come before search: these questions never reach the model
+    if packs.needs_human(vertical, question):
+        return Answer("handoff", _words(_in_language(question, HANDOFF_BN, HANDOFF_EN)))
     start = time.perf_counter()
     timings: dict[str, float] = {}
 

@@ -6,7 +6,7 @@ from uuid import UUID
 import asyncpg
 from fastapi import HTTPException
 
-from app import db, text
+from app import db, packs, text
 
 # What each kind of business is expected to publish
 EXPECTED = {
@@ -98,7 +98,7 @@ async def approve(workspace_id: UUID, source_id: UUID) -> dict[str, int]:
 
 async def versions(workspace_id: UUID) -> list[dict[str, object]]:
     async with db.tenant_session(workspace_id) as conn:
-        rows = await conn.fetch("SELECT number, release, status FROM agent_version ORDER BY number DESC")
+        rows = await conn.fetch("SELECT number, release, status, reviewer_approved FROM agent_version ORDER BY number DESC")
     return [dict(row) for row in rows]
 
 
@@ -106,22 +106,40 @@ async def make_live(workspace_id: UUID, number: int) -> dict[str, int]:
     """Publish a new version, or restore an old one. Both are one small status change."""
     try:
         async with db.tenant_session(workspace_id) as conn:
+            vertical = await conn.fetchval("SELECT vertical FROM workspace")
+            approved = await conn.fetchval(
+                "SELECT reviewer_approved FROM agent_version WHERE number = $1", number
+            )
+            if vertical in packs.NEEDS_REVIEWER and not approved:
+                raise HTTPException(409, "A reviewer must approve this version first")
             await conn.execute(
                 "UPDATE agent_version SET status = 'retired' WHERE status = 'live' AND number <> $1", number
             )
             done = await conn.fetchval(
                 "UPDATE agent_version SET status = 'live'"
-                " WHERE number = $1 AND status IN ('draft', 'retired') RETURNING number",
+                " WHERE number = $1 AND status IN ('ready', 'retired') RETURNING number",
                 number,
             )
             if done is None:
-                raise HTTPException(409, "This version cannot go live")
+                raise HTTPException(409, "Only a ready or an older live version can go live")
     except asyncpg.UniqueViolationError as exc:
         raise HTTPException(409, "Another version went live at the same time") from exc
     return {"live_version": number}
 
 
-async def live_release(workspace_id: UUID) -> int:
-    """0 means nothing is live, and no row is valid in release 0."""
+async def reviewer_approve(workspace_id: UUID, number: int) -> dict[str, int]:
     async with db.tenant_session(workspace_id) as conn:
-        return await conn.fetchval("SELECT release FROM agent_version WHERE status = 'live'") or 0
+        done = await conn.fetchval(
+            "UPDATE agent_version SET reviewer_approved = true"
+            " WHERE number = $1 AND status = 'ready' RETURNING number", number,
+        )
+    if done is None:
+        raise HTTPException(409, "Only a ready version can be approved")
+    return {"approved_version": number}
+
+
+async def live_policy(workspace_id: UUID) -> tuple[int, str]:
+    """Release and business type. Release 0 means nothing is live, and no row is valid in it."""
+    async with db.tenant_session(workspace_id) as conn:
+        release = await conn.fetchval("SELECT release FROM agent_version WHERE status = 'live'")
+        return release or 0, await conn.fetchval("SELECT vertical FROM workspace")
