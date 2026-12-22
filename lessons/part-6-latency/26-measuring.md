@@ -80,7 +80,9 @@ python3 practice/check.py latency
 docker compose exec api python bench.py
 ```
 
-On our machine: model **424 ms** p50, cache **0.5 ms** p50. Your numbers will differ a little.
+On our machine: model about **430 ms** p50, cache about **4 ms** p50. Your numbers will differ a little.
+
+**A true story about these numbers.** In step 5 the cache took 0.5 ms. In step 8 a limit of 20 questions per minute was added, and the benchmark then showed a wonderful **0.0 ms**. It was measuring the *error message* "Too many messages". Now `bench.py` stops when an answer has the wrong outcome. The rest of the rise from 0.5 to 4 ms is honest: each question now also reads which version is live. Rule: **always check that you measured the right thing.**
 
 🔴 Change `FAKE_LLM_MS` to 800 and guess both p50 values first. Which one does not change?
 
