@@ -12,6 +12,8 @@ Some work must wait: you cannot search chunks before chunks exist. If the order 
 
 ## Picture
 
+<!-- viz:05 -->
+
 ```
  F0 foundation ──► F1 sign-in ─────────────────────────────► F8 widget ──► F9 voice ──► REL
       │                                                        ▲

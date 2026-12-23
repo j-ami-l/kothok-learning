@@ -1,0 +1,102 @@
+title:
+  en: Every file type ends as the same clean text
+  bn: সব ধরনের ফাইল শেষে একই পরিষ্কার লেখা হয়
+boxes:
+  p:
+    label: PDF
+    kind: knowledge
+    at: [0, 0]
+  d:
+    label: DOCX
+    kind: knowledge
+    at: [0, 1]
+  t:
+    label: TXT, MD, CSV
+    kind: knowledge
+    at: [0, 2]
+  pp:
+    label: pypdf
+    kind: program
+    at: [1, 0]
+  dd:
+    label: python-docx
+    kind: program
+    at: [1, 1]
+  nfc:
+    label: NFC
+    note:
+      en: one way to write
+      bn: লেখার এক নিয়ম
+    kind: program
+    at: [2, 1]
+  bj:
+    label:
+      en: Old Bijoy font?
+      bn: পুরোনো Bijoy?
+    kind: program
+    at: [3, 1]
+  no:
+    label:
+      en: Stop
+      bn: থামুন
+    note:
+      en: tell the owner
+      bn: মালিককে জানান
+    kind: stop
+    at: [3, 2]
+  ok:
+    label:
+      en: Clean pages
+      bn: পরিষ্কার পাতা
+    note:
+      en: to the chunker
+      bn: chunker-এর কাছে
+    kind: good
+    at: [4, 1]
+lines:
+  - from: p
+    to: pp
+  - from: d
+    to: dd
+  - from: pp
+    to: nfc
+    route: hv
+  - from: dd
+    to: nfc
+  - from: t
+    to: nfc
+    route: hv
+  - from: nfc
+    to: bj
+  - from: bj
+    to: ok
+    label:
+      en: no
+      bn: না
+  - from: bj
+    to: no
+    label:
+      en: yes
+      bn: হ্যাঁ
+stories:
+  - steps:
+      - path: p > pp d > dd
+        text:
+          en: Each file type needs its own reader.
+          bn: প্রতিটা ধরনের ফাইলের নিজের পাঠক লাগে।
+      - path: pp > nfc dd > nfc t > nfc
+        text:
+          en: The same Bangla letter can be saved in two ways. NFC makes them equal, so search can find it.
+          bn: একই বাংলা অক্ষর দুভাবে জমা থাকতে পারে। NFC সেগুলো এক করে, তাই search খুঁজে পায়।
+      - path: nfc > bj
+        text:
+          en: 'Old Bijoy files look right on paper, but inside they are English letters: "Avgvi".'
+          bn: 'পুরোনো Bijoy ফাইল কাগজে ঠিক দেখায়, কিন্তু ভেতরে ইংরেজি অক্ষর: "Avgvi"।'
+      - path: bj > no
+        text:
+          en: Guessing would create wrong knowledge. Kothok stops and tells the owner.
+          bn: আন্দাজ করলে ভুল জ্ঞান তৈরি হতো। Kothok থেমে মালিককে জানায়।
+      - path: bj > ok
+        text:
+          en: Good text goes on.
+          bn: ভালো লেখা সামনে এগোয়।

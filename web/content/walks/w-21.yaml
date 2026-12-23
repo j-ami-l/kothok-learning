@@ -1,0 +1,97 @@
+title:
+  en: 60 taka becomes 70 taka, and the old version still works (mini-kothok)
+  bn: 60 taka হলো 70 taka, তবু পুরোনো version ঠিক চলে (mini-kothok)
+files:
+  know:
+    path: kothok-learning/mini-kothok/app/knowledge.py
+    role:
+      en: approves and publishes
+      bn: approve আর publish করে
+    show:
+      - release = await conn.fetchval("UPDATE workspace
+      - "for table in (\"chunk\", \"fact\"): .. review_status = 'pending'\","
+      - number = await conn.fetchval( .. workspace_id, release,
+      - "async def make_live .. try:"
+      - "\"UPDATE agent_version SET status = 'retired'"
+      - "\"UPDATE agent_version SET status = 'live' .. number,"
+      - async def live_policy .. release =
+  tab:
+    example: the table fact
+    role:
+      en: after two approvals
+      bn: দুইবার approve করার পর
+    text: |
+      value      release_from   release_to
+      60 taka    1              2
+      70 taka    2              (empty)
+  sql:
+    path: kothok-learning/mini-kothok/app/search.sql
+    role:
+      en: the filter
+      bn: ছাঁকনি
+    show:
+      - FROM chunk .. AND release_from
+  mig:
+    path: kothok-learning/mini-kothok/migrations/0003_fact_release_version.sql
+    role:
+      en: the last guard
+      bn: শেষ পাহারা
+    show:
+      - -- A row is valid
+      - CREATE UNIQUE INDEX uq_one_live
+steps:
+  - at:
+      - file: know
+        line: release = await conn.fetchval("UPDATE workspace
+    now: release 1 → 2
+    text:
+      en: The owner approves the new price. First the shop gets a new release number.
+      bn: মালিক নতুন দাম approve করলেন। আগে দোকান একটা নতুন release নম্বর পায়।
+  - at:
+      - file: know
+        line: f"UPDATE {table} SET release_to
+      - file: tab
+        line: 60 taka
+    now: release_to = 2
+    text:
+      en: The old row is not deleted. It only gets an end.
+      bn: পুরোনো row মোছা হয় না। শুধু তার একটা শেষ লেখা হয়।
+  - at:
+      - file: know
+        line: f"UPDATE {table} SET review_status = 'approved'
+      - file: tab
+        line: 70 taka
+    now: release_from = 2
+    text:
+      en: The new row gets a start. Now both are in the table.
+      bn: নতুন row একটা শুরু পায়। এখন দুটোই টেবিলে আছে।
+  - at:
+      - file: sql
+        line: AND release_from
+      - file: tab
+        line: 60 taka
+        more: 1
+    now: |-
+      release 1 → 60 taka
+      release 2 → 70 taka
+    text:
+      en: The search always asks with one release number. So version 1 still says 60, and version 2 says 70.
+      bn: search সবসময় একটা release নম্বর নিয়ে জিজ্ঞেস করে। তাই version 1 এখনো বলে 60, আর version 2 বলে 70।
+  - at:
+      - file: know
+        line: async def live_policy
+      - file: know
+        line: "\"UPDATE agent_version SET status = 'live'"
+    now: live version 2 → release 2
+    text:
+      en: "To publish means: change one status. To go back means: change it again. No text is copied."
+      bn: publish মানে একটা status বদলানো। ফিরে যাওয়া মানে আবার সেটা বদলানো। কোনো লেখা copy হয় না।
+  - at:
+      - file: know
+        line: "\"UPDATE agent_version SET status = 'live'"
+      - file: mig
+        line: CREATE UNIQUE INDEX uq_one_live
+    now: two at the same moment → one gets an error
+    text:
+      en: Two people publish at the same time? The database itself allows only one live version.
+      bn: দুইজন একই সময়ে publish করলেন? database নিজেই একটার বেশি live version মানে না।

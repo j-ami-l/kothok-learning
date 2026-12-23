@@ -18,6 +18,8 @@ Kothok এটাও খুঁজে বের করে কী **নেই**, �
 
 ## ছবি
 
+<!-- viz:20 -->
+
 ```
  chunks ─► model fills a form ─► our code checks ─► facts (pending)
                                       │

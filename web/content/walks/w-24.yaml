@@ -1,0 +1,102 @@
+title:
+  en: One question over the WebSocket
+  bn: WebSocket দিয়ে একটা প্রশ্ন
+files:
+  ui:
+    path: kothok/frontend/src/components/ChatPanel.tsx
+    role:
+      en: the chat window
+      bn: chat-এর জানালা
+    show:
+      - const socket = new WebSocket .. updateLastAgent((turn) => ({ ...turn, text
+      - "const question: ChatQuestion .. socket.send"
+  ts:
+    path: kothok/frontend/src/api/chatSocket.ts
+    role:
+      en: the messages (browser)
+      bn: message (browser)
+    show:
+      - "export type ChatQuestion .. message: string }"
+  ws:
+    path: kothok/backend/app/modules/conversations/ws.py
+    role:
+      en: the loop
+      bn: loop
+    show:
+      - async def _send .. await websocket
+      - if websocket.headers.get("origin") .. return
+      - await websocket.accept()
+      - "while True: .. await _send(websocket, ChatDone"
+  sch:
+    path: kothok/backend/app/modules/conversations/schemas.py
+    role:
+      en: the messages (server)
+      bn: message (server)
+    show:
+      - "class ChatQuestion .. text: str"
+      - "class ChatDelta .. text: str"
+      - class ChatDone .. sources
+  eng:
+    path: kothok/backend/app/modules/answer_engine/interface.py
+    role:
+      en: the engine's contract
+      bn: engine-এর চুক্তি
+    show:
+      - "class AnswerRequest .. release_version: int"
+      - class AnswerChunk .. sources
+      - class AnswerEngine(Protocol) .. def stream_answer
+steps:
+  - at:
+      - file: ui
+        line: const socket = new WebSocket
+      - file: ws
+        line: if websocket.headers.get("origin")
+    now: ws://localhost:8000/api/v1/ws/chat
+    text:
+      en: The page opens one line and keeps it open. The server checks first where the page comes from.
+      bn: page একটা লাইন খোলে, আর খোলা রাখে। server আগে দেখে page-টা কোথা থেকে এসেছে।
+  - at:
+      - file: ui
+        line: socket.send(JSON.stringify
+      - file: ws
+        line: question = ChatQuestion.model_validate_json
+    now: '{"type": "question", "text": "ডেলিভারি কত?"}'
+    text:
+      en: The question is a small JSON text. Pydantic checks it, like the body of a normal request.
+      bn: প্রশ্নটা ছোট একটা JSON লেখা। Pydantic সেটা যাচাই করে, সাধারণ request-এর body-র মতোই।
+  - at:
+      - file: ts
+        line: export type ChatQuestion
+      - file: sch
+        line: class ChatQuestion
+    now: the same shape, written twice
+    text:
+      en: WebSockets are not in OpenAPI. So these two files must be changed together, by hand.
+      bn: WebSocket OpenAPI-তে নেই। তাই এই দুটো ফাইল হাতে, একসাথে বদলাতে হয়।
+  - at:
+      - file: ws
+        line: async for chunk in engine.stream_answer
+      - file: eng
+        line: def stream_answer
+    now: workspace_id comes from the cookie
+    text:
+      en: The loop asks the engine. The shop is never read from the message, or a visitor could choose another shop.
+      bn: loop engine-কে জিজ্ঞেস করে। দোকান কখনো message থেকে পড়া হয় না, নইলে ভিজিটর অন্য দোকান বেছে নিতে পারত।
+  - at:
+      - file: ws
+        line: await _send(websocket, ChatDelta
+      - file: ui
+        line: updateLastAgent((turn) => ({ ...turn, text
+    now: '{"type": "delta", "text": " ৬০"}'
+    text:
+      en: Each piece goes out at once. The page adds it to the last bubble, and you see the words grow.
+      bn: প্রতিটা টুকরা সাথে সাথে যায়। page সেটা শেষ bubble-এ জোড়ে, আর আপনি শব্দ বাড়তে দেখেন।
+  - at:
+      - file: ws
+        line: await _send(websocket, ChatDone
+      - file: ts
+        line: 'type: "done"'
+    now: '{"type": "done", "sources": ["0193..."]}'
+    text:
+      en: '"done" brings the sources. Then the loop waits for the next question, on the same line.'
+      bn: '"done" source-গুলো আনে। তারপর loop একই লাইনে পরের প্রশ্নের অপেক্ষা করে।'

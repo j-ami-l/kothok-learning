@@ -1,0 +1,107 @@
+title:
+  en: Kothok on your laptop
+  bn: আপনার ল্যাপটপে Kothok
+boxes:
+  you:
+    label:
+      en: Your browser
+      bn: আপনার ব্রাউজার
+    kind: people
+    at: [0, 0]
+  fe:
+    label: frontend
+    note: Next.js :3000
+    kind: program
+    at: [1, 0]
+  api:
+    label: api
+    note: FastAPI :8000
+    kind: program
+    at: [2, 0]
+  db:
+    label: db
+    note: PostgreSQL :5432
+    kind: knowledge
+    at: [3, 0]
+  r:
+    label: redis
+    note: :6379
+    kind: program
+    at: [3, 1]
+  w:
+    label: worker
+    note:
+      en: no port
+      bn: port নেই
+    kind: program
+    at: [4, 1]
+  s3:
+    label: seaweedfs
+    note:
+      en: files :8333
+      bn: ফাইল :8333
+    kind: knowledge
+    at: [3, 2]
+lines:
+  - from: you
+    to: fe
+  - from: you
+    to: api
+    route: up
+  - from: api
+    to: db
+  - from: api
+    to: r
+  - from: r
+    to: w
+  - from: w
+    to: db
+  - from: w
+    to: s3
+  - from: api
+    to: s3
+stories:
+  - name:
+      en: Open a page
+      bn: একটা পাতা খোলা
+    steps:
+      - path: you > fe
+        text:
+          en: The browser gets the page from Next.js on port 3000.
+          bn: ব্রাউজার port 3000-এ Next.js থেকে পাতাটা পায়।
+      - path: you > api
+        text:
+          en: The page then asks the API directly on port 8000.
+          bn: তারপর পাতাটা port 8000-এ সরাসরি API-কে জিজ্ঞেস করে।
+      - path: api > db
+        text:
+          en: The API reads the database.
+          bn: API database পড়ে।
+  - name:
+      en: Upload a file
+      bn: একটা ফাইল upload
+    steps:
+      - path: you > api
+        text:
+          en: The file goes to the API.
+          bn: ফাইলটা API-তে যায়।
+      - path: api > s3
+        text:
+          en: The API puts it into SeaweedFS.
+          bn: API সেটা SeaweedFS-এ রাখে।
+      - path: api > r
+        text:
+          en: It leaves a job in Redis.
+          bn: Redis-এ একটা job রেখে যায়।
+      - path: r > w
+        text:
+          en: The worker takes the job. It needs no port, because nobody calls it.
+          bn: Worker job-টা নেয়। তার port লাগে না, কারণ কেউ তাকে ডাকে না।
+      - path: w > s3
+        text:
+          en: It reads the file,
+          bn: সে ফাইলটা পড়ে,
+      - path: w > db
+        text:
+          en: and writes the chunks into the database.
+          bn: আর chunk-গুলো database-এ লেখে।

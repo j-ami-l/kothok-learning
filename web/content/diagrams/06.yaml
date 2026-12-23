@@ -1,0 +1,101 @@
+title:
+  en: Where a change lives
+  bn: একটা বদল কোথায় কোথায় থাকে
+boxes:
+  w:
+    label:
+      en: Working folder
+      bn: কাজের ফোল্ডার
+    note:
+      en: you edit
+      bn: আপনি বদলান
+    kind: program
+    at: [0, 0]
+  st:
+    label: Staging area
+    note:
+      en: you choose
+      bn: আপনি বাছেন
+    kind: program
+    at: [1, 0]
+  lo:
+    label:
+      en: Local history
+      bn: নিজের ইতিহাস
+    note:
+      en: you save
+      bn: আপনি জমা করেন
+    kind: knowledge
+    at: [2, 0]
+  gh:
+    label: GitHub
+    note:
+      en: you share
+      bn: আপনি ভাগ করেন
+    kind: knowledge
+    at: [3, 0]
+  pr:
+    label: Pull request
+    note:
+      en: review and CI
+      bn: পর্যালোচনা আর CI
+    kind: program
+    at: [3, 1]
+  dev:
+    label: dev
+    note:
+      en: everyone's work
+      bn: সবার কাজ
+    kind: good
+    at: [2, 1]
+  main:
+    label: main
+    note:
+      en: always ready
+      bn: সবসময় তৈরি
+    kind: good
+    at: [1, 1]
+lines:
+  - from: w
+    to: st
+    label: git add
+  - from: st
+    to: lo
+    label: git commit
+  - from: lo
+    to: gh
+    label: git push
+  - from: gh
+    to: pr
+  - from: pr
+    to: dev
+    label: squash
+  - from: dev
+    to: main
+    label: release
+stories:
+  - steps:
+      - path: w > st
+        text:
+          en: 'git add: "these changes belong together."'
+          bn: 'git add: "এই বদলগুলো একসাথের।"'
+      - path: st > lo
+        text:
+          en: "git commit: saved in history, with a message. It is only on your laptop."
+          bn: "git commit: একটা বার্তা সহ ইতিহাসে জমা। এটা শুধু আপনার ল্যাপটপে।"
+      - path: lo > gh
+        text:
+          en: "git push: now your team can see the branch."
+          bn: "git push: এবার দল branch-টা দেখতে পায়।"
+      - path: gh > pr
+        text:
+          en: 'A pull request asks: "May this go in?" People read it, and CI runs the tests.'
+          bn: 'Pull request জিজ্ঞেস করে: "এটা কি ঢুকতে পারে?" মানুষ পড়ে, আর CI test চালায়।'
+      - path: pr > dev
+        text:
+          en: Merged as one clean commit into dev.
+          bn: একটা পরিষ্কার commit হয়ে dev-এ merge হয়।
+      - path: dev > main
+        text:
+          en: When dev is stable, it goes to main with a tag such as v0.2.
+          bn: dev ঠিকঠাক থাকলে main-এ যায়, v0.2-এর মতো একটা tag সহ।

@@ -1,0 +1,83 @@
+title:
+  en: A backup you never restored is only a hope
+  bn: যে backup কখনো ফেরত আনেননি, সেটা শুধু আশা
+boxes:
+  pg:
+    label: Database
+    kind: knowledge
+    at: [0, 0]
+  s3:
+    label:
+      en: Files
+      bn: ফাইল
+    kind: knowledge
+    at: [0, 1]
+  d:
+    label:
+      en: Every night
+      bn: প্রতি রাতে
+    note: pg_dump
+    kind: program
+    at: [1, 0]
+  o:
+    label:
+      en: Outside the server
+      bn: সার্ভারের বাইরে
+    note:
+      en: 7 daily, 4 weekly
+      bn: 7 দিনের, 4 সপ্তাহের
+    kind: knowledge
+    at: [2, 0]
+  r:
+    label:
+      en: Restore
+      bn: ফেরত আনা
+    note:
+      en: in an empty place
+      bn: খালি জায়গায়
+    kind: program
+    at: [3, 0]
+  c:
+    label:
+      en: Compare
+      bn: মেলানো
+    kind: program
+    at: [3, 1]
+  g:
+    label:
+      en: '"It works"'
+      bn: '"কাজ করে"'
+    kind: good
+    at: [2, 1]
+lines:
+  - from: pg
+    to: d
+  - from: s3
+    to: d
+    route: z
+  - from: d
+    to: o
+  - from: o
+    to: r
+  - from: r
+    to: c
+  - from: c
+    to: g
+stories:
+  - steps:
+      - path: pg > d s3 > d
+        text:
+          en: Database and files belong together.
+          bn: Database আর ফাইল একসাথেই থাকা দরকার।
+      - path: d > o
+        text:
+          en: The copy leaves the server. A backup on the same disk dies with the disk.
+          bn: কপিটা সার্ভার ছেড়ে যায়। একই disk-এর backup ওই disk-এর সাথেই মরে।
+      - path: o > r
+        text:
+          en: From time to time, really restore it.
+          bn: মাঝে মাঝে সত্যিই ফেরত আনুন।
+      - path: r > c > g
+        text:
+          en: Count the rows. Only now do you know that it works.
+          bn: সারি গুনুন। এবারই শুধু জানলেন যে এটা কাজ করে।

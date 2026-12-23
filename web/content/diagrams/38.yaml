@@ -1,0 +1,101 @@
+title:
+  en: After the answer
+  bn: উত্তরের পরে
+boxes:
+  q:
+    label:
+      en: Question
+      bn: প্রশ্ন
+    kind: people
+    at: [0, 0]
+  a:
+    label:
+      en: Answer
+      bn: উত্তর
+    kind: ai
+    at: [1, 0]
+  c:
+    label:
+      en: Customer
+      bn: কাস্টমার
+    kind: people
+    at: [2, 0]
+  m:
+    label:
+      en: Message row
+      bn: বার্তার সারি
+    note:
+      en: saved after
+      bn: পরে জমা হয়
+    kind: knowledge
+    at: [1, 1]
+  t:
+    label:
+      en: Transcript
+      bn: পুরো আলাপ
+    kind: knowledge
+    at: [0, 2]
+  h:
+    label: Handoff ticket
+    kind: stop
+    at: [1, 2]
+  u:
+    label:
+      en: Unanswered list
+      bn: উত্তর না পাওয়া
+    kind: knowledge
+    at: [2, 2]
+  s:
+    label:
+      en: Staff
+      bn: কর্মী
+    note:
+      en: email, then closed
+      bn: email, তারপর বন্ধ
+    kind: good
+    at: [1, 3]
+  f:
+    label:
+      en: New knowledge
+      bn: নতুন জ্ঞান
+    kind: good
+    at: [2, 3]
+lines:
+  - from: q
+    to: a
+  - from: a
+    to: c
+  - from: a
+    to: m
+  - from: m
+    to: t
+  - from: m
+    to: h
+  - from: m
+    to: u
+  - from: h
+    to: s
+  - from: u
+    to: f
+stories:
+  - steps:
+      - path: q > a > c
+        text:
+          en: The customer gets the answer first. Saving never makes anybody wait.
+          bn: কাস্টমার আগে উত্তর পায়। জমা রাখার জন্য কাউকে কখনো অপেক্ষা করতে হয় না।
+      - path: a > m
+        text:
+          en: Then text, result, sources, channel and language are saved.
+          bn: তারপর লেখা, ফল, উৎস, channel আর ভাষা জমা হয়।
+      - path: m > t
+        text:
+          en: The owner can read every conversation.
+          bn: মালিক প্রতিটা আলাপ পড়তে পারে।
+      - path: m > h > s
+        text:
+          en: '"I want a human" makes a ticket: open, in progress, closed. Staff gets an email.'
+          bn: '"আমি মানুষ চাই" বললে একটা ticket হয়: open, in progress, closed। কর্মী email পায়।'
+      - path: m > u > f
+        text:
+          en: "Questions without an answer are a to-do list: add this knowledge."
+          bn: "উত্তর না পাওয়া প্রশ্নগুলো একটা কাজের তালিকা: এই জ্ঞান যোগ করুন।"

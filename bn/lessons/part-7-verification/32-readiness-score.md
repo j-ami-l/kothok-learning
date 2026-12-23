@@ -19,6 +19,8 @@
 
 ## ছবি
 
+<!-- viz:32-gates -->
+
 ```
  grades ─► score by category ─► total 0-100 ─────────┐
                                                      ▼

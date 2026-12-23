@@ -12,6 +12,8 @@ Everything later depends on this text. If the text is broken here, search, facts
 
 ## Picture
 
+<!-- viz:17 -->
+
 ```
  PDF  ─► pypdf        ─┐
  DOCX ─► python-docx  ─┼─► NFC ─► old Bijoy font? ─ yes ─► stop, tell the owner

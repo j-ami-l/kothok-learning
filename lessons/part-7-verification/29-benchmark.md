@@ -14,6 +14,8 @@ Companies publish great scores, for English. Kothok needs to know: who understan
 
 ## Picture
 
+<!-- viz:29 -->
+
 ```
  fixed questions ──┬─► model A ─► marks, ms, price ─┐
  correct answers   ├─► model B ─► marks, ms, price ─┼─► table ─► choose ─► config

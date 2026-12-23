@@ -1,0 +1,86 @@
+title:
+  en: The marks for one conversation (mini-kothok)
+  bn: একটা কথোপকথনের নম্বর (mini-kothok)
+files:
+  te:
+    path: kothok-learning/mini-kothok/app/testing.py
+    role:
+      en: grades
+      bn: নম্বর দেয়
+    show:
+      - READY_SCORE =
+      - def grade( .. return None
+      - problem = grade .. results.append
+      - score = round .. status = "ready"
+      - '"INSERT INTO test_run .. workspace_id, number, score'
+  know:
+    path: kothok-learning/mini-kothok/app/knowledge.py
+    role:
+      en: the door to live
+      bn: live হওয়ার দরজা
+    show:
+      - async def make_live
+      - "\"UPDATE agent_version SET status = 'live'\" .. number,"
+      - raise HTTPException(409, "Only a ready or
+  rub:
+    example: judge-prompt.txt
+    role:
+      en: for a second model (planned)
+      bn: দ্বিতীয় একটা model-এর জন্য (পরিকল্পনায়)
+    text: |
+      You check the answer of ANOTHER assistant.
+      Question: {question}
+      Approved text: {evidence}
+      Answer: {reply}
+      Is every sentence supported by the text? Is it polite?
+      Reply as JSON: {"passed": true or false, "claim": "...", "why": "..."}
+steps:
+  - at:
+      - file: te
+        line: if "outcome" in scenario
+        more: 1
+    now: expected not_sure, got fact_hit → failed
+    text:
+      en: "First check: did the right thing happen at all? This is plain code, so it is quick, free and never in a bad mood."
+      bn: "প্রথম যাচাই: ঠিক কাজটা কি আদৌ হয়েছে? এটা সাধারণ কোড, তাই দ্রুত, ফ্রি, আর কখনো মেজাজ খারাপ হয় না।"
+  - at:
+      - file: te
+        line: if "must_say" in scenario
+        more: 1
+    now: must_say = "60 taka", reply = "80 taka" → failed
+    text:
+      en: 'Second check: is the approved value in the answer? The function returns the reason, not only "no".'
+      bn: 'দ্বিতীয় যাচাই: approved মানটা কি উত্তরে আছে? function শুধু "না" বলে না, কারণও ফেরত দেয়।'
+  - at:
+      - file: te
+        line: problem = grade
+        more: 1
+    now: "{\"passed\": false, \"problem\": \"the answer does not contain '60 taka'\"}"
+    text:
+      en: The reason is saved together with the answer. This is the evidence for the owner.
+      bn: উত্তরের সাথে কারণটাও save হয়। মালিকের জন্য এটাই প্রমাণ।
+  - at:
+      - file: te
+        line: critical_ok =
+      - file: te
+        line: READY_SCORE =
+    now: score = 95, one critical failed → needs_fixes
+    text:
+      en: A very good score is not enough. One failed critical question closes the gate.
+      bn: খুব ভালো score-ও যথেষ্ট নয়। একটা critical প্রশ্ন ভুল হলেই দরজা বন্ধ।
+  - at:
+      - file: te
+        line: status = "ready"
+      - file: know
+        line: AND status IN ('ready'
+    now: needs_fixes → 409
+    text:
+      en: "And the gate is real: a version with this status cannot go live."
+      bn: "আর দরজাটা সত্যিকারের: এই status নিয়ে কোনো version live হতে পারে না।"
+  - at:
+      - file: rub
+        line: Is every sentence
+    now: "mini-kothok: not built, only the fixed checks"
+    text:
+      en: Some things code cannot see. In the finished Kothok, a second model checks them, and it must be a different one from the writer.
+      bn: কিছু জিনিস কোড দেখতে পায় না। তৈরি হয়ে যাওয়া Kothok-এ দ্বিতীয় একটা model সেগুলো দেখে, আর সে অবশ্যই লেখক model থেকে আলাদা।

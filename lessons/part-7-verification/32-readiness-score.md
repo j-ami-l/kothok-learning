@@ -19,6 +19,8 @@ So: a score to **compare**, and gates to **decide**.
 
 ## Picture
 
+<!-- viz:32-gates -->
+
 ```
  grades ─► score by category ─► total 0-100 ─────────┐
                                                      ▼

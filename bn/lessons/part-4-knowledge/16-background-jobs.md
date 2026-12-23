@@ -14,6 +14,8 @@ PDF পড়তে এক মিনিট লাগতে পারে। ব�
 
 ## ছবি
 
+<!-- viz:16 -->
+
 ```
  Browser        API                 Redis queue          Worker
    │─ upload ──►│                       │                  │

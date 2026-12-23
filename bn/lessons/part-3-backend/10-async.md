@@ -14,6 +14,8 @@ Answer engine বেশিরভাগ সময় শুধু *অপেক�
 
 ## ছবি: এক বাবুর্চি, অনেক হাঁড়ি
 
+<!-- viz:10-race -->
+
 ```
  Blocking:   [pot A cooking....][pot B cooking....][pot C cooking....]   30 min
  Async:      [A start][B start][C start] ...wait together... [A][B][C]   10 min

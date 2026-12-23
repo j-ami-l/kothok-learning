@@ -12,6 +12,8 @@
 
 ## Picture
 
+<!-- viz:31 -->
+
 ```
  conversation ─► fixed checks (code) ── fail ─► FAIL + evidence
                         │ pass

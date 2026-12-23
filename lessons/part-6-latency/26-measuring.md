@@ -12,6 +12,8 @@ People guess wrong about slow code. Measure, and you find that our own code is 3
 
 ## Picture: where one voice turn goes
 
+<!-- viz:26-budget -->
+
 ```
  customer stops speaking                                              hears the answer
  │■■■■■■ VAD 300│■■■■■ STT 250│■ us 20-60│■■ rerank ≤120│■■■■■■■■ LLM 400│■■■■ TTS 200│■ net 50-80│
@@ -46,6 +48,10 @@ People guess wrong about slow code. Measure, and you find that our own code is 3
 **5. Separate our time from others' time.** `own time = total − embedding − LLM − rerank`. A real bug (PR 69): waiting for the model was counted as our own time, so our code looked slow.
 
 **6. Warm up, repeat, and write down the conditions.** The first request opens connections and is slower.
+
+## Try it here
+
+<!-- viz:26-percentiles -->
 
 ## Real numbers
 

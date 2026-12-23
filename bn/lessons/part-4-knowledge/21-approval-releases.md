@@ -22,6 +22,8 @@
 
 ## ছবি
 
+<!-- viz:21 -->
+
 ```
  release:          1        2        3        4
  fee = 60          ├────────┤                         from 1, to 3
@@ -49,6 +51,10 @@ release_from <= R AND (release_to IS NULL OR release_to > R)
 **4. প্রতিটা agent version একটা release-এর সাথে বাঁধা** ([পাঠ 25](../part-5-answers/25-agent-builder.md))। Version publish করলে জ্ঞানও বদলায়। পুরোনো version-এ ফিরলে পুরোনো জ্ঞানও ফেরে।
 
 **5. মুছে ফেলা আলাদা ব্যাপার।** মালিক কোনো source মুছলে সেটা সাথে সাথে **সব** release থেকে চলে যায়, চালুটা থেকেও। হয়তো সেটা গোপন ছিল। নতুন version তৈরি না হওয়া পর্যন্ত agent তখন বলে "নিশ্চিত নই"।
+
+## এখানেই চেষ্টা করুন
+
+<!-- viz:21-releases -->
 
 ## প্রতিটা version-এর জন্য সব কপি করি না কেন?
 

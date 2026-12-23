@@ -1,0 +1,113 @@
+title:
+  en: What happens after git push
+  bn: git push-এর পর কী ঘটে
+boxes:
+  p:
+    label:
+      en: You push
+      bn: আপনি push করেন
+    kind: people
+    at: [0, 0]
+  l:
+    label: Lint
+    note:
+      en: style
+      bn: লেখার ধরন
+    kind: program
+    at: [1, 0]
+  t:
+    label: Types
+    note: mypy, tsc
+    kind: program
+    at: [2, 0]
+  m:
+    label: Migrations
+    note:
+      en: one head?
+      bn: একটাই head?
+    kind: program
+    at: [3, 0]
+  te:
+    label:
+      en: Tests
+      bn: পরীক্ষা
+    note:
+      en: with real database
+      bn: আসল database সহ
+    kind: program
+    at: [3, 1]
+  b:
+    label: Build
+    kind: program
+    at: [2, 1]
+  g:
+    label:
+      en: Green
+      bn: সবুজ
+    note:
+      en: may merge
+      bn: merge করা যায়
+    kind: good
+    at: [1, 1]
+  r:
+    label:
+      en: Red
+      bn: লাল
+    note:
+      en: repair first
+      bn: আগে ঠিক করুন
+    kind: stop
+    at: [0, 1]
+lines:
+  - from: p
+    to: l
+  - from: l
+    to: t
+  - from: t
+    to: m
+  - from: m
+    to: te
+  - from: te
+    to: b
+  - from: b
+    to: g
+  - from: te
+    to: r
+    route: down
+stories:
+  - name:
+      en: All good
+      bn: সব ঠিক
+    steps:
+      - path: p > l
+        text:
+          en: The quick checks come first. A forgotten import is found after seconds.
+          bn: দ্রুত যাচাইগুলো আগে। ভুলে যাওয়া একটা import কয়েক সেকেন্ডেই ধরা পড়ে।
+      - path: l > t
+        text:
+          en: Do the types fit?
+          bn: Type-গুলো কি মেলে?
+      - path: t > m
+        text:
+          en: Do the database steps fit in one line?
+          bn: Database-এর ধাপগুলো কি এক সারিতে?
+      - path: m > te
+        text:
+          en: Tests run with a real PostgreSQL. Only so can RLS be tested.
+          bn: Test চলে আসল PostgreSQL দিয়ে। শুধু এভাবেই RLS পরীক্ষা করা যায়।
+      - path: te > b > g
+        text:
+          en: It can be built. Now a teammate may merge.
+          bn: এটা build করা যায়। এবার দলের কেউ merge করতে পারে।
+  - name:
+      en: A shop sees another shop's data
+      bn: এক দোকান আরেক দোকানের তথ্য দেখছে
+    steps:
+      - path: p > l > t > m > te
+        text:
+          en: Everything looks fine until the isolation test.
+          bn: আলাদা রাখার test-এর আগে পর্যন্ত সব ঠিক মনে হয়।
+      - path: te > r
+        text:
+          en: It fails, so the merge button stays closed. The bug never reaches a customer.
+          bn: সেটা ফেল করে, তাই merge বোতাম বন্ধ থাকে। Bug-টা কাস্টমারের কাছে পৌঁছায়ই না।

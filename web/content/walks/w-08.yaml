@@ -1,0 +1,82 @@
+title:
+  en: Who starts first? (mini-kothok)
+  bn: কে আগে চালু হয়? (mini-kothok)
+files:
+  comp:
+    path: kothok-learning/mini-kothok/compose.yml
+    role:
+      en: the order
+      bn: ক্রম
+    show:
+      - "  db: .. image:"
+      - "healthcheck: .. test:"
+      - "  migrate: .. condition: service_healthy"
+      - "  api: .. build:"
+      - "DATABASE_URL: postgresql://app"
+      - "depends_on: .. condition: service_completed_successfully"
+  roles:
+    path: kothok-learning/mini-kothok/db/init/01-roles.sh
+    role:
+      en: first start only
+      bn: শুধু প্রথমবার
+    show:
+      - CREATE EXTENSION IF NOT EXISTS vector .. CREATE ROLE app
+  mig:
+    path: kothok-learning/mini-kothok/migrate.py
+    role:
+      en: makes the tables
+      bn: টেবিল বানায়
+    show:
+      - async def main() .. print("database is up to date")
+  db:
+    path: kothok-learning/mini-kothok/app/db.py
+    role:
+      en: needs the tables
+      bn: টেবিলগুলো লাগে
+    show:
+      - async def open_pool .. _pool = await
+steps:
+  - at:
+      - file: comp
+        line: "db:"
+      - file: roles
+        line: CREATE EXTENSION IF NOT EXISTS vector
+        more: 2
+    now: an empty volume → the script runs once
+    text:
+      en: The database starts first. On the very first start it makes the extensions and the role "app".
+      bn: database সবার আগে চালু হয়। একদম প্রথমবার সে extension আর "app" role বানায়।
+  - at:
+      - file: comp
+        line: 'test: ["CMD-SHELL", "pg_isready'
+    now: starting → healthy
+    text:
+      en: '"Started" is not "ready". The health check asks every 3 seconds, until the database answers.'
+      bn: '"চালু হয়েছে" মানে "তৈরি আছে" নয়। database উত্তর না দেওয়া পর্যন্ত health check প্রতি 3 সেকেন্ডে জিজ্ঞেস করে।'
+  - at:
+      - file: comp
+        line: "migrate:"
+      - file: mig
+        line: async def main()
+    now: service_healthy → go
+    text:
+      en: Only now migrate runs. It makes the tables and then ends.
+      bn: এখনই কেবল migrate চলে। টেবিল বানিয়ে সে শেষ হয়ে যায়।
+  - at:
+      - file: mig
+        line: print("database is up to date")
+      - file: comp
+        line: "condition: service_completed_successfully"
+    now: exit code 0
+    text:
+      en: The api waits until migrate has finished without an error. So it never meets a database without tables.
+      bn: migrate কোনো error ছাড়া শেষ না হওয়া পর্যন্ত api অপেক্ষা করে। তাই সে কখনো টেবিল ছাড়া database পায় না।
+  - at:
+      - file: comp
+        line: "DATABASE_URL: postgresql://app"
+      - file: db
+        line: _pool = await
+    now: host = "db"
+    text:
+      en: The name in the address is "db". Inside the Compose network each service is found by its name.
+      bn: ঠিকানায় নাম লেখা "db"। Compose-এর network-এর ভিতরে প্রতিটা service-কে তার নাম দিয়েই পাওয়া যায়।

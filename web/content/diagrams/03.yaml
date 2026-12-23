@@ -1,0 +1,96 @@
+title:
+  en: The finished Kothok, feature by feature
+  bn: সম্পূর্ণ Kothok, ফিচার ধরে ধরে
+boxes:
+  f2:
+    label: F2 Sources
+    note:
+      en: site and files
+      bn: সাইট আর ফাইল
+    kind: knowledge
+    at: [0, 0]
+  f3:
+    label: F3 Facts
+    note:
+      en: approval, releases
+      bn: অনুমোদন, release
+    kind: knowledge
+    at: [1, 0]
+  f4:
+    label: F4 Answer engine
+    note: F5 versions
+    kind: ai
+    at: [2, 0]
+  f8:
+    label: F8 widget, F9 voice
+    note: F10 conversations
+    kind: people
+    at: [3, 0]
+  v:
+    label: F6, F7 Tests, score
+    note: F11 benchmark
+    kind: good
+    at: [2, 1]
+  f12:
+    label:
+      en: F12 Changes
+      bn: F12 বদল
+    note:
+      en: website is new
+      bn: ওয়েবসাইট নতুন
+    kind: stop
+    at: [1, 1]
+  f0:
+    label: F0 foundation
+    note: F1 sign-in
+    kind: program
+    at: [0, 1]
+lines:
+  - from: f2
+    to: f3
+  - from: f3
+    to: f4
+  - from: f4
+    to: f8
+  - from: f4
+    to: v
+  - from: f8
+    to: f12
+    route: down
+    label:
+      en: questions nobody could answer
+      bn: যে প্রশ্নের উত্তর মেলেনি
+  - from: f12
+    to: f3
+  - from: f0
+    to: f2
+stories:
+  - steps:
+      - path: +f0
+        text:
+          en: "F0 and F1 are under everything: Docker, database, CI, sign-in and workspaces."
+          bn: "F0 আর F1 সব কিছুর নিচে: Docker, database, CI, সাইন ইন আর workspace।"
+      - path: f0 > f2
+        text:
+          en: F2 reads the shop's website and files.
+          bn: F2 দোকানের ওয়েবসাইট আর ফাইল পড়ে।
+      - path: f2 > f3
+        text:
+          en: F3 turns text into facts. The owner approves them, and a release freezes them.
+          bn: F3 লেখা থেকে fact বানায়। মালিক অনুমোদন দেয়, আর একটা release সেগুলোকে জমাট করে।
+      - path: f3 > f4
+        text:
+          en: F4 answers questions from approved knowledge only. F5 keeps versions of the agent.
+          bn: F4 শুধু অনুমোদিত জ্ঞান থেকে উত্তর দেয়। F5 agent-এর version রাখে।
+      - path: f4 > v
+        text:
+          en: F6 and F7 test it with pretend customers. F11 chooses the best models for Bangla.
+          bn: F6 আর F7 নকল কাস্টমার দিয়ে পরীক্ষা নেয়। F11 বাংলার জন্য সেরা মডেল বাছে।
+      - path: f4 > f8
+        text:
+          en: When it passes, customers use it by chat (F8) or voice (F9). F10 keeps every conversation.
+          bn: পাস করলে কাস্টমার ব্যবহার করে চ্যাটে (F8) বা কলে (F9)। F10 প্রতিটা আলাপ জমা রাখে।
+      - path: f8 > f12 > f3
+        text:
+          en: F12 watches for changes and open questions, and brings them back to the start.
+          bn: F12 বদল আর উত্তর না পাওয়া প্রশ্নের দিকে নজর রাখে, আর সেগুলো শুরুতে ফিরিয়ে আনে।

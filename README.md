@@ -5,13 +5,13 @@ Lessons link to the real code in [`../kothok`](../kothok/README.md), and use its
 
 ## Read it as a website
 
-This is the best way: animated diagrams, code walks (real files side by side, with a line from the calling code to the called code), interactive pictures, search, and your progress. No Docker needed. Run this in this folder:
+This is the best way: animated diagrams, code walks (real files side by side, with a line from the calling code to the called code), interactive pictures, a map of how the files are connected, search, and your progress. It is made with React. No login, no Docker. Run this in this folder:
 
 ```bash
 python3 learn.py
 ```
 
-It opens http://localhost:8200. Only your laptop can see it. Stop it with `Ctrl+C`. After you change a lesson, start it again.
+It opens http://localhost:8200. Only your laptop can see it. Stop it with `Ctrl+C`. After you change a lesson, start it again: it builds only when something changed (about 25 seconds).
 
 **বাংলা:** press the **বাংলা** button at the top. The same lesson opens in Bangla. Press **English** to go back. Your progress is shared.
 
@@ -35,7 +35,7 @@ It opens http://localhost:8200. Only your laptop can see it. Stop it with `Ctrl+
 | `practice/` | Small coding exercises that check themselves |
 | [mini-kothok/](mini-kothok/README.md) | A small working copy of Kothok's ideas, built in 9 steps with Docker |
 | `reference/` | [Words](reference/glossary.md) · [commands](reference/commands.md) · [every dependency and why](reference/dependencies.md) · [every decision and why](reference/decisions.md) · [when things break](reference/troubleshooting.md) |
-| `learn.py`, `site-src/` | The website: how to start it, and how it is made |
+| `learn.py`, [web/](web/README.md) | The website: how to start it, how it is made, and how to add a page or a picture |
 | [BUILD-LOG.md](BUILD-LOG.md) | What was done in this folder, why, and what went wrong |
 
 ## Start now (5 minutes)
@@ -53,7 +53,7 @@ python3 practice/check.py
 git commit -am "docs: finish lesson 01"
 ```
 
-You need `python3`, `git` and `docker`. You already have all three.
+You need `python3`, `git`, `docker`, and for the website Node.js with `pnpm`. You already have all of them.
 
 ## Three rules for learning well
 

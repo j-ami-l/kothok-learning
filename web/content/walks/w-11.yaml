@@ -1,0 +1,102 @@
+title:
+  en: '"Add a website": down through the layers and up again'
+  bn: '"একটা website যোগ করুন": স্তরে স্তরে নিচে, আবার উপরে'
+files:
+  main:
+    path: kothok/backend/app/main.py
+    role:
+      en: the entrance
+      bn: ঢোকার দরজা
+    show:
+      - application.add_middleware(RequestIDMiddleware) .. application.add_middleware(CSRFMiddleware)
+      - application.include_router(sources_router
+  rout:
+    path: kothok/backend/app/modules/sources/router.py
+    role:
+      en: HTTP only
+      bn: শুধু HTTP
+    show:
+      - '@router.post("/sources/url" .. database_url=settings.database_url,'
+  sch:
+    path: kothok/backend/app/modules/sources/schemas.py
+    role:
+      en: the shape
+      bn: চেহারা
+    show:
+      - class SourceUrlCreate .. extra="forbid"
+  conf:
+    path: kothok/backend/app/core/config.py
+    role: settings
+    show:
+      - "database_url: str"
+      - def get_settings .. return Settings()
+  serv:
+    path: kothok/backend/app/modules/sources/service.py
+    role:
+      en: the rules of the business
+      bn: ব্যবসার নিয়ম
+    show:
+      - async def create_url_source .. return _to_read(row)
+  mod:
+    path: kothok/backend/app/modules/sources/models.py
+    role:
+      en: the table
+      bn: টেবিল
+    show:
+      - class Source(TenantMixin .. __tablename__
+steps:
+  - at:
+      - file: main
+        line: application.add_middleware(CSRFMiddleware)
+      - file: main
+        line: application.include_router(sources_router
+    now: POST /api/v1/sources/url
+    text:
+      en: Every request first goes through the middlewares, like a door with guards. Then the router is chosen.
+      bn: প্রতিটা request আগে middleware-এর ভিতর দিয়ে যায়, যেন পাহারা দেওয়া দরজা। তারপর router বাছাই হয়।
+  - at:
+      - file: rout
+        line: "body: SourceUrlCreate"
+      - file: sch
+        line: class SourceUrlCreate
+    now: '{"url": "https://my-shop.example"}'
+    text:
+      en: The router reads the request. The shape decides if the address is allowed.
+      bn: router request-টা পড়ে। schema ঠিক করে ঠিকানাটা চলবে কি না।
+  - at:
+      - file: rout
+        line: "settings: Settings = Depends(get_settings)"
+      - file: conf
+        line: def get_settings
+    now: database_url from the environment
+    text:
+      en: Settings come from one place only. No file reads the environment by itself.
+      bn: settings আসে শুধু এক জায়গা থেকে। কোনো ফাইল নিজে নিজে environment পড়ে না।
+  - at:
+      - file: rout
+        line: return await service.create_url_source(
+      - file: serv
+        line: async def create_url_source
+    now: workspace_id, body, database_url
+    text:
+      en: Now the service. It knows nothing about HTTP, so a job or a test can use it too.
+      bn: এবার service। সে HTTP নিয়ে কিছুই জানে না, তাই job বা test-ও এটা ব্যবহার করতে পারে।
+  - at:
+      - file: serv
+        line: row = Source(
+        more: 6
+      - file: mod
+        line: class Source(TenantMixin
+    now: status = "pending"
+    text:
+      en: The service makes a row of the model and saves it.
+      bn: service model-এর একটা row বানায় আর save করে।
+  - at:
+      - file: serv
+        line: "# TODO(#27)"
+      - file: serv
+        line: return _to_read(row)
+    now: 201, status "pending"
+    text:
+      en: "An honest look: the crawler is not built yet, so this row waits. The answer goes back up through the same layers."
+      bn: "সত্যি কথাটা: crawler এখনো তৈরি হয়নি, তাই এই row অপেক্ষায় থাকে। উত্তর একই স্তরগুলো দিয়ে উপরে ফেরে।"

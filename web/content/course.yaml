@@ -1,0 +1,82 @@
+parts:
+  - title:
+      en: Big picture
+      bn: পুরো ছবিটা
+    question:
+      en: What are we building?
+      bn: আমরা কী বানাচ্ছি?
+  - title:
+      en: Planning and Git
+      bn: পরিকল্পনা আর Git
+    question:
+      en: How does an idea become an issue, then code?
+      bn: ভাবনা কীভাবে issue হয়, তারপর কোড?
+  - title:
+      en: Docker
+      bn: Docker
+    question:
+      en: How does it all start with one command?
+      bn: এক কমান্ডে সব কীভাবে চালু হয়?
+  - title:
+      en: Backend
+      bn: Backend
+    question:
+      en: How does one request travel safely?
+      bn: একটা request নিরাপদে কীভাবে যায়?
+  - title:
+      en: Knowledge in
+      bn: জ্ঞান ভেতরে যায়
+    question:
+      en: How does a website become approved knowledge?
+      bn: ওয়েবসাইট কীভাবে অনুমোদিত জ্ঞান হয়?
+  - title:
+      en: Answers out
+      bn: উত্তর বের হয়
+    question:
+      en: How does a question become a true answer?
+      bn: প্রশ্ন কীভাবে সত্যি উত্তর হয়?
+  - title:
+      en: Latency
+      bn: Latency
+    question:
+      en: How do we make it fast, and prove it?
+      bn: কীভাবে দ্রুত করি, আর প্রমাণ করি?
+  - title:
+      en: Verification
+      bn: যাচাই
+    question:
+      en: How do we prove the agent is right?
+      bn: Agent যে ঠিক, কীভাবে প্রমাণ করি?
+  - title:
+      en: Reaching customers
+      bn: কাস্টমারের কাছে পৌঁছানো
+    question:
+      en: How do real people use it, and how does it stay right?
+      bn: আসল মানুষ কীভাবে ব্যবহার করে, আর এটা ঠিক থাকে কীভাবে?
+  - title:
+      en: Ship it
+      bn: চালু করা
+    question:
+      en: How does the whole system stay safe and alive?
+      bn: পুরো সিস্টেম কীভাবে নিরাপদ আর সচল থাকে?
+about:
+  guides:
+    en: Docker, FastAPI, Pydantic, database, Redis, RAG, search, AI models, React, tests and voice. Each one starts at zero.
+    bn: Docker, FastAPI, Pydantic, database, Redis, RAG, search, AI মডেল, React, test আর voice। প্রতিটা শূন্য থেকে শুরু।
+  deep-dives:
+    en: Speed, loading, bundles, documents and connections, with real measurements.
+    bn: গতি, load, bundle, দলিল আর সংযোগ, আসল মাপ সহ।
+  reference:
+    en: Words, commands, decisions and help when something breaks.
+    bn: শব্দ, কমান্ড, সিদ্ধান্ত, আর কিছু ভাঙলে কী করবেন।
+# Pages that exist only in English
+reference:
+  - reference/glossary.md
+  - reference/commands.md
+  - reference/decisions.md
+  - reference/dependencies.md
+  - reference/troubleshooting.md
+  - mini-kothok/README.md
+  - SYLLABUS.md
+  - PROGRESS.md
+  - BUILD-LOG.md

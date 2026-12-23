@@ -1,0 +1,101 @@
+title:
+  en: An answer is only possible with evidence
+  bn: প্রমাণ থাকলে তবেই উত্তর
+boxes:
+  q:
+    label:
+      en: Question
+      bn: প্রশ্ন
+    kind: people
+    at: [0, 0]
+  s:
+    label: Search
+    note:
+      en: approved only
+      bn: শুধু অনুমোদিত
+    kind: knowledge
+    at: [1, 0]
+  e:
+    label:
+      en: Good evidence?
+      bn: ভালো প্রমাণ আছে?
+    kind: program
+    at: [2, 0]
+  no:
+    label:
+      en: "\"I'm not sure\""
+      bn: '"আমি নিশ্চিত নই"'
+    note:
+      en: offer a human
+      bn: মানুষের প্রস্তাব
+    kind: stop
+    at: [2, 1]
+  p:
+    label: Prompt
+    note:
+      en: rules, context, question
+      bn: নিয়ম, context, প্রশ্ন
+    kind: program
+    at: [3, 0]
+  l:
+    label: LLM
+    kind: ai
+    at: [4, 0]
+  c:
+    label:
+      en: Answer + sources
+      bn: উত্তর + উৎস
+    kind: good
+    at: [4, 1]
+lines:
+  - from: q
+    to: s
+  - from: s
+    to: e
+  - from: e
+    to: no
+    label:
+      en: no
+      bn: না
+  - from: e
+    to: p
+    label:
+      en: yes
+      bn: হ্যাঁ
+  - from: p
+    to: l
+  - from: l
+    to: c
+stories:
+  - name:
+      en: We know it
+      bn: আমরা জানি
+    steps:
+      - path: q > s
+        text:
+          en: '"What is the delivery charge?"'
+          bn: '"Delivery charge কত?"'
+      - path: s > e
+        text:
+          en: "A chunk says: inside Dhaka 60 taka. That is good evidence."
+          bn: "একটা chunk বলে: ঢাকার ভেতরে 60 টাকা। এটা ভালো প্রমাণ।"
+      - path: e > p
+        text:
+          en: Rules, approved text and question go into one message. The text is marked as data, not as an order.
+          bn: নিয়ম, অনুমোদিত লেখা আর প্রশ্ন এক বার্তায় যায়। লেখাটা তথ্য হিসেবে চিহ্ন দেওয়া, আদেশ হিসেবে নয়।
+      - path: p > l > c
+        text:
+          en: The model writes the sentence. The customer also sees the source.
+          bn: মডেল বাক্যটা লেখে। কাস্টমার উৎসও দেখে।
+  - name:
+      en: We don't know it
+      bn: আমরা জানি না
+    steps:
+      - path: q > s > e
+        text:
+          en: '"Do you sell helicopters?" Nothing fits.'
+          bn: '"আপনারা কি helicopter বেচেন?" কিছুই মেলে না।'
+      - path: e > no
+        text:
+          en: The model is never called. No model, no invented answer.
+          bn: মডেলকে ডাকাই হয় না। মডেল নেই, বানানো উত্তরও নেই।

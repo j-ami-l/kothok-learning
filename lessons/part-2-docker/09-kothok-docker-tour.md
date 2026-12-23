@@ -12,6 +12,8 @@ This is the file you will open when "it does not start". Knowing it saves hours.
 
 ## Picture
 
+<!-- viz:09 -->
+
 ```
                         your laptop (127.0.0.1)
       3000            8000          5432      6379        8333

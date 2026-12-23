@@ -1,0 +1,108 @@
+title:
+  en: The main tables
+  bn: প্রধান টেবিলগুলো
+boxes:
+  u:
+    label: app_user
+    kind: people
+    at: [0, 0]
+  m:
+    label: workspace_member
+    kind: program
+    at: [1, 0]
+  ws:
+    label: workspace
+    kind: program
+    at: [2, 0]
+  src:
+    label: source
+    kind: knowledge
+    at: [0, 1]
+  av:
+    label: agent_version
+    kind: ai
+    at: [1, 1]
+  tr:
+    label: test_run
+    kind: good
+    at: [2, 1]
+  co:
+    label: conversation
+    kind: people
+    at: [3, 1]
+  pg:
+    label: source_page
+    kind: knowledge
+    at: [0, 2]
+  ch:
+    label: knowledge_chunk
+    kind: knowledge
+    at: [0, 3]
+  fa:
+    label: extracted_fact
+    kind: knowledge
+    at: [1, 3]
+  res:
+    label: test_result
+    kind: good
+    at: [2, 2]
+  ms:
+    label: message, handoff
+    kind: people
+    at: [3, 2]
+lines:
+  - from: u
+    to: m
+  - from: m
+    to: ws
+  - from: ws
+    to: src
+    route: tb
+  - from: ws
+    to: av
+    route: tb
+  - from: ws
+    to: tr
+  - from: ws
+    to: co
+    route: tb
+  - from: src
+    to: pg
+  - from: pg
+    to: ch
+  - from: ch
+    to: fa
+  - from: tr
+    to: res
+  - from: co
+    to: ms
+stories:
+  - steps:
+      - path: u > m > ws
+        text:
+          en: One user can be in many workspaces, and a workspace has many users. The table between them holds the role.
+          bn: একজন user অনেক workspace-এ থাকতে পারে, আর এক workspace-এ অনেক user। মাঝের টেবিলে থাকে ভূমিকা।
+      - path: ws > src > pg > ch
+        text:
+          en: A source has pages, and a page has chunks.
+          bn: একটা source-এর অনেক পাতা, একটা পাতার অনেক chunk।
+      - path: ch > fa
+        text:
+          en: Facts are taken from chunks, so each fact knows its origin.
+          bn: Fact নেওয়া হয় chunk থেকে, তাই প্রতিটা fact তার উৎস জানে।
+      - path: ws > av
+        text:
+          en: Every publish makes a new agent version. Old ones stay.
+          bn: প্রতিবার publish করলে নতুন একটা agent version হয়। পুরোনোগুলো থেকে যায়।
+      - path: ws > tr > res
+        text:
+          en: A test run has many results.
+          bn: একবার পরীক্ষা চালালে অনেকগুলো ফল।
+      - path: ws > co > ms
+        text:
+          en: A conversation has messages and sometimes a handoff to a human.
+          bn: একটা conversation-এ থাকে বার্তা, আর কখনো মানুষের কাছে পাঠানো একটা handoff।
+      - path: +src +pg +ch +fa +av +tr +res +co +ms
+        text:
+          en: All tables under workspace carry workspace_id. RLS uses it.
+          bn: Workspace-এর নিচের সব টেবিলে workspace_id আছে। RLS সেটাই ব্যবহার করে।

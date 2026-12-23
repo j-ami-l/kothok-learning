@@ -1,0 +1,88 @@
+title:
+  en: Three at once, and the first good answer wins (mini-kothok)
+  bn: একসাথে তিনটা, প্রথম ভালো উত্তরই জেতে (mini-kothok)
+files:
+  ans:
+    path: kothok-learning/mini-kothok/app/answers.py
+    role:
+      en: starts the race
+      bn: দৌড় শুরু করে
+    show:
+      - "# Start all three now .. try:"
+      - hit = await cache.get .. return Answer("cache_hit"
+      - fact = await fact_task
+      - return Answer("fact_hit"
+      - chunks = await search_task
+      - "finally: .. search_task.cancel()"
+  ca:
+    path: kothok-learning/mini-kothok/app/cache.py
+    role:
+      en: about 1 ms
+      bn: প্রায় 1 ms
+    show:
+      - async def get( .. return json
+  db:
+    path: kothok-learning/mini-kothok/app/db.py
+    role:
+      en: the connections
+      bn: connection-গুলো
+    show:
+      - _pool = await
+      - async def plain_session .. yield conn
+  time:
+    example: timeline.txt
+    role:
+      en: milliseconds (example)
+      bn: মিলিসেকেন্ড (উদাহরণ)
+    text: |
+      one by one:  cache 1 | fact 5 | search 12      = 18
+      together:    cache 1
+                   fact ....5
+                   search ..........12               = 12
+steps:
+  - at:
+      - file: ans
+        line: fact_task =
+        more: 1
+      - file: time
+        line: "together:"
+        more: 2
+    now: fact and search are already running
+    text:
+      en: create_task starts the work and does not wait. Two questions are on their way to the database.
+      bn: create_task কাজ শুরু করে, অপেক্ষা করে না। দুইটা প্রশ্ন database-এর পথে।
+  - at:
+      - file: ans
+        line: hit = await cache.get
+      - file: ca
+        line: async def get(
+    now: 'None, or {"reply": "60 taka", ...}'
+    text:
+      en: Meanwhile we ask the cache, because it is the quickest.
+      bn: এর মধ্যে আমরা cache-কে জিজ্ঞেস করি, কারণ সে-ই সবচেয়ে দ্রুত।
+  - at:
+      - file: ans
+        line: return Answer("cache_hit"
+      - file: ans
+        line: "finally:"
+        more: 2
+    now: "fact_task and search_task: cancelled"
+    text:
+      en: A hit? Then we are done. "finally" runs in every case and stops the others.
+      bn: পাওয়া গেল? তাহলে শেষ। "finally" সব অবস্থায় চলে আর বাকিগুলো থামায়।
+  - at:
+      - file: ans
+        line: chunks = await search_task
+      - file: time
+        line: "one by one:"
+    now: "waiting left: 12 - 5 = 7 ms"
+    text:
+      en: No hit, no fact? Then we wait for the search. But it started long ago, so only the rest of its time is left.
+      bn: cache-ও না, fact-ও না? তখন search-এর জন্য অপেক্ষা। কিন্তু সে অনেক আগেই শুরু করেছে, তাই শুধু বাকি সময়টুকু লাগে।
+  - at:
+      - file: db
+        line: _pool = await
+    now: max_size = 5
+    text:
+      en: "The price: each question now uses two connections at the same time instead of one. With few connections, many customers would wait for each other."
+      bn: "দামটা হলো: প্রতিটা প্রশ্ন এখন একসাথে একটার জায়গায় দুইটা connection নেয়। connection কম হলে অনেক গ্রাহক একে অন্যের জন্য অপেক্ষা করতেন।"

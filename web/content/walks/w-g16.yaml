@@ -1,0 +1,92 @@
+title:
+  en: One test, and everything it replaces
+  bn: একটা test, আর সে যা যা বদলে দেয়
+files:
+  test:
+    path: kothok/backend/tests/test_grounded_answer_engine.py
+    role:
+      en: the test
+      bn: test
+    show:
+      - async def test_grounded_chat_streams .. assert "Dhaka delivery costs 60 BDT."
+  fake:
+    path: kothok/backend/app/providers/fakes.py
+    role:
+      en: the fake model
+      bn: নকল model
+    show:
+      - class FakeLLM .. self._fail_with = fail_with
+      - words = self._response_text .. yield TokenChunk
+  eng:
+    path: kothok/backend/app/modules/answer_engine/engine.py
+    role:
+      en: the real code we test
+      bn: যে আসল কোড আমরা test করি
+    show:
+      - "embedder: Embedder | None .. retriever: ChunkRetriever | None"
+      - self._embedder = .. self._retriever =
+      - source_ids = tuple
+      - messages = build_grounded_messages(
+      - iterator = self._llm.stream(messages)
+  conf:
+    path: kothok/backend/tests/conftest.py
+    role:
+      en: prepares the database tests
+      bn: database test-এর প্রস্তুতি
+    show:
+      - def test_database_url() .. pytest.skip
+steps:
+  - at:
+      - file: test
+        line: chunk = RetrievedChunk(
+        more: 9
+    now: content = "Dhaka delivery costs 60 BDT."
+    text:
+      en: "Prepare: one chunk, made by hand. No database is needed for this test."
+      bn: "প্রস্তুতি: হাতে বানানো একটা chunk। এই test-এ database লাগে না।"
+  - at:
+      - file: test
+        line: engine = GroundedAnswerEngine(
+        more: 4
+      - file: eng
+        line: "embedder: Embedder | None = None"
+        more: 2
+    now: embedder, llm, retriever = fakes
+    text:
+      en: The engine takes its helpers from outside. So the test can give it fakes.
+      bn: engine তার সাহায্যকারীদের বাইরে থেকে নেয়। তাই test তাকে নকল দিতে পারে।
+  - at:
+      - file: eng
+        line: iterator = self._llm.stream(messages)
+      - file: fake
+        line: words = self._response_text
+    now: '"ঢাকায়", " ডেলিভারি", " চার্জ", ...'
+    text:
+      en: "Do: the real engine runs. Only the last step, the model, is played by FakeLLM: free, quick, always the same."
+      bn: "কাজ: আসল engine চলে। শুধু শেষ ধাপ, মানে model-এর জায়গায় FakeLLM: খরচ নেই, দ্রুত, সব সময় একই।"
+  - at:
+      - file: test
+        line: assert chunks[-1].sources
+      - file: eng
+        line: source_ids = tuple
+    now: (str(src_id),)
+    text:
+      en: "Check: is the source right? This number was made by the real code, not by the fake."
+      bn: "যাচাই: source ঠিক আছে? এই মান আসল কোড বানিয়েছে, নকল নয়।"
+  - at:
+      - file: test
+        line: assert "Dhaka delivery costs 60 BDT."
+      - file: eng
+        line: messages = build_grounded_messages(
+    now: the prompt contains the chunk
+    text:
+      en: "And the best check: did the evidence really reach the model? A fake that remembers its input can tell us."
+      bn: "আর সেরা যাচাই: প্রমাণ কি সত্যিই model পর্যন্ত পৌঁছেছে? যে নকল তার input মনে রাখে, সে বলতে পারে।"
+  - at:
+      - file: conf
+        line: pytest.fail(
+        more: 1
+    now: "laptop: skip · CI: fail"
+    text:
+      en: Other tests need the real PostgreSQL. In CI a missing database is a failure, so nobody forgets them.
+      bn: অন্য কিছু test-এ আসল PostgreSQL লাগে। CI-তে database না থাকলে test fail করে, তাই কেউ ভুলে যায় না।

@@ -1,0 +1,92 @@
+title:
+  en: Measuring the time to the first word (mini-kothok)
+  bn: প্রথম শব্দ পর্যন্ত সময় মাপা (mini-kothok)
+files:
+  ben:
+    path: kothok-learning/mini-kothok/bench.py
+    role:
+      en: the stopwatch outside
+      bn: বাইরের ঘড়ি
+    show:
+      - def percentile .. return ordered
+      - async def first_word .. return first
+      - fresh =
+      - times = (await ask_all .. print(f"{name}
+  chat:
+    path: kothok-learning/mini-kothok/app/chat.py
+    role:
+      en: sends the words
+      bn: শব্দগুলো পাঠায়
+    show:
+      - 'result = await answers.answer .. await websocket.send_json({"type": "delta"'
+      - '"sources": result.sources'
+  ans:
+    path: kothok-learning/mini-kothok/app/answers.py
+    role:
+      en: the stopwatch inside
+      bn: ভিতরের ঘড়ি
+    show:
+      - start = time.perf_counter() .. timings[name] =
+      - lap("cache_ms")
+      - lap("fact_ms")
+      - lap("search_ms")
+  tr:
+    path: kothok/backend/app/core/tracing.py
+    role:
+      en: the same in Kothok
+      bn: Kothok-এ একই জিনিস
+    show:
+      - def span(self .. t_end =
+      - own_ms = max
+steps:
+  - at:
+      - file: ben
+        line: await socket.send
+      - file: chat
+        line: result = await answers.answer
+    now: start = now
+    text:
+      en: The clock starts when the question is sent. We measure like a customer, from outside.
+      bn: প্রশ্ন পাঠানোর সাথে সাথে ঘড়ি চালু হয়। আমরা গ্রাহকের মতো বাইরে থেকে মাপি।
+  - at:
+      - file: chat
+        line: 'await websocket.send_json({"type": "delta"'
+      - file: ben
+        line: first = first or
+    now: first = 460 ms (example)
+    text:
+      en: It stops at the first word, not at the last one. From then on the customer is reading.
+      bn: ঘড়ি থামে প্রথম শব্দে, শেষ শব্দে নয়। তখন থেকেই গ্রাহক পড়তে থাকেন।
+  - at:
+      - file: ans
+        line: lap("cache_ms")
+        more: 2
+      - file: ans
+        line: timings[name] =
+    now: '{"cache_ms": 1.1, "fact_ms": 3.0, "search_ms": 6.2} (example)'
+    text:
+      en: But why is it slow? A second clock inside writes down the time after every step.
+      bn: কিন্তু ধীর কেন? ভিতরের দ্বিতীয় ঘড়ি প্রতিটা ধাপের পরে সময় লিখে রাখে।
+  - at:
+      - file: ben
+        line: fresh =
+    now: a new number in every question → never from the cache
+    text:
+      en: "Careful: the same question twice would come from the cache. Then we would measure the wrong thing."
+      bn: "সাবধান: একই প্রশ্ন দুইবার করলে উত্তর cache থেকে আসত। তখন আমরা ভুল জিনিস মাপতাম।"
+  - at:
+      - file: ben
+        line: times = (await ask_all
+      - file: ben
+        line: def percentile
+    now: p50 = the middle one, p95 = 95 of 100 are quicker
+    text:
+      en: Many measurements, not one. p95 shows the slow moments that an average hides.
+      bn: একবার নয়, অনেকবার মাপা। গড় যে ধীর মুহূর্তগুলো লুকায়, p95 সেগুলো দেখায়।
+  - at:
+      - file: tr
+        line: own_ms = max
+    now: total - models = our own time
+    text:
+      en: Kothok also takes away the time of the models. The rest is our part, and it should stay under 60 ms.
+      bn: Kothok model-এর সময়টা বাদও দেয়। যা থাকে সেটা আমাদের অংশ, আর তা 60 ms-এর নিচে থাকা উচিত।

@@ -1,0 +1,108 @@
+title:
+  en: A job travels from the API to the worker
+  bn: একটা job API থেকে worker-এ যায়
+files:
+  svc:
+    path: kothok/backend/app/modules/sources/service.py
+    role:
+      en: leaves the job
+      bn: job রেখে যায়
+    show:
+      - async def _enqueue_or_fail .. return source
+  q:
+    path: kothok/backend/app/core/queue.py
+    role:
+      en: talks to Redis
+      bn: Redis-এর সাথে কথা বলে
+    show:
+      - class ArqQueue .. await pool.aclose()
+  red:
+    example: Redis
+    role:
+      en: the waiting list
+      bn: অপেক্ষার তালিকা
+    text: |
+      queue "ingest"
+        job 0193b1c2-...
+          function: "ingest_file_job"
+          args: ("0193a000-...", "0193b1c2-...")
+  wk:
+    path: kothok/backend/app/worker.py
+    role:
+      en: knows the jobs
+      bn: job-গুলো চেনে
+    show:
+      - class IngestWorkerSettings .. redis_settings
+  job:
+    path: kothok/backend/app/modules/sources/jobs.py
+    role:
+      en: does the work
+      bn: কাজটা করে
+    show:
+      - async def ingest_file_job .. job_try=job_try,
+      - row.status = "processing"
+      - "# 2. Download .. return"
+      - "# 3. CPU-heavy .. bundled = await asyncio.to_thread"
+      - "# 4. One atomic .. await _persist_pages_and_chunks("
+steps:
+  - at:
+      - file: svc
+        line: await queue.enqueue(
+        more: 6
+      - file: q
+        line: async def enqueue
+    now: function = "ingest_file_job"
+    text:
+      en: "The row is saved already. Now the API leaves a small slip: a name and two ids."
+      bn: "row আগেই save হয়েছে। এখন API একটা ছোট চিরকুট রাখে: একটা নাম আর দুটো id।"
+  - at:
+      - file: q
+        line: await pool.enqueue_job
+      - file: red
+        line: 'function: "ingest_file_job"'
+        more: 1
+    now: no file inside, only ids
+    text:
+      en: arq writes the slip into Redis. The visitor gets the answer now and does not wait for the reading.
+      bn: arq চিরকুটটা Redis-এ লেখে। ভিজিটর এখনই উত্তর পায়, ফাইল পড়া শেষ হওয়ার অপেক্ষা করে না।
+  - at:
+      - file: red
+        line: queue "ingest"
+      - file: wk
+        line: queue_name = "ingest"
+    now: another process
+    text:
+      en: The worker is another program. It watches the queue with the same name.
+      bn: worker আলাদা একটা program। সে একই নামের queue-র দিকে তাকিয়ে থাকে।
+  - at:
+      - file: wk
+        line: functions = [ingest_file_job
+      - file: job
+        line: async def ingest_file_job
+    now: job_try = 1
+    text:
+      en: The name in the slip must be in this list. So the worker finds the right function.
+      bn: চিরকুটের নামটা এই তালিকায় থাকতেই হবে। এভাবে worker ঠিক function খুঁজে পায়।
+  - at:
+      - file: job
+        line: data = await store.get(s3_key)
+    now: data = the PDF from the file storage
+    text:
+      en: With the id the worker gets the row, and then the file.
+      bn: id দিয়ে worker আগে row পায়, তারপর ফাইল।
+  - at:
+      - file: job
+        line: raise Retry(defer=2**job_try)
+      - file: red
+        line: queue "ingest"
+    now: job_try = 1 → again after 2 seconds
+    text:
+      en: If the storage does not answer, the job goes back to the list and comes again later.
+      bn: storage উত্তর না দিলে job আবার তালিকায় ফেরে, পরে আবার আসে।
+  - at:
+      - file: job
+        line: async with tenant_session(ws_id, session_factory=factory) as session
+    now: "status: processing → done"
+    text:
+      en: At the end, one transaction replaces all pages and chunks. If the job runs twice, the result is the same.
+      bn: শেষে একটা transaction সব page আর chunk বদলে দেয়। job দুইবার চললেও ফল একই।

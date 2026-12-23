@@ -19,6 +19,10 @@ Kothok needs PostgreSQL with pgvector, Redis, file storage, Python and Node, all
 
 A container is **not** a full virtual computer. It is a normal process on your Linux, but it sees its own files, network and process list. That is why it starts in about a second.
 
+## Picture
+
+<!-- viz:07 -->
+
 ## Step by step: a Dockerfile
 
 This is mini-kothok's [Dockerfile](../../mini-kothok/Dockerfile):
@@ -31,6 +35,10 @@ This is mini-kothok's [Dockerfile](../../mini-kothok/Dockerfile):
 | `RUN uv sync --frozen` | Install exactly the versions in the lock file |
 | `COPY . .` | Now copy our code |
 | `CMD ["uvicorn", ...]` | The program to start |
+
+## Try it here
+
+<!-- viz:07-layers -->
 
 ## The one trick to remember: layers
 

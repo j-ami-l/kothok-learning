@@ -1,0 +1,100 @@
+title:
+  en: How one file starts the whole backend
+  bn: একটা ফাইল কীভাবে পুরো backend চালু করে
+files:
+  py:
+    path: kothok/backend/pyproject.toml
+    role:
+      en: what we need
+      bn: যা যা লাগে
+    show:
+      - dependencies = [ .. "uvicorn[standard]
+  dock:
+    path: kothok/backend/Dockerfile
+    role:
+      en: how to build
+      bn: কীভাবে বানাতে হয়
+    show:
+      - FROM ghcr.io .. CMD [
+  comp:
+    path: kothok/docker-compose.yml
+    role:
+      en: how to run together
+      bn: কীভাবে একসাথে চলে
+    show:
+      - "  api: .. APP_ENV"
+      - REDIS_URL
+      - "depends_on: .. start_period"
+      - "  worker: .. command:"
+  conf:
+    path: kothok/backend/app/core/config.py
+    role:
+      en: reads the settings
+      bn: setting পড়ে
+    show:
+      - class Settings(BaseSettings) .. )
+      - redis_url
+      - def get_settings .. return Settings()
+  main:
+    path: kothok/backend/app/main.py
+    role:
+      en: the program
+      bn: program
+    show:
+      - app = create_app()
+  wk:
+    path: kothok/backend/app/worker.py
+    role:
+      en: the second program
+      bn: দ্বিতীয় program
+    show:
+      - class IngestWorkerSettings .. redis_settings
+steps:
+  - at:
+      - file: comp
+        line: "context: ./backend"
+      - file: dock
+        line: FROM ghcr.io
+    now: docker compose up
+    text:
+      en: Compose finds the folder. The Dockerfile in it is the recipe for the image.
+      bn: Compose folder-টা খুঁজে পায়। তার ভিতরের Dockerfile হলো image-এর রেসিপি।
+  - at:
+      - file: dock
+        line: COPY pyproject.toml uv.lock
+        more: 1
+      - file: py
+        line: dependencies = [
+    now: |-
+      layer 1: packages
+      layer 2: our code
+    text:
+      en: First only the list of packages. If only our code changes, Docker keeps this slow step.
+      bn: আগে শুধু package-এর তালিকা। শুধু আমাদের কোড বদলালে Docker এই ধীর ধাপটা রেখে দেয়।
+  - at:
+      - file: dock
+        line: CMD ["uvicorn"
+      - file: main
+        line: app = create_app()
+    now: app.main:app
+    text:
+      en: '"app.main:app" means: folder app, file main.py, variable app. Uvicorn starts it.'
+      bn: '"app.main:app" মানে: app folder, main.py ফাইল, app variable। Uvicorn এটা চালু করে।'
+  - at:
+      - file: comp
+        line: "REDIS_URL: ${REDIS_URL"
+      - file: conf
+        line: "redis_url: str"
+    now: REDIS_URL = redis://redis:6379/0
+    text:
+      en: Compose gives values as environment variables. Pydantic reads REDIS_URL into redis_url.
+      bn: Compose মানগুলো environment variable হিসেবে দেয়। Pydantic REDIS_URL পড়ে redis_url-এ রাখে।
+  - at:
+      - file: comp
+        line: 'command: ["arq"'
+      - file: wk
+        line: class IngestWorkerSettings
+    now: the same image, another command
+    text:
+      en: The worker uses the same image and the same code. Only the start command is different.
+      bn: worker একই image আর একই কোড ব্যবহার করে। শুধু শুরুর command আলাদা।

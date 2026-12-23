@@ -1,0 +1,89 @@
+title:
+  en: From a table in a migration to a quick question
+  bn: migration-এর টেবিল থেকে দ্রুত একটা প্রশ্ন
+files:
+  mig:
+    path: kothok/backend/alembic/versions/0002_add_source_table.py
+    role:
+      en: creates the table
+      bn: টেবিল বানায়
+    show:
+      - def upgrade() .. op.execute(stmt)
+  rls:
+    path: kothok/backend/app/core/rls.py
+    role:
+      en: the lock on the table
+      bn: টেবিলের তালা
+    show:
+      - def enable_rls_sql .. f"CREATE POLICY
+  svc:
+    path: kothok/backend/app/modules/sources/service.py
+    role:
+      en: asks the question
+      bn: প্রশ্ন করে
+    show:
+      - async def list_sources .. items=
+  sql:
+    example: what PostgreSQL gets
+    role:
+      en: the real question
+      bn: আসল প্রশ্ন
+    text: |
+      SELECT * FROM source
+      WHERE status = 'pending'
+      ORDER BY created_at DESC;
+
+      -- added by the policy:
+      --   AND workspace_id = '0193a000-...'
+steps:
+  - at:
+      - file: mig
+        line: op.create_table(
+        more: 1
+    now: the table source
+    text:
+      en: A migration is a program that changes the tables. Everybody runs the same files in the same order.
+      bn: migration হলো টেবিল বদলানোর program। সবাই একই ফাইল একই ক্রমে চালায়।
+  - at:
+      - file: mig
+        line: '"ix_source_workspace_status_created",'
+        more: 2
+    now: "index: workspace_id, status, created_at"
+    text:
+      en: The index is sorted by shop, then status, then time. Exactly the order of the question we will ask.
+      bn: index সাজানো আছে দোকান, তারপর status, তারপর সময় দিয়ে। আমরা যে প্রশ্ন করব, ঠিক সেই ক্রমে।
+  - at:
+      - file: mig
+        line: for stmt in enable_rls_sql("source")
+      - file: rls
+        line: def enable_rls_sql
+    now: table_name = "source"
+    text:
+      en: The last step of the migration puts the lock on the table.
+      bn: migration-এর শেষ ধাপ টেবিলে তালা লাগায়।
+  - at:
+      - file: rls
+        line: CREATE POLICY
+    now: USING (workspace_id = current_setting('app.workspace_id') ...)
+    text:
+      en: From now on PostgreSQL itself adds "only this workspace" to every question.
+      bn: এখন থেকে PostgreSQL নিজেই প্রতিটা প্রশ্নে "শুধু এই workspace" জুড়ে দেয়।
+  - at:
+      - file: svc
+        line: async def list_sources
+      - file: sql
+        line: SELECT * FROM source
+        more: 2
+    now: status = "pending"
+    text:
+      en: The service asks for sources. It does not need to remember the workspace in the WHERE part.
+      bn: service source-গুলো চায়। WHERE অংশে workspace লিখতে তার মনে রাখতে হয় না।
+  - at:
+      - file: sql
+        line: -- added by the policy
+      - file: mig
+        line: '["workspace_id", "status", "created_at"]'
+    now: Index Scan
+    text:
+      en: The rule and the question together fit the index. So PostgreSQL jumps to the right rows and does not read the whole table.
+      bn: নিয়ম আর প্রশ্ন মিলে index-এর সাথে মেলে। তাই PostgreSQL সোজা ঠিক row-তে যায়, পুরো টেবিল পড়ে না।

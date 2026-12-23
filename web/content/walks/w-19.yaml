@@ -1,0 +1,95 @@
+title:
+  en: Cutting a text without breaking its meaning
+  bn: অর্থ না ভেঙে লেখা কাটা
+files:
+  doc:
+    example: shop.md
+    role:
+      en: the text
+      bn: লেখাটা
+    text: |
+      # Shop Policies
+      ## Shipping
+      Delivery inside Dhaka costs Tk. 60. It takes one day.
+
+      ## Returns
+      - Free return within 7 days
+      - Unopened packaging required
+  ch:
+    path: kothok/backend/app/modules/sources/chunker.py
+    role:
+      en: cuts it
+      bn: কাটে
+    show:
+      - MAX_CHUNK_CHARS =
+      - _SENTENCE_BREAK =
+      - class ChunkDraft .. heading_path
+      - _NON_BREAKING_ABBREVS = .. )
+      - def _split_sentences .. return sentences
+      - def current_heading() .. return
+      - def add_block .. blocks.append
+      - md_match = _MD_HEADING .. push_heading
+      - "# Repeat the nearest heading .. title = heading"
+      - draft = ChunkDraft
+  test:
+    path: kothok/backend/tests/test_sources_chunker.py
+    role:
+      en: the proof
+      bn: প্রমাণ
+    show:
+      - def test_chunker_headings .. chunks = chunk_text(doc)
+      - assert all(c.heading_path
+steps:
+  - at:
+      - file: ch
+        line: md_match = _MD_HEADING
+      - file: doc
+        line: "# Shop Policies"
+        more: 1
+    now: heading_stack = ["Shop Policies", "Shipping"]
+    text:
+      en: The cutter goes line by line. A heading is remembered, together with the headings above it.
+      bn: কাটার program লাইন ধরে ধরে যায়। কোনো heading পেলে উপরের heading-গুলোসহ মনে রাখে।
+  - at:
+      - file: ch
+        line: def current_heading()
+      - file: doc
+        line: Delivery inside Dhaka
+    now: '"Shop Policies > Shipping"'
+    text:
+      en: Each piece of text gets the path to its place. Later we can show the customer where the answer comes from.
+      bn: প্রতিটা টুকরো তার জায়গার পথটা পায়। পরে গ্রাহককে দেখানো যায় উত্তর কোথা থেকে এল।
+  - at:
+      - file: ch
+        line: if sentences and _NON_BREAKING_ABBREVS
+        more: 1
+      - file: doc
+        line: Delivery inside Dhaka
+    now: '"Tk. 60" stays together'
+    text:
+      en: Sentences end with a dot, but "Tk." does not end a sentence. Without this rule the price would be cut from its currency.
+      bn: বাক্য শেষ হয় ডট দিয়ে, কিন্তু "Tk." বাক্যের শেষ নয়। এই নিয়ম না থাকলে টাকার চিহ্ন আর অঙ্ক আলাদা হয়ে যেত।
+  - at:
+      - file: ch
+        line: "# Repeat the nearest heading"
+        more: 1
+    now: |-
+      "Returns
+      - Free return within 7 days ..."
+    text:
+      en: '"Free return within 7 days" alone is weak. With its heading in the text, the search finds it more easily.'
+      bn: একা "Free return within 7 days" দুর্বল। লেখার ভিতরে heading থাকলে search সেটা সহজে খুঁজে পায়।
+  - at:
+      - file: ch
+        line: MAX_CHUNK_CHARS =
+    now: at most 1200 characters
+    text:
+      en: "Too big: much noise around the answer. Too small: the meaning is lost."
+      bn: "বেশি বড়: উত্তরের চারপাশে অনেক বাড়তি কথা। বেশি ছোট: অর্থ হারিয়ে যায়।"
+  - at:
+      - file: test
+        line: assert all(c.heading_path
+    now: heading_path == "Shop Policies > Shipping"
+    text:
+      en: The test uses a similar text and checks the path of every chunk.
+      bn: test-টা একই রকম একটা লেখা নেয় আর প্রতিটা chunk-এর পথ মিলিয়ে দেখে।

@@ -14,6 +14,8 @@ Kothok needs a database, Redis, storage, API, worker and frontend. Starting six 
 
 ## Picture: mini-kothok's start order
 
+<!-- viz:08 -->
+
 ```
  db ──healthy──► migrate ──finished OK──┬──► api ──healthy──► ready
                                         └──► worker

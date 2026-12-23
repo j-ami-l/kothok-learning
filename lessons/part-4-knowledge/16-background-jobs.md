@@ -14,6 +14,8 @@ Reading a PDF can take a minute. A browser request should take under half a seco
 
 ## Picture
 
+<!-- viz:16 -->
+
 ```
  Browser        API                 Redis queue          Worker
    │─ upload ──►│                       │                  │

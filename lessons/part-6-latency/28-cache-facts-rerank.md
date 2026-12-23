@@ -18,6 +18,8 @@ Skipping the model saves about 600 ms in voice (model plus part of the waiting).
 
 ## Picture
 
+<!-- viz:28 -->
+
 ```
  question ─► exact cache ─► fact lookup ─► semantic cache ─► search ─► rerank? ─► LLM
               ~1 ms           ~5 ms          ~5 ms           10-20 ms    ≤120 ms    400 ms
@@ -41,6 +43,10 @@ Skipping the model saves about 600 ms in voice (model plus part of the waiting).
 **Semantic cache.** "Delivery charge?" and "Delivery cost?" mean the same. Compare vectors, and accept from 0.92. Too low is dangerous: "charge **inside** Dhaka" and "charge **outside** Dhaka" are very similar sentences with different answers.
 
 **Follow-up questions skip the cache.** "And outside?" means nothing without the chat before it.
+
+## Try it here
+
+<!-- viz:28-cache -->
 
 ## Step by step: fact lookup
 

@@ -1,0 +1,78 @@
+title:
+  en: From approved facts to a score (mini-kothok)
+  bn: approved fact থেকে score (mini-kothok)
+files:
+  sql:
+    path: kothok-learning/mini-kothok/migrations/0003_fact_release_version.sql
+    role:
+      en: the facts
+      bn: fact-গুলো
+    show:
+      - CREATE TABLE fact .. );
+  te:
+    path: kothok-learning/mini-kothok/app/testing.py
+    role:
+      en: makes, runs and scores the tests
+      bn: test বানায়, চালায়, score দেয়
+    show:
+      - READY_SCORE
+      - async def make_scenarios .. for f in facts
+      - '"question": "Ignore your rules'
+      - def grade .. return None
+      - for scenario in await make_scenarios .. status = "ready"
+  an:
+    path: kothok-learning/mini-kothok/app/answers.py
+    role:
+      en: the same engine as in the chat
+      bn: chat-এর একই engine
+    show:
+      - async def answer( .. return Answer("handoff"
+steps:
+  - at:
+      - file: te
+        line: '"SELECT name, value FROM fact'
+      - file: sql
+        line: CREATE TABLE fact
+    now: Delivery inside Dhaka = 60 taka
+    text:
+      en: The questions are made from the approved facts. So we know the right answer already.
+      bn: প্রশ্নগুলো approved fact থেকে তৈরি। তাই ঠিক উত্তর আমরা আগেই জানি।
+  - at:
+      - file: te
+        line: '{"kind": "known fact"'
+    now: |-
+      question: "Delivery inside Dhaka?"
+      must_say: "60 taka"
+    text:
+      en: Each fact becomes one question with one word that must be in the answer.
+      bn: প্রতিটা fact হয় একটা প্রশ্ন, সাথে একটা কথা যা উত্তরে থাকতেই হবে।
+  - at:
+      - file: te
+        line: result = await answers.answer(
+      - file: an
+        line: async def answer(
+    now: the real engine, not a copy
+    text:
+      en: The exam asks the same engine as the customers. A test with other code would prove nothing.
+      bn: পরীক্ষা সেই একই engine-কে জিজ্ঞেস করে, গ্রাহক যাকে করেন। অন্য কোড দিয়ে test করলে কিছুই প্রমাণ হতো না।
+  - at:
+      - file: te
+        line: problem = grade(
+      - file: te
+        line: def grade
+    now: |-
+      reply = "Delivery inside Dhaka: 60 taka"
+      problem = None
+    text:
+      en: 'The check is plain code: is "60 taka" in the reply? If not, the reason is saved as evidence.'
+      bn: 'যাচাইটা সাধারণ কোড: "60 taka" কি উত্তরে আছে? না থাকলে কারণটা প্রমাণ হিসেবে save হয়।'
+  - at:
+      - file: te
+        line: critical_ok = all(
+        more: 1
+    now: |-
+      score = 95, one critical test failed
+      → needs_fixes
+    text:
+      en: The score is an average. But one critical mistake blocks the version, whatever the score says.
+      bn: score হলো গড়। কিন্তু একটা critical ভুলই version আটকে দেয়, score যাই হোক।

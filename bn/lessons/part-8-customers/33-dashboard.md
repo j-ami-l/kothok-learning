@@ -21,6 +21,8 @@
 
 ## ছবি: API-র জন্য একটাই সত্য
 
+<!-- viz:33 -->
+
 ```
  Python schemas ─► openapi.json ─► schema.d.ts ─► apiClient.GET("/api/v1/sources")
   (Pydantic)        (FastAPI)       (generated)         │

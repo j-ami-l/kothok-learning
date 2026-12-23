@@ -1,0 +1,101 @@
+title:
+  en: From a business type to a live agent
+  bn: ব্যবসার ধরন থেকে live agent
+files:
+  serv:
+    path: kothok/backend/app/modules/agents/service.py
+    role:
+      en: leads the work
+      bn: কাজ চালায়
+    show:
+      - async def generate_version .. tone=pack.default_tone,
+      - "# Saves in one workspace take turns .. )"
+      - row = AgentVersion( .. status="draft",
+      - await record_audit_event( .. actor_id
+      - "async def _make_live .. from_status:"
+      - if pack.requires_reviewer_approval .. raise ConflictError(
+      - replaced_number = await .. .values(status="retired")
+      - AgentVersion.status == from_status, .. .values(status="live")
+      - async def record_audit_event .. session.add(
+  bank:
+    path: kothok/backend/app/verticals/bank.py
+    role:
+      en: rules for banks
+      bn: ব্যাংকের নিয়ম
+    show:
+      - BANK_PACK = .. requires_reviewer_approval=True,
+      - rules=( .. ),
+      - default_tone=
+  dis:
+    path: kothok/backend/app/modules/agents/disclosure.py
+    role:
+      en: honest greeting
+      bn: সৎ অভিবাদন
+    show:
+      - def discloses_virtual_assistant .. return
+  mig:
+    path: kothok/backend/alembic/versions/0005_add_agent_version_audit_log.py
+    role:
+      en: the last guard
+      bn: শেষ পাহারা
+    show:
+      - '"uq_agent_version_ws_live", .. postgresql_where'
+      - "# Default privileges .. op.execute("
+steps:
+  - at:
+      - file: serv
+        line: pack = load_vertical_pack(workspace.vertical)
+      - file: bank
+        line: BANK_PACK =
+    now: workspace.vertical = "bank"
+    text:
+      en: "A bank creates its agent. The pack brings good first values: a formal tone, a greeting, strict rules."
+      bn: "একটা ব্যাংক তার agent বানায়। pack ভালো শুরুর মান দেয়: ভদ্র সুর, একটা অভিবাদন, কড়া নিয়ম।"
+  - at:
+      - file: serv
+        line: config_snapshot=
+      - file: bank
+        line: rules=(
+    now: the rules are copied into the version
+    text:
+      en: The version keeps its own copy of the rules. If the pack changes later, this version stays as it was tested.
+      bn: version নিয়মগুলোর নিজের copy রাখে। পরে pack বদলালেও এই version সেরকমই থাকে, যেমনটা test হয়েছিল।
+  - at:
+      - file: dis
+        line: def discloses_virtual_assistant
+    now: |-
+      "I am Rina from the bank" → refused
+      "I am an AI virtual assistant" → OK
+    text:
+      en: The greeting is checked too. A customer must know that it is not a person.
+      bn: অভিবাদনও যাচাই হয়। গ্রাহককে জানতে হবে যে এটা কোনো মানুষ নয়।
+  - at:
+      - file: serv
+        line: if pack.requires_reviewer_approval
+      - file: bank
+        line: requires_reviewer_approval=True
+    now: no reviewer → 409
+    text:
+      en: A bank's agent may not go live just because the owner clicks. A second person must approve it.
+      bn: মালিক চাপ দিলেই ব্যাংকের agent live হতে পারে না। দ্বিতীয় একজনকে approve করতে হয়।
+  - at:
+      - file: serv
+        line: replaced_number = await
+      - file: serv
+        line: .values(status="live")
+    now: |-
+      version 1: live → retired
+      version 2: ready → live
+    text:
+      en: Publishing is a swap in one transaction. There is no moment with two live versions, and none with half a change.
+      bn: publish হলো এক transaction-এ অদলবদল। কখনো একসাথে দুইটা live version থাকে না, অর্ধেক বদলও থাকে না।
+  - at:
+      - file: serv
+        line: async def record_audit_event
+      - file: mig
+        line: "# Default privileges"
+        more: 1
+    now: who, what, when
+    text:
+      en: Every step is written into the audit log. The app may only add lines there, never change or delete them.
+      bn: প্রতিটা ধাপ audit log-এ লেখা হয়। app সেখানে শুধু লাইন যোগ করতে পারে, কখনো বদলাতে বা মুছতে পারে না।

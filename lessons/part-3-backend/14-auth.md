@@ -17,6 +17,8 @@ Kothok stores no passwords. What we do not have cannot be stolen. Google already
 
 ## Picture
 
+<!-- viz:14 -->
+
 ```
  Browser                Kothok API                       Google
    │── "sign in" ────────►│                                │

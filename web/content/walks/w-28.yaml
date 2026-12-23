@@ -1,0 +1,87 @@
+title:
+  en: The race between cache, facts and search
+  bn: cache, fact আর search-এর দৌড়
+files:
+  eng:
+    path: kothok/backend/app/modules/answer_engine/engine.py
+    role:
+      en: starts the race
+      bn: দৌড় শুরু করে
+    show:
+      - "exact_task: asyncio.Task .. embed_task ="
+      - exact_hit = await exact_task .. return
+      - fact_hit = await fact_task .. return
+      - pending = [ .. await _cancel_tasks
+  ca:
+    path: kothok/backend/app/modules/answer_engine/cache.py
+    role:
+      en: the saved answers
+      bn: জমা রাখা উত্তর
+    show:
+      - def normalize_question .. return _WHITESPACE
+      - def question_hash .. return
+      - 'return f"kothok:ans:'
+      - class InMemoryAnswerCache
+      - async def get_exact( .. return direct
+      - async def invalidate_for_fact .. del self._exact[key]
+  fa:
+    path: kothok/backend/app/modules/answer_engine/facts_lookup.py
+    role:
+      en: approved values
+      bn: approved মান
+    show:
+      - class FactMatch .. sources
+      - def detect_fact_intent .. """
+steps:
+  - at:
+      - file: eng
+        line: "exact_task: asyncio.Task"
+        more: 7
+    now: 3 tasks at the same time
+    text:
+      en: Cache, facts and the question's numbers start together. Nobody waits for the one before.
+      bn: cache, fact আর প্রশ্নের সংখ্যা একসাথে শুরু হয়। কেউ আগেরজনের জন্য বসে থাকে না।
+  - at:
+      - file: eng
+        line: exact_hit = await exact_task
+      - file: ca
+        line: async def get_exact(
+    now: question = "  Delivery   Charge? "
+    text:
+      en: The cache is the quickest, so we look at its result first.
+      bn: cache সবচেয়ে দ্রুত, তাই আগে তার ফল দেখি।
+  - at:
+      - file: ca
+        line: def normalize_question
+      - file: ca
+        line: 'return f"kothok:ans:'
+    now: |-
+      "delivery charge?" → 9f2c...
+      kothok:ans:0193a000-...:3:9f2c...
+    text:
+      en: Spaces and big letters do not matter. The key also has the shop and the release, so an old answer is never used.
+      bn: ফাঁকা জায়গা আর বড় হাতের অক্ষরে কিছু যায় আসে না। key-তে দোকান আর release-ও আছে, তাই পুরোনো উত্তর কখনো ব্যবহার হয় না।
+  - at:
+      - file: eng
+        line: fact_hit = await fact_task
+      - file: fa
+        line: def detect_fact_intent
+    now: '"delivery" → an approved fact'
+    text:
+      en: Nothing in the cache? Perhaps it is a simple fact. Then the answer is an approved value, without a model.
+      bn: cache-এ কিছু নেই? হয়তো এটা একটা সহজ fact। তাহলে উত্তর একটা approved মান, model ছাড়াই।
+  - at:
+      - file: eng
+        line: pending = [
+        more: 5
+    now: "embed_task: cancelled"
+    text:
+      en: Somebody won. The rest is cancelled, so it costs no more time and no more connections.
+      bn: কেউ একজন জিতেছে। বাকিগুলো বাতিল, তাই আর সময় বা connection খরচ হয় না।
+  - at:
+      - file: ca
+        line: async def invalidate_for_fact
+    now: "delivery: 60 → 70"
+    text:
+      en: When a fact changes, this function removes all saved answers that used it.
+      bn: কোনো fact বদলালে এই function সেই fact ব্যবহার করা সব জমা উত্তর মুছে দেয়।

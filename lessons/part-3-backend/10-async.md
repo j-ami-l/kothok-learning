@@ -14,6 +14,8 @@ An answer engine mostly *waits*: for the database (5 ms), the model (400 ms), th
 
 ## Picture: one cook, many pots
 
+<!-- viz:10-race -->
+
 ```
  Blocking:   [pot A cooking....][pot B cooking....][pot C cooking....]   30 min
  Async:      [A start][B start][C start] ...wait together... [A][B][C]   10 min

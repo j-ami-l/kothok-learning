@@ -1,0 +1,127 @@
+title:
+  en: The cheapest answer first
+  bn: সবচেয়ে সস্তা উত্তর আগে
+boxes:
+  q:
+    label:
+      en: Question
+      bn: প্রশ্ন
+    kind: people
+    at: [0, 0]
+  c:
+    label:
+      en: Exact cache
+      bn: হুবহু cache
+    note:
+      en: about 1 ms
+      bn: প্রায় 1 ms
+    kind: good
+    at: [1, 0]
+  f:
+    label: Fact lookup
+    note:
+      en: about 5 ms
+      bn: প্রায় 5 ms
+    kind: good
+    at: [2, 0]
+  s:
+    label: Semantic cache
+    note:
+      en: about 5 ms
+      bn: প্রায় 5 ms
+    kind: good
+    at: [3, 0]
+  h:
+    label: Search
+    note: 10-20 ms
+    kind: knowledge
+    at: [3, 1]
+  r:
+    label: Rerank?
+    note:
+      en: up to 120 ms
+      bn: 120 ms পর্যন্ত
+    kind: ai
+    at: [2, 1]
+  l:
+    label: LLM
+    note:
+      en: about 400 ms
+      bn: প্রায় 400 ms
+    kind: ai
+    at: [1, 1]
+  a:
+    label:
+      en: Answer
+      bn: উত্তর
+    kind: people
+    at: [0, 1]
+lines:
+  - from: q
+    to: c
+  - from: c
+    to: f
+    label: miss
+  - from: f
+    to: s
+    label: miss
+  - from: s
+    to: h
+    label: miss
+  - from: h
+    to: r
+  - from: r
+    to: l
+  - from: l
+    to: a
+  - from: s
+    to: a
+    route: tb
+    label: hit
+  - from: f
+    to: a
+    route: tb
+  - from: c
+    to: a
+    route: tb
+stories:
+  - name:
+      en: Asked before
+      bn: আগেও জিজ্ঞেস করা হয়েছে
+    steps:
+      - path: q > c > a
+        text:
+          en: "The same words, the same shop, the same release: the answer is there after about 1 ms."
+          bn: "একই শব্দ, একই দোকান, একই release: প্রায় 1 ms-এ উত্তর হাজির।"
+  - name:
+      en: A price
+      bn: একটা দাম
+    steps:
+      - path: q > c > f
+        text:
+          en: New words, but it asks for the delivery charge.
+          bn: নতুন শব্দ, কিন্তু প্রশ্নটা delivery charge নিয়ে।
+      - path: f > a
+        text:
+          en: This is an approved fact. The value is read directly, without any model.
+          bn: এটা একটা অনুমোদিত fact। মানটা সরাসরি পড়া হয়, কোনো মডেল ছাড়াই।
+  - name:
+      en: Really new
+      bn: সত্যিই নতুন
+    steps:
+      - path: q > c > f > s
+        text:
+          en: No shortcut fits.
+          bn: কোনো shortcut মেলে না।
+      - path: s > h
+        text:
+          en: Search the approved chunks.
+          bn: অনুমোদিত chunk-গুলোতে খোঁজো।
+      - path: h > r
+        text:
+          en: Sort them better, but only if there is no clear winner.
+          bn: আরও ভালো করে সাজাও, তবে শুধু স্পষ্ট বিজয়ী না থাকলে।
+      - path: r > l > a
+        text:
+          en: The model writes the answer, and the cache remembers it.
+          bn: মডেল উত্তর লেখে, আর cache সেটা মনে রাখে।

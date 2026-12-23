@@ -14,6 +14,8 @@
 
 ## ছবি: প্রধান টেবিলগুলো
 
+<!-- viz:12 -->
+
 ```
  app_user ──< workspace_member >── workspace
                                       │ (every table below has workspace_id)

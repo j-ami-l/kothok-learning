@@ -1,0 +1,92 @@
+title:
+  en: Which file draws /bn/sources?
+  bn: /bn/sources কোন ফাইল আঁকে?
+files:
+  url:
+    example: browser
+    role:
+      en: the address
+      bn: ঠিকানা
+    text: |
+      http://localhost:3000/bn/sources
+  lay:
+    path: kothok/frontend/src/app/[locale]/layout.tsx
+    role:
+      en: the frame for all pages
+      bn: সব page-এর frame
+    show:
+      - export default async function LocaleLayout .. </NextIntlClientProvider>
+  dash:
+    path: kothok/frontend/src/app/[locale]/(dashboard)/layout.tsx
+    role:
+      en: the frame with the menu
+      bn: menu-সহ frame
+    show:
+      - export default function DashboardLayout .. return
+  page:
+    path: kothok/frontend/src/app/[locale]/(dashboard)/sources/page.tsx
+    role:
+      en: the page (server)
+      bn: page (server)
+    show:
+      - export default async function SourcesPage .. return <SourcesManager />;
+  man:
+    path: kothok/frontend/src/components/SourcesManager.tsx
+    role:
+      en: the living part (browser)
+      bn: জীবন্ত অংশ (browser)
+    show:
+      - '"use client";'
+      - const t = useTranslations("sources");
+      - <h1 className="text-xl font-bold text-foreground sm:text-2xl"> .. </h1>
+  bn:
+    path: kothok/frontend/messages/bn.json
+    role:
+      en: the Bangla texts
+      bn: বাংলা লেখা
+    show:
+      - '"sources": { .. "subtitle"'
+steps:
+  - at:
+      - file: url
+        line: /bn/sources
+      - file: lay
+        line: const { locale } = await params
+    now: locale = "bn"
+    text:
+      en: The first part of the address fills the folder [locale]. The layout checks if this language exists.
+      bn: ঠিকানার প্রথম অংশ [locale] folder-এ বসে। layout দেখে এই ভাষা আছে কি না।
+  - at:
+      - file: lay
+        line: const messages = await getMessages()
+      - file: bn
+        line: '"sources": {'
+    now: messages = all of bn.json
+    text:
+      en: On the server the layout reads the texts of this language and gives them to all parts inside.
+      bn: server-এ layout এই ভাষার লেখাগুলো পড়ে, আর ভিতরের সব অংশকে দেয়।
+  - at:
+      - file: dash
+        line: return <DashboardShell>
+    now: children = the page
+    text:
+      en: The next folder adds the menu. (dashboard) in round brackets is not part of the address.
+      bn: পরের folder menu যোগ করে। গোল bracket-এর (dashboard) ঠিকানার অংশ নয়।
+  - at:
+      - file: page
+        line: return <SourcesManager />;
+      - file: man
+        line: '"use client";'
+    now: the border between server and browser
+    text:
+      en: "The page is a server component: no JavaScript for the visitor. It places one client component inside."
+      bn: "page হলো server component: ভিজিটরের জন্য কোনো JavaScript নেই। এটা ভিতরে একটা client component বসায়।"
+  - at:
+      - file: man
+        line: '{t("title")}'
+      - file: bn
+        line: '"title": "উৎসসমূহ"'
+    now: <h1>উৎসসমূহ</h1>
+    text:
+      en: In the code there is only a name. The text comes from the file. With /en/sources, en.json would be used.
+      bn: কোডে শুধু একটা নাম আছে। লেখাটা আসে ফাইল থেকে। /en/sources হলে en.json ব্যবহার হতো।

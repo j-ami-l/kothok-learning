@@ -1,0 +1,121 @@
+title:
+  en: Which feature waits for which
+  bn: কোন ফিচার কার জন্য অপেক্ষা করে
+boxes:
+  f0:
+    label:
+      en: F0 Foundation
+      bn: F0 ভিত্তি
+    kind: program
+    at: [0, 1]
+  f1:
+    label:
+      en: F1 Sign-in
+      bn: F1 সাইন ইন
+    kind: program
+    at: [1, 0]
+  f2:
+    label: F2 Sources
+    kind: knowledge
+    at: [1, 1]
+  f4:
+    label: F4 Answer engine
+    kind: ai
+    at: [1, 2]
+  f5:
+    label: F5 Agent builder
+    kind: ai
+    at: [1, 3]
+  f3:
+    label: F3 Facts, releases
+    kind: knowledge
+    at: [2, 1]
+  f6:
+    label:
+      en: F6 Test callers
+      bn: F6 নকল কলার
+    kind: good
+    at: [2, 3]
+  f12:
+    label:
+      en: F12 Changes
+      bn: F12 বদল
+    kind: knowledge
+    at: [3, 1]
+  f7:
+    label: F7 Grading
+    kind: good
+    at: [3, 3]
+  f8:
+    label: F8 Widget
+    kind: people
+    at: [4, 2]
+  f9:
+    label: F9 Voice
+    kind: people
+    at: [4, 3]
+  f11:
+    label: F11 Benchmark
+    note:
+      en: beside everything
+      bn: সব কিছুর পাশে পাশে
+    kind: good
+    at: [0, 3]
+lines:
+  - from: f0
+    to: f1
+  - from: f0
+    to: f2
+  - from: f0
+    to: f4
+  - from: f0
+    to: f5
+  - from: f2
+    to: f3
+  - from: f3
+    to: f12
+  - from: f5
+    to: f6
+  - from: f6
+    to: f7
+  - from: f1
+    to: f8
+    route: hv
+  - from: f4
+    to: f8
+  - from: f7
+    to: f8
+  - from: f8
+    to: f9
+  - from: f0
+    to: f11
+stories:
+  - steps:
+      - path: +f0
+        text:
+          en: "F0 comes first: without Docker, a database and tests, nobody can work."
+          bn: "সবার আগে F0: Docker, database আর test ছাড়া কেউ কাজ করতে পারে না।"
+      - path: f0 > f1 f0 > f2 f0 > f4 f0 > f5 f0 > f11
+        text:
+          en: After F0, three people can work side by side, because these do not wait for each other.
+          bn: F0-এর পর তিনজন পাশাপাশি কাজ করতে পারে, কারণ এগুলো একে অন্যের জন্য অপেক্ষা করে না।
+      - path: f2 > f3
+        text:
+          en: Facts need sources to read from.
+          bn: Fact পড়তে source লাগে।
+      - path: f5 > f6 > f7
+        text:
+          en: You can only test an agent when you can build one.
+          bn: Agent বানাতে পারলে তবেই তার পরীক্ষা নেওয়া যায়।
+      - path: f1 > f8 f4 > f8 f7 > f8
+        text:
+          en: "The widget waits for sign-in, answers and grading: nothing goes to customers untested."
+          bn: "Widget অপেক্ষা করে সাইন ইন, উত্তর আর grading-এর জন্য: পরীক্ষা ছাড়া কিছুই কাস্টমারের কাছে যায় না।"
+      - path: f8 > f9
+        text:
+          en: Voice comes last. It uses the same answer engine.
+          bn: Voice আসে সবার শেষে। এটা একই answer engine ব্যবহার করে।
+      - path: f3 > f12
+        text:
+          en: Change monitoring compares new facts with old ones, so it needs F3.
+          bn: বদলের নজরদারি নতুন fact পুরোনোর সাথে মেলায়, তাই F3 লাগে।

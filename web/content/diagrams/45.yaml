@@ -1,0 +1,89 @@
+title:
+  en: 'Your feature: "Are you open now?"'
+  bn: 'আপনার ফিচার: "এখন কি খোলা?"'
+boxes:
+  q:
+    label: '"এখন কি খোলা?"'
+    kind: people
+    at: [0, 0]
+  i:
+    label: Intent
+    note:
+      en: open now?
+      bn: এখন খোলা?
+    kind: program
+    at: [1, 0]
+  f:
+    label:
+      en: Approved hours
+      bn: অনুমোদিত সময়
+    note:
+      en: right release
+      bn: ঠিক release
+    kind: knowledge
+    at: [2, 0]
+  t:
+    label:
+      en: Compare
+      bn: মেলানো
+    note:
+      en: with Dhaka time
+      bn: ঢাকার সময়ের সাথে
+    kind: program
+    at: [3, 0]
+  a:
+    label: '"হ্যাঁ, খোলা"'
+    note:
+      en: yes, until 8 pm
+      bn: রাত 8টা পর্যন্ত
+    kind: good
+    at: [3, 1]
+  n:
+    label:
+      en: '"Not sure"'
+      bn: '"নিশ্চিত নই"'
+    kind: stop
+    at: [2, 1]
+lines:
+  - from: q
+    to: i
+  - from: i
+    to: f
+  - from: f
+    to: t
+  - from: t
+    to: a
+  - from: f
+    to: n
+    label:
+      en: none
+      bn: নেই
+stories:
+  - name:
+      en: Hours are known
+      bn: সময় জানা আছে
+    steps:
+      - path: q > i
+        text:
+          en: The question is about now, not about the opening hours in general.
+          bn: প্রশ্নটা এখনকার কথা জানতে চায়, সাধারণ খোলার সময় নয়।
+      - path: i > f
+        text:
+          en: Read the approved fact. No model.
+          bn: অনুমোদিত fact-টা পড়ো। মডেল নেই।
+      - path: f > t
+        text:
+          en: The server's clock may be in Singapore. Use Dhaka time.
+          bn: সার্ভারের ঘড়ি সিঙ্গাপুরের হতে পারে। ঢাকার সময় ব্যবহার করো।
+      - path: t > a
+        text:
+          en: A short, exact answer.
+          bn: ছোট, নির্দিষ্ট উত্তর।
+  - name:
+      en: Hours are not known
+      bn: সময় জানা নেই
+    steps:
+      - path: q > i > f > n
+        text:
+          en: No approved fact, so no guess.
+          bn: অনুমোদিত fact নেই, তাই আন্দাজও নেই।

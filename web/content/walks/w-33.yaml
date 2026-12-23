@@ -1,0 +1,107 @@
+title:
+  en: One word, from Python to a Bangla label
+  bn: "একটা শব্দ: Python থেকে বাংলা লেখা"
+files:
+  sch:
+    path: kothok/backend/app/modules/sources/schemas.py
+    role:
+      en: the truth
+      bn: আসল সত্য
+    show:
+      - "class SourceRead .. status: SourceStatus"
+  ts:
+    path: kothok/frontend/src/api/schema.d.ts
+    role:
+      en: made by a machine
+      bn: machine-এর তৈরি
+    show:
+      - "SourceRead: {"
+      - 'status: "pending"'
+  cli:
+    path: kothok/frontend/src/api/client.ts
+    role:
+      en: the only way to the API
+      bn: API-তে যাওয়ার একমাত্র পথ
+    show:
+      - onRequest({ request }) .. return request;
+      - export const apiClient .. });
+  man:
+    path: kothok/frontend/src/components/SourcesManager.tsx
+    role:
+      en: the page
+      bn: পেজ
+    show:
+      - type SourceRead =
+      - const POLL_MS =
+      - const refresh = .. return Boolean(data);
+      - await refresh().catch .. }, POLL_MS);
+      - "{t(`statuses."
+  bn:
+    path: kothok/frontend/messages/bn.json
+    role:
+      en: the Bangla texts
+      bn: বাংলা লেখাগুলো
+    show:
+      - '"sources": { .. "title"'
+      - '"statuses": { .. "failed"'
+steps:
+  - at:
+      - file: sch
+        line: "status: SourceStatus"
+      - file: ts
+        line: 'status: "pending"'
+    now: pending, processing, done, failed
+    text:
+      en: Python knows four words for the status. A tool reads the API and writes the same four words as TypeScript.
+      bn: status-এর জন্য Python চারটা শব্দ জানে। একটা tool API পড়ে সেই চারটা শব্দই TypeScript-এ লিখে দেয়।
+  - at:
+      - file: man
+        line: type SourceRead =
+      - file: ts
+        line: "SourceRead: {"
+    now: source.titel → red line in the editor
+    text:
+      en: The page uses this type. A wrong name is found while you type, not by a customer.
+      bn: পেজ এই type ব্যবহার করে। ভুল নাম ধরা পড়ে আপনার লেখার সময়ই, গ্রাহকের হাতে নয়।
+  - at:
+      - file: man
+        line: const { data } = await apiClient.GET
+      - file: cli
+        line: export const apiClient
+    now: GET /api/v1/sources, with the cookie
+    text:
+      en: All requests go through one client. It knows the address and sends the login cookie.
+      bn: সব request একটাই client দিয়ে যায়। সে ঠিকানা জানে আর login cookie পাঠায়।
+  - at:
+      - file: cli
+        line: request.headers.set("X-CSRF-Token"
+    now: only for POST, PUT, PATCH, DELETE
+    text:
+      en: For requests that change something, it also adds the secret CSRF number. In one place, so nobody can forget it.
+      bn: যেসব request কিছু বদলায়, সেগুলোতে সে গোপন CSRF নম্বরও যোগ করে। এক জায়গায়, তাই কেউ ভুলতে পারে না।
+  - at:
+      - file: man
+        line: if (data && version === listVersion.current)
+    now: version 4 arrives, but 5 is already here → ignored
+    text:
+      en: An old, slow answer must not overwrite a newer one. Each request has a number.
+      bn: পুরোনো, ধীর একটা উত্তর যেন নতুনটাকে মুছে না দেয়। তাই প্রতিটা request-এর একটা নম্বর আছে।
+  - at:
+      - file: man
+        line: await refresh().catch
+      - file: man
+        line: const POLL_MS =
+    now: ask → wait for the answer → 3 s → ask again
+    text:
+      en: While a file is being read, the page asks again and again. It waits for each answer first.
+      bn: ফাইল পড়া চলার সময় পেজ বারবার জিজ্ঞেস করে। প্রতিবার আগে উত্তরের জন্য অপেক্ষা করে।
+  - at:
+      - file: man
+        line: "{t(`statuses."
+      - file: bn
+        line: '"statuses": {'
+        more: 1
+    now: '"pending" → "অপেক্ষায়"'
+    text:
+      en: "The last step: the word becomes a text in the visitor's language. The code never contains the text itself."
+      bn: "শেষ ধাপ: শব্দটা ভিজিটরের ভাষায় লেখা হয়ে যায়। কোডের ভিতরে আসল লেখাটা কখনো থাকে না।"

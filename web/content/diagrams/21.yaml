@@ -1,0 +1,86 @@
+title:
+  en: Two versions live side by side
+  bn: দুটো version পাশাপাশি থাকে
+boxes:
+  f:
+    label:
+      en: Owner approves
+      bn: মালিক অনুমোদন দেয়
+    note: fee = 70
+    kind: knowledge
+    at: [0, 0]
+  r:
+    label: Release 3
+    note:
+      en: frozen
+      bn: জমাট
+    kind: knowledge
+    at: [1, 0]
+  a2:
+    label: Agent v2
+    note:
+      en: testing
+      bn: পরীক্ষা চলছে
+    kind: ai
+    at: [2, 0]
+  t:
+    label:
+      en: Tests
+      bn: পরীক্ষা
+    kind: good
+    at: [3, 0]
+  r2:
+    label: Release 2
+    note: fee = 60
+    kind: knowledge
+    at: [1, 1]
+  a1:
+    label: Agent v1
+    note:
+      en: live
+      bn: চালু
+    kind: ai
+    at: [2, 1]
+  cu:
+    label:
+      en: Customers
+      bn: কাস্টমার
+    kind: people
+    at: [3, 1]
+lines:
+  - from: f
+    to: r
+  - from: r
+    to: a2
+  - from: a2
+    to: t
+  - from: r2
+    to: a1
+  - from: a1
+    to: cu
+  - from: t
+    to: a1
+    route: z
+    label: publish
+stories:
+  - steps:
+      - path: r2 > a1 > cu
+        text:
+          en: Customers hear 60. The live agent reads release 2.
+          bn: কাস্টমার শোনে 60। চালু agent release 2 পড়ে।
+      - path: f > r
+        text:
+          en: The owner approves 70. A new release is made. Nobody hears it yet.
+          bn: মালিক 70 অনুমোদন দেয়। নতুন একটা release হয়। এখনও কেউ সেটা শোনে না।
+      - path: r > a2 > t
+        text:
+          en: A new version uses release 3, and the tests run on it.
+          bn: নতুন version release 3 ব্যবহার করে, আর তার ওপর পরীক্ষা চলে।
+      - path: r2 > a1 > cu
+        text:
+          en: During all this time customers still hear 60. Nothing half-finished.
+          bn: এই পুরো সময় কাস্টমার 60-ই শোনে। আধা তৈরি কিছুই না।
+      - path: t > a1
+        text:
+          en: The tests pass and the owner publishes. Now, in one moment, everybody hears 70.
+          bn: পরীক্ষা পাস, মালিক publish করে। এবার এক মুহূর্তে সবাই 70 শোনে।

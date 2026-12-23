@@ -24,6 +24,8 @@ So Kothok's special part is not the chat. It is **verification**: proof, before 
 
 ## Picture
 
+<!-- viz:01 -->
+
 ```
  1 Sign up ─► 2 Give website/files ─► 3 System finds facts ─► 4 Owner approves
                                                                      │

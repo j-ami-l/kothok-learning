@@ -1,0 +1,74 @@
+title:
+  en: One truth for the API
+  bn: API-র জন্য একটাই সত্য
+boxes:
+  py:
+    label: Python schemas
+    note: Pydantic
+    kind: program
+    at: [0, 0]
+  o:
+    label: openapi.json
+    note:
+      en: made by FastAPI
+      bn: FastAPI-এর বানানো
+    kind: knowledge
+    at: [1, 0]
+  d:
+    label: schema.d.ts
+    note:
+      en: generated
+      bn: মেশিনের বানানো
+    kind: knowledge
+    at: [2, 0]
+  c:
+    label: apiClient
+    note:
+      en: in the page
+      bn: পাতার ভেতরে
+    kind: people
+    at: [3, 0]
+  ci:
+    label:
+      en: CI makes it again
+      bn: CI আবার বানায়
+    kind: program
+    at: [2, 1]
+  no:
+    label:
+      en: Different?
+      bn: আলাদা?
+    note:
+      en: red X
+      bn: লাল X
+    kind: stop
+    at: [3, 1]
+lines:
+  - from: py
+    to: o
+  - from: o
+    to: d
+  - from: d
+    to: c
+  - from: o
+    to: ci
+  - from: ci
+    to: no
+stories:
+  - steps:
+      - path: py > o
+        text:
+          en: You write the shape once, in Python.
+          bn: গঠনটা একবারই লেখেন, Python-এ।
+      - path: o > d
+        text:
+          en: One command makes TypeScript types from it.
+          bn: এক কমান্ডে তা থেকে TypeScript type হয়।
+      - path: d > c
+        text:
+          en: A wrong field name gets a red line in the editor, before anybody sees a bug.
+          bn: ঘরের নাম ভুল হলে editor-এ লাল দাগ পড়ে, কেউ bug দেখার আগেই।
+      - path: o > ci > no
+        text:
+          en: Forgot the command? CI makes the file again, sees the difference and refuses.
+          bn: কমান্ডটা ভুলে গেছেন? CI ফাইলটা আবার বানায়, পার্থক্য দেখে, আর মানা করে।

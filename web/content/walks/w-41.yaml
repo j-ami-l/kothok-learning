@@ -1,0 +1,93 @@
+title:
+  en: Three attacks, and what stops them (mini-kothok)
+  bn: তিনটা আক্রমণ, আর কে সেগুলো থামায় (mini-kothok)
+files:
+  evil:
+    example: evil-input.txt
+    role:
+      en: what an attacker types
+      bn: আক্রমণকারী যা লেখে
+    text: |
+      title:  x', 'hacked'); DROP TABLE source; --
+      body:   <img src=x onerror="alert('hello')">
+      chat:   opened from https://evil.example
+  main:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: the API
+      bn: API
+    show:
+      - "class SourceIn .. body: str"
+      - row = await conn.fetchrow( .. workspace_id, body.title
+      - "# No WHERE on purpose .. rows ="
+      - "# Browsers do not apply CORS .. await websocket.close(1008)"
+  page:
+    path: kothok-learning/mini-kothok/app/static/index.html
+    role:
+      en: the browser
+      bn: browser
+    show:
+      - // textContent, never .. item.textContent
+  know:
+    path: kothok-learning/mini-kothok/app/knowledge.py
+    role:
+      en: an exception
+      bn: একটা ব্যতিক্রম
+    show:
+      - 'for table in ("chunk", "fact"): .. f"UPDATE {table}'
+  sql:
+    path: kothok-learning/mini-kothok/migrations/0001_workspace_source.sql
+    role:
+      en: the last wall
+      bn: শেষ দেয়াল
+    show:
+      - ALTER TABLE source FORCE .. WITH CHECK
+steps:
+  - at:
+      - file: evil
+        line: "title:"
+      - file: main
+        line: '" RETURNING id, title, status",'
+        more: 1
+    now: $2 = "x', 'hacked'); DROP TABLE source; --"
+    text:
+      en: The title wants to be a command. But command and data travel separately. For the database, $2 is only a strange title.
+      bn: title-টা command হতে চায়। কিন্তু command আর data আলাদা পথে যায়। database-এর কাছে $2 শুধুই একটা অদ্ভুত title।
+  - at:
+      - file: know
+        line: f"UPDATE {table}
+      - file: know
+        line: 'for table in ("chunk", "fact"):'
+    now: table is "chunk" or "fact", never user text
+    text:
+      en: Here a name is glued into the SQL. It is safe, because it comes from our own fixed list. You must be able to say that for each such line.
+      bn: এখানে একটা নাম SQL-এর ভিতরে জোড়া লাগানো হয়েছে। এটা নিরাপদ, কারণ নামটা আসে আমাদের নিজেদের ঠিক করা তালিকা থেকে। এমন প্রতিটা লাইনের জন্য আপনাকে এই কথাটা বলতে পারতে হবে।
+  - at:
+      - file: evil
+        line: "body:"
+      - file: page
+        line: item.textContent
+    now: shown as text, not run as code
+    text:
+      en: A text with a trap for the browser. textContent shows the letters and starts nothing. innerHTML would run it.
+      bn: browser-এর জন্য ফাঁদ পাতা একটা লেখা। textContent শুধু অক্ষরগুলো দেখায়, কিছু চালায় না। innerHTML হলে চালিয়ে দিত।
+  - at:
+      - file: evil
+        line: "chat:"
+      - file: main
+        line: if websocket.headers.get("origin")
+        more: 2
+    now: origin = "https://evil.example" → closed
+    text:
+      en: Another website tries to open the chat with your cookie. The server looks at the address and closes the door.
+      bn: অন্য একটা website আপনার cookie দিয়ে chat খুলতে চায়। server ঠিকানা দেখে দরজা বন্ধ করে দেয়।
+  - at:
+      - file: main
+        line: "# No WHERE on purpose"
+        more: 1
+      - file: sql
+        line: CREATE POLICY own_source
+    now: a forgotten WHERE → still only your own rows
+    text:
+      en: "And if we make a mistake ourselves? The database checks every row again. That is defence in depth: one wall behind the other."
+      bn: "আর আমরা নিজেরাই ভুল করলে? database প্রতিটা row আবার যাচাই করে। একে বলে defence in depth: এক দেয়ালের পিছনে আরেক দেয়াল।"

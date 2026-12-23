@@ -14,6 +14,8 @@ Kothok-এর লাগে database, Redis, storage, API, worker আর frontend
 
 ## ছবি: mini-kothok চালু হওয়ার ক্রম
 
+<!-- viz:08 -->
+
 ```
  db ──healthy──► migrate ──finished OK──┬──► api ──healthy──► ready
                                         └──► worker

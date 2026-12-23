@@ -1,0 +1,99 @@
+title:
+  en: RAG in five small files
+  bn: পাঁচটা ছোট ফাইলে RAG
+files:
+  src:
+    example: knowledge.txt
+    role:
+      en: what the owner wrote
+      bn: মালিক যা লিখেছেন
+    text: |
+      Delivery inside Dhaka costs 60 taka.
+      Outside Dhaka the charge is 120 taka.
+      You can return a product within 7 days.
+  prep:
+    example: prepare.py
+    role:
+      en: runs once
+      bn: একবার চলে
+    text: |
+      chunks = open("knowledge.txt").read().splitlines()
+      table = [(chunk, embed(chunk)) for chunk in chunks]
+  find:
+    example: search.py
+    role:
+      en: runs for each question
+      bn: প্রতি প্রশ্নে চলে
+    text: |
+      def search(question, k=2):
+          q = embed(question)
+          near = sorted(table, key=lambda row: -cosine(row[1], q))
+          return [text for text, _ in near[:k]]
+  pr:
+    example: prompt.py
+    role:
+      en: rules + evidence
+      bn: নিয়ম + প্রমাণ
+    text: |
+      RULES = "Answer only from the context. If it is not there, say: not sure."
+
+      def build(question, evidence):
+          return f"{RULES}\n<context>{evidence}</context>\n{question}"
+  ans:
+    example: answer.py
+    role:
+      en: puts it together
+      bn: সব জোড়া লাগায়
+    text: |
+      question = "What does delivery in Dhaka cost?"
+      evidence = search(question)
+      print(ask_model(build(question, evidence)))
+steps:
+  - at:
+      - file: prep
+        line: chunks = open
+      - file: src
+        line: Delivery inside Dhaka
+        more: 2
+    now: chunks = 3 texts
+    text:
+      en: "Preparing: read the text and cut it. Here each line is one chunk."
+      bn: "প্রস্তুতি: লেখা পড়া আর কাটা। এখানে প্রতিটা লাইন একটা chunk।"
+  - at:
+      - file: prep
+        line: table = [
+    now: table = [("Delivery inside...", [0.12, -0.03, ...]), ...]
+    text:
+      en: Each chunk gets its numbers. In Kothok this table is knowledge_chunk in PostgreSQL.
+      bn: প্রতিটা chunk তার সংখ্যাগুলো পায়। Kothok-এ এই টেবিল হলো PostgreSQL-এর knowledge_chunk।
+  - at:
+      - file: ans
+        line: evidence = search
+      - file: find
+        line: def search
+    now: question = "What does delivery in Dhaka cost?"
+    text:
+      en: A customer asks. We do not call the model yet. First we search.
+      bn: গ্রাহক প্রশ্ন করলেন। আমরা এখনই model ডাকি না। আগে খুঁজি।
+  - at:
+      - file: find
+        line: near = sorted
+        more: 1
+    now: |-
+      ["Delivery inside Dhaka costs 60 taka.",
+       "Outside Dhaka the charge is 120 taka."]
+    text:
+      en: The question gets numbers too. The two nearest chunks win.
+      bn: প্রশ্নও সংখ্যা হয়। সবচেয়ে কাছের দুটো chunk জেতে।
+  - at:
+      - file: ans
+        line: print(ask_model(
+      - file: pr
+        line: return f"{RULES}
+    now: |-
+      Answer only from the context. ...
+      <context>['Delivery inside Dhaka costs 60 taka.', ...]</context>
+      What does delivery in Dhaka cost?
+    text:
+      en: 'Rules, evidence and question become one text. The model sees only this. Its answer: "60 taka".'
+      bn: 'নিয়ম, প্রমাণ আর প্রশ্ন মিলে একটা লেখা হয়। model শুধু এটাই দেখে। তার উত্তর: "60 taka"।'

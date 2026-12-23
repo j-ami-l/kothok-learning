@@ -14,6 +14,8 @@
 
 ## ছবি
 
+<!-- viz:40 -->
+
 ```
  few    ▲   end-to-end: browser clicks through everything     slow, breaks easily
         │   integration: API + real database                  the most valuable here

@@ -1,0 +1,78 @@
+title:
+  en: From a Dockerfile to a running program (mini-kothok)
+  bn: Dockerfile থেকে চলন্ত program (mini-kothok)
+files:
+  dock:
+    path: kothok-learning/mini-kothok/Dockerfile
+    role:
+      en: the recipe
+      bn: রেসিপি
+    show:
+      - FROM ghcr.io .. CMD
+  py:
+    path: kothok-learning/mini-kothok/pyproject.toml
+    role:
+      en: the shopping list
+      bn: বাজারের তালিকা
+    show:
+      - dependencies = [ .. ]
+  ign:
+    path: kothok-learning/mini-kothok/.dockerignore
+    role:
+      en: stays outside
+      bn: বাইরে থাকে
+    show:
+      - .venv/ .. backups/
+  main:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: the program
+      bn: program
+    show:
+      - app = FastAPI(
+      - '@app.get("/health") .. return {"status": "ok"}'
+steps:
+  - at:
+      - file: dock
+        line: FROM ghcr.io
+    now: "layer 1: Linux + Python 3.12 + uv"
+    text:
+      en: An image is built in layers, one on top of the other. We start with a small Linux that already has Python.
+      bn: image তৈরি হয় স্তরে স্তরে, একটার উপর আরেকটা। আমরা শুরু করি একটা ছোট Linux দিয়ে, যাতে Python আগে থেকেই আছে।
+  - at:
+      - file: dock
+        line: COPY pyproject.toml uv.lock
+        more: 1
+      - file: py
+        line: dependencies = [
+    now: "layers 2 and 3: fastapi, asyncpg, arq, uvicorn"
+    text:
+      en: First only the list of packages, then install them. This takes the longest.
+      bn: আগে শুধু package-এর তালিকা, তারপর সেগুলো install। এতেই সবচেয়ে বেশি সময় লাগে।
+  - at:
+      - file: dock
+        line: COPY . .
+      - file: ign
+        line: .env
+    now: "layer 4: our code, a few KB"
+    text:
+      en: "Then our own files. .dockerignore keeps things out: secrets like .env must never be inside an image."
+      bn: "তারপর আমাদের নিজের ফাইল। .dockerignore কিছু জিনিস বাইরে রাখে: .env-এর মতো গোপন জিনিস কখনো image-এর ভিতরে যাবে না।"
+  - at:
+      - file: dock
+        line: COPY . .
+    now: |-
+      you change main.py:
+      layers 1 to 3 from the cache, only layer 4 is new
+    text:
+      en: This is the trick. You change your code often, but the packages rarely. So most builds take seconds.
+      bn: এটাই কৌশল। আপনি কোড বদলান বারবার, কিন্তু package খুব কম। তাই বেশিরভাগ build কয়েক সেকেন্ডেই শেষ।
+  - at:
+      - file: dock
+        line: CMD ["uvicorn"
+      - file: main
+        line: app = FastAPI(
+    now: app.main:app
+    text:
+      en: CMD does nothing while building. It is the command that runs when a container starts.
+      bn: build-এর সময় CMD কিছুই করে না। container চালু হলে এই command-টা চলে।

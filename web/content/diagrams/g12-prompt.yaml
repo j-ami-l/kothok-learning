@@ -1,0 +1,107 @@
+title:
+  en: What goes into the model, and what comes out
+  bn: মডেলে কী ঢোকে, আর কী বের হয়
+boxes:
+  ru:
+    label:
+      en: Rules
+      bn: নিয়ম
+    note:
+      en: from us
+      bn: আমাদের দেওয়া
+    kind: program
+    at: [0, 0]
+  ev:
+    label:
+      en: Evidence
+      bn: প্রমাণ
+    note:
+      en: approved chunks
+      bn: অনুমোদিত chunk
+    kind: knowledge
+    at: [0, 0.8]
+  qu:
+    label:
+      en: Question
+      bn: প্রশ্ন
+    note:
+      en: from outside
+      bn: বাইরের
+    kind: people
+    at: [0, 1.6]
+  pr:
+    label: Prompt
+    note:
+      en: one text
+      bn: একটা লেখা
+    kind: program
+    at: [1, 0.8]
+  lm:
+    label: Language model
+    kind: ai
+    at: [2, 0.8]
+  ch:
+    label:
+      en: Checked, streamed
+      bn: যাচাই করা, stream
+    kind: good
+    at: [3, 0.8]
+  sa:
+    label:
+      en: '"Not sure"'
+      bn: '"নিশ্চিত নই"'
+    note:
+      en: + a human
+      bn: + একজন মানুষ
+    kind: stop
+    at: [3, 1.8]
+lines:
+  - from: ru
+    to: pr
+  - from: ev
+    to: pr
+  - from: qu
+    to: pr
+  - from: pr
+    to: lm
+  - from: lm
+    to: ch
+  - from: lm
+    to: sa
+stories:
+  - name:
+      en: A normal question
+      bn: সাধারণ একটা প্রশ্ন
+    steps:
+      - path: ru > pr
+        text:
+          en: Five fixed rules, and the rules for this kind of business.
+          bn: পাঁচটা বাঁধা নিয়ম, আর এই ধরনের ব্যবসার নিয়ম।
+      - path: ev > pr
+        text:
+          en: The chunks, marked as data. Tags inside them are made harmless.
+          bn: Chunk-গুলো, তথ্য হিসেবে চিহ্ন দেওয়া। ভেতরের tag নিরীহ করা হয়।
+      - path: qu > pr
+        text:
+          en: The question is marked as data too. It gives no orders.
+          bn: প্রশ্নটাও তথ্য হিসেবে চিহ্ন দেওয়া। সে আদেশ দেয় না।
+      - path: pr > lm
+        text:
+          en: The model continues this text, token by token.
+          bn: মডেল এই লেখাটাই চালিয়ে যায়, token-এর পর token।
+      - path: lm > ch
+        text:
+          en: The words go out one by one, with the source at the end.
+          bn: শব্দগুলো একে একে বের হয়, শেষে উৎস।
+  - name:
+      en: The model fails
+      bn: মডেল কাজ করছে না
+    steps:
+      - path: pr > lm
+        text:
+          en: The provider does not answer in time.
+          bn: Provider সময়মতো উত্তর দেয় না।
+      - path: lm > sa
+        text:
+          en: A fixed, safe text and a human. Never silence, never a guess.
+          bn: বাঁধা, নিরাপদ একটা লেখা আর একজন মানুষ। কখনো চুপ নয়, কখনো আন্দাজ নয়।

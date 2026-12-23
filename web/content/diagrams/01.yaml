@@ -1,0 +1,114 @@
+title:
+  en: From sign-up to a verified agent, and round again
+  bn: সাইন আপ থেকে যাচাই করা agent, আবার শুরু থেকে
+boxes:
+  up:
+    label:
+      en: Sign up
+      bn: সাইন আপ
+    note:
+      en: the owner
+      bn: মালিক
+    kind: people
+    at: [0, 0]
+  give:
+    label:
+      en: Give website, files
+      bn: ওয়েবসাইট, ফাইল দিন
+    kind: knowledge
+    at: [1, 0]
+  find:
+    label:
+      en: System finds facts
+      bn: সিস্টেম fact খোঁজে
+    kind: ai
+    at: [2, 0]
+  ok:
+    label:
+      en: Owner approves
+      bn: মালিক অনুমোদন দেয়
+    kind: good
+    at: [3, 0]
+  test:
+    label:
+      en: Test and score
+      bn: পরীক্ষা আর score
+    kind: program
+    at: [3, 1]
+  pub:
+    label: Publish
+    note:
+      en: only if it passes
+      bn: শুধু পাস করলে
+    kind: good
+    at: [2, 1]
+  use:
+    label:
+      en: Customers
+      bn: কাস্টমার
+    note:
+      en: chat and call
+      bn: চ্যাট আর কল
+    kind: people
+    at: [1, 1]
+  chg:
+    label:
+      en: Website changes
+      bn: ওয়েবসাইট বদলায়
+    kind: stop
+    at: [0, 1]
+lines:
+  - from: up
+    to: give
+  - from: give
+    to: find
+  - from: find
+    to: ok
+  - from: ok
+    to: test
+  - from: test
+    to: pub
+  - from: pub
+    to: use
+  - from: use
+    to: chg
+  - from: chg
+    to: give
+    route: z
+    label:
+      en: find what changed
+      bn: কী বদলেছে খোঁজো
+stories:
+  - steps:
+      - path: up > give
+        text:
+          en: The owner signs up and gives a website address or files. This takes a few minutes.
+          bn: মালিক সাইন আপ করে একটা ওয়েবসাইটের ঠিকানা বা ফাইল দেয়। লাগে কয়েক মিনিট।
+      - path: give > find
+        text:
+          en: 'The system reads everything and finds facts, for example "delivery inside Dhaka: 60 taka".'
+          bn: 'সিস্টেম সব পড়ে fact খুঁজে বের করে, যেমন "delivery inside Dhaka: 60 taka"।'
+      - path: find > ok
+        text:
+          en: Nothing is used yet. The owner looks at each fact and approves it.
+          bn: এখনও কিছুই ব্যবহার হয় না। মালিক প্রতিটা fact দেখে অনুমোদন দেয়।
+      - path: ok > test
+        text:
+          en: Pretend customers now ask hundreds of questions, and every answer gets a mark.
+          bn: এবার নকল কাস্টমাররা শত শত প্রশ্ন করে, আর প্রতিটা উত্তর নম্বর পায়।
+      - path: test > pub
+        text:
+          en: Publish works only when the tests pass. This is what makes Kothok different.
+          bn: পরীক্ষায় পাস করলে তবেই publish করা যায়। এখানেই Kothok আলাদা।
+      - path: pub > use
+        text:
+          en: Real customers chat with the agent, or call it.
+          bn: আসল কাস্টমাররা agent-এর সাথে চ্যাট করে, বা কল দেয়।
+      - path: use > chg
+        text:
+          en: One day the website changes. The delivery charge is now 70.
+          bn: একদিন ওয়েবসাইট বদলায়। Delivery charge এখন 70।
+      - path: chg > give
+        text:
+          en: "Kothok notices it, and the circle starts again: approve, test, publish."
+          bn: "Kothok সেটা টের পায়, আর চক্র আবার শুরু হয়: অনুমোদন, পরীক্ষা, publish।"

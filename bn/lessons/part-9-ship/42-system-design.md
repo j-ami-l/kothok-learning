@@ -10,6 +10,8 @@
 
 ## ছবি: সম্পূর্ণ Kothok
 
+<!-- viz:42 -->
+
 ```
   OWNER                                        CUSTOMER on shop.example
     │                                              │              │

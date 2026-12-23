@@ -19,6 +19,10 @@ Kothok-এর লাগে pgvector সহ PostgreSQL, Redis, ফাইল র�
 
 Container **কোনো** আস্ত নকল কম্পিউটার নয়। এটা আপনার Linux-এর একটা সাধারণ process, শুধু সে নিজের আলাদা ফাইল, network আর process তালিকা দেখে। তাই প্রায় এক সেকেন্ডেই চালু হয়।
 
+## ছবি
+
+<!-- viz:07 -->
+
 ## ধাপে ধাপে: একটা Dockerfile
 
 এটা mini-kothok-এর [Dockerfile](../../../mini-kothok/Dockerfile):
@@ -31,6 +35,10 @@ Container **কোনো** আস্ত নকল কম্পিউটার �
 | `RUN uv sync --frozen` | Lock ফাইলে লেখা ঠিক সেই version-গুলো install করো |
 | `COPY . .` | এবার আমাদের কোড আনো |
 | `CMD ["uvicorn", ...]` | যে প্রোগ্রামটা চালু হবে |
+
+## এখানেই চেষ্টা করুন
+
+<!-- viz:07-layers -->
 
 ## মনে রাখার মতো একটাই কৌশল: layer
 

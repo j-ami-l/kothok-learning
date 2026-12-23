@@ -1,0 +1,77 @@
+title:
+  en: "Two shops, one table: who guards the rows?"
+  bn: "দুই দোকান, এক টেবিল: row পাহারা দেয় কে?"
+files:
+  svc:
+    path: kothok/backend/app/modules/sources/service.py
+    role:
+      en: asks
+      bn: চায়
+    show:
+      - async def list_sources .. items=
+  db:
+    path: kothok/backend/app/core/db.py
+    role:
+      en: says who we are
+      bn: বলে আমরা কে
+    show:
+      - async def tenant_session .. yield session
+  rls:
+    path: kothok/backend/app/core/rls.py
+    role:
+      en: the rule in the database
+      bn: database-এর নিয়ম
+    show:
+      - def enable_rls_sql .. f"CREATE POLICY
+  test:
+    path: kothok/backend/tests/test_rls_isolation.py
+    role:
+      en: the proof
+      bn: প্রমাণ
+    show:
+      - '# 1. Workspace A .. assert val in (None, "")'
+steps:
+  - at:
+      - file: svc
+        line: async with tenant_session
+      - file: db
+        line: async def tenant_session
+    now: workspace_id = shop A
+    text:
+      en: Every question to the database goes through tenant_session. There is no other door in the service.
+      bn: database-এর প্রতিটা প্রশ্ন tenant_session দিয়ে যায়। service-এ আর কোনো দরজা নেই।
+  - at:
+      - file: db
+        line: text("SELECT set_config
+      - file: rls
+        line: expr =
+    now: app.workspace_id = shop A
+    text:
+      en: The session writes the shop's id on a note inside the transaction. The rule in PostgreSQL reads this note.
+      bn: session transaction-এর ভিতরে একটা চিরকুটে দোকানের id লেখে। PostgreSQL-এর নিয়ম এই চিরকুট পড়ে।
+  - at:
+      - file: rls
+        line: CREATE POLICY
+    now: |-
+      USING = what you may see
+      WITH CHECK = what you may write
+    text:
+      en: The rule works for reading and for writing. FORCE makes it true even for the owner of the table.
+      bn: নিয়মটা পড়া আর লেখা দুটোতেই চলে। FORCE থাকায় টেবিলের মালিকের জন্যও এটা সত্যি।
+  - at:
+      - file: test
+        line: async with tenant_session(ws_b
+      - file: rls
+        line: expr =
+    now: rows_b = []
+    text:
+      en: "The proof: shop B asks for everything and gets an empty list. It cannot delete the row of shop A either."
+      bn: "প্রমাণ: দোকান B সব চায়, আর পায় খালি তালিকা। দোকান A-র row সে মুছতেও পারে না।"
+  - at:
+      - file: test
+        line: async with factory() as session, session.begin()
+        more: 2
+    now: no note → 0 rows
+    text:
+      en: And if somebody forgets the note? Then nothing is visible. The mistake is loud, but no secret leaves.
+      bn: আর কেউ চিরকুট লিখতে ভুলে গেলে? তখন কিছুই দেখা যায় না। ভুলটা চোখে পড়ে, কিন্তু কোনো গোপন তথ্য বের হয় না।

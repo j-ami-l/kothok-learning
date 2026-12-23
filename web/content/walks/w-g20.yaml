@@ -1,0 +1,79 @@
+title:
+  en: From a sound to a sentence, and the dot that is not the end
+  bn: শব্দ থেকে বাক্য, আর যে ডট শেষ নয়
+files:
+  turn:
+    path: kothok-learning/experiments/voice/turn.py
+    role:
+      en: our experiment
+      bn: আমাদের experiment
+    show:
+      - def loudness .. return [
+      - def is_speech .. return out
+      - def turns .. return ends
+  eng:
+    path: kothok/backend/app/modules/answer_engine/engine.py
+    role:
+      en: the voice path in Kothok
+      bn: Kothok-এ voice-এর পথ
+    show:
+      - _SENTENCE_END_RE = .. re.IGNORECASE,
+      - def _split_complete_sentences .. return parts
+      - sentences, buffer = .. sources=(),
+steps:
+  - at:
+      - file: turn
+        line: return [math.sqrt
+    now: 320 numbers → 0.21
+    text:
+      en: "Each frame of 20 milliseconds becomes one number: how loud it is."
+      bn: "20 millisecond-এর প্রতিটা frame থেকে একটা সংখ্যা হয়: কত জোরে।"
+  - at:
+      - file: turn
+        line: run = run + 1
+        more: 1
+    now: 0.21 > 0.05 → speech
+    text:
+      en: Louder than the limit counts as speech. With min_ms a closing door is too short to count.
+      bn: সীমার চেয়ে জোরে হলে সেটা কথা। min_ms দিলে দরজা বন্ধ হওয়ার শব্দ এত ছোট যে গোনা হয় না।
+  - at:
+      - file: turn
+        line: "if on:"
+        more: 1
+    now: still = 0
+    text:
+      en: The person speaks. The clock for silence starts again from zero.
+      bn: মানুষটা কথা বলছে। নীরবতার ঘড়ি আবার শূন্য থেকে শুরু হয়।
+  - at:
+      - file: turn
+        line: still += FRAME_MS
+        more: 2
+    now: 15 quiet frames = 300 ms
+    text:
+      en: "Fifteen quiet frames, one after the other: now the program believes that the turn is over."
+      bn: "পরপর পনেরোটা চুপ frame: এবার প্রোগ্রাম মনে করে পালা শেষ।"
+  - at:
+      - file: eng
+        line: sentences, buffer =
+      - file: eng
+        line: def _split_complete_sentences
+    now: '"The charge is Tk. 60 inside Dhaka. It"'
+    text:
+      en: The engine has written the answer. For voice it cuts the text into sentences, so that the first one can be spoken early.
+      bn: Engine উত্তর লিখেছে। Voice-এর জন্য সে লেখাটা বাক্যে কাটে, যাতে প্রথমটা আগেই বলা যায়।
+  - at:
+      - file: eng
+        line: bTk
+      - file: eng
+        line: parts =
+    now: '"Tk." + space + "6" → a digit, no cut'
+    text:
+      en: The dot after Tk looks like the end of a sentence. But the next character is a digit, so the price stays in one piece.
+      bn: Tk-এর পরের ডট দেখতে বাক্যের শেষের মতো। কিন্তু পরের অক্ষরটা একটা অঙ্ক, তাই দাম এক টুকরোয় থাকে।
+  - at:
+      - file: eng
+        line: return parts
+    now: 'say now: "The charge is Tk. 60 inside Dhaka."  ·  wait: "It"'
+    text:
+      en: The finished sentence goes to TTS. The word "It" waits until its own sentence is complete.
+      bn: শেষ হওয়া বাক্যটা TTS-এ যায়। "It" শব্দটা অপেক্ষা করে, যতক্ষণ না তার নিজের বাক্য শেষ হয়।

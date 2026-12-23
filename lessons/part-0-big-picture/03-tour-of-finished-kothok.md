@@ -12,6 +12,8 @@ When you learn one small piece later, you will know where it belongs.
 
 ## Picture
 
+<!-- viz:03 -->
+
 ```
         KNOWLEDGE IN                    ANSWERS OUT                 CUSTOMERS
  ┌──────────────────────────┐   ┌──────────────────────┐   ┌──────────────────────┐

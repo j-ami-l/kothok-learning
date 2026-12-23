@@ -12,6 +12,8 @@
 
 ## ছবি
 
+<!-- viz:17 -->
+
 ```
  PDF  ─► pypdf        ─┐
  DOCX ─► python-docx  ─┼─► NFC ─► old Bijoy font? ─ yes ─► stop, tell the owner

@@ -1,0 +1,98 @@
+title:
+  en: Change the model without touching the engine
+  bn: engine না ছুঁয়ে model বদলানো
+files:
+  eng:
+    path: kothok/backend/app/modules/answer_engine/engine.py
+    role:
+      en: needs a model
+      bn: একটা model লাগে
+    show:
+      - providers = get_providers() .. self._llm =
+      - messages = build_grounded_messages( .. )
+      - iterator = self._llm.stream(messages)
+  pr:
+    path: kothok/backend/app/modules/answer_engine/prompts/grounded.py
+    role:
+      en: the rules
+      bn: নিয়মগুলো
+    show:
+      - SYSTEM_PROMPT = .. to connect the customer
+  reg:
+    path: kothok/backend/app/providers/registry.py
+    role:
+      en: chooses
+      bn: বেছে নেয়
+    show:
+      - def get_providers .. tts=FakeTTS(),
+  base:
+    path: kothok/backend/app/providers/base.py
+    role:
+      en: the contract
+      bn: চুক্তি
+    show:
+      - class LLM(Protocol) .. ) -> AsyncIterator[TokenChunk]
+  fake:
+    path: kothok/backend/app/providers/fakes.py
+    role:
+      en: one that fulfils it
+      bn: যে চুক্তি পূরণ করে
+    show:
+      - "class FakeLLM: .. response_text"
+      - words = self._response_text .. yield TokenChunk
+  next:
+    example: real_llm.py
+    role:
+      en: "later: a real one"
+      bn: "পরে: আসল একটা"
+    text: |
+      class HostedLLM:
+          async def stream(self, messages, *, max_tokens=512, timeout=15.0):
+              async for word in ask_the_company(messages):
+                  yield TokenChunk(text=word, is_final=False)
+steps:
+  - at:
+      - file: eng
+        line: messages = build_grounded_messages(
+      - file: pr
+        line: SYSTEM_PROMPT =
+    now: rules + approved text + question
+    text:
+      en: "The engine first builds the prompt. The rules say: use only this text, or say that you are not sure."
+      bn: "engine আগে prompt তৈরি করে। নিয়ম বলে: শুধু এই লেখা ব্যবহার করো, নয়তো বলো যে তুমি নিশ্চিত নও।"
+  - at:
+      - file: eng
+        line: iterator = self._llm.stream(messages)
+      - file: base
+        line: def stream(
+    now: messages in, words out
+    text:
+      en: Then it calls "something that can stream". The contract says only what goes in and what comes out.
+      bn: তারপর সে ডাকে "এমন কিছু, যা stream করতে পারে"। চুক্তি শুধু বলে কী ঢুকবে আর কী বের হবে।
+  - at:
+      - file: eng
+        line: providers = get_providers()
+      - file: reg
+        line: def get_providers
+    now: llm = FakeLLM()
+    text:
+      en: Who is behind it is decided in one place, the registry. Today it chooses the fake.
+      bn: এর পিছনে কে আছে, তা ঠিক হয় এক জায়গায়, registry-তে। আজ সে fake-টা বেছে নেয়।
+  - at:
+      - file: reg
+        line: llm=FakeLLM(),
+      - file: fake
+        line: words = self._response_text
+    now: always the same words, free, no internet
+    text:
+      en: The fake keeps the contract. So all of Kothok can be built and tested before we pay for a model.
+      bn: fake চুক্তিটা মেনে চলে। তাই model-এর টাকা দেওয়ার আগেই পুরো Kothok বানানো আর test করা যায়।
+  - at:
+      - file: next
+        line: async def stream
+      - file: base
+        line: def stream(
+    now: the same shape
+    text:
+      en: Later a real model gets a small class with the same shape. One line in the registry changes, the engine stays.
+      bn: পরে আসল model একই চেহারার একটা ছোট class পায়। registry-র একটা লাইন বদলায়, engine একই থাকে।

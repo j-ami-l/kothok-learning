@@ -1,0 +1,79 @@
+title:
+  en: The search of mini-kothok, from words to a decision
+  bn: "mini-kothok-এর search: শব্দ থেকে সিদ্ধান্ত"
+files:
+  ans:
+    path: kothok-learning/mini-kothok/app/answers.py
+    role:
+      en: asks and decides
+      bn: জিজ্ঞেস করে আর সিদ্ধান্ত নেয়
+    show:
+      - MIN_COSINE .. MIN_LETTERS
+      - async def search .. return [dict(row)
+      - '# RRF only knows the order .. return Answer("not_sure"'
+  txt:
+    path: kothok-learning/mini-kothok/app/text.py
+    role:
+      en: words to numbers
+      bn: শব্দ থেকে সংখ্যা
+    show:
+      - def embed .. return
+      - def vector_literal .. return
+  sql:
+    path: kothok-learning/mini-kothok/app/search.sql
+    role:
+      en: the two lists
+      bn: দুইটা তালিকা
+    show:
+      - WITH by_meaning .. LIMIT 5
+steps:
+  - at:
+      - file: ans
+        line: vector =
+      - file: txt
+        line: def embed
+    now: '"ডেলিভারি চার্জ" → 256 numbers'
+    text:
+      en: The question becomes numbers. Here it is a toy that counts pieces of three letters. A real model knows the meaning.
+      bn: প্রশ্নটা সংখ্যা হয়ে যায়। এখানে এটা একটা খেলনা, যে তিন অক্ষরের টুকরো গোনে। আসল model অর্থ বোঝে।
+  - at:
+      - file: ans
+        line: return [dict(row)
+      - file: sql
+        line: WITH by_meaning
+    now: $1 = question, $2 = numbers, $3 = release
+    text:
+      en: One trip to the database, with three values.
+      bn: database-এ একবারই যাওয়া, সাথে তিনটা মান।
+  - at:
+      - file: sql
+        line: by_letters AS (
+        more: 4
+    now: '"delivary" still finds "delivery"'
+    text:
+      en: "The second list compares letters. <% means: is this similar to some words in the text?"
+      bn: "দ্বিতীয় তালিকা অক্ষর মেলায়। <% মানে: লেখার কোনো শব্দের সাথে কি এটা মেলে?"
+  - at:
+      - file: sql
+        line: coalesce(1.0 / (60 + m.rank)
+    now: rank 1 and rank 2 → 1/61 + 1/62 = 0.0325
+    text:
+      en: Both ranks are added as points. A chunk that is good in both lists comes to the top.
+      bn: দুইটা rank থেকে পয়েন্ট যোগ হয়। যে chunk দুই তালিকাতেই ভালো, সে উপরে ওঠে।
+  - at:
+      - file: ans
+        line: good =
+      - file: ans
+        line: MIN_COSINE
+        more: 1
+    now: cosine = 0.12, letters = 0.20 → not good enough
+    text:
+      en: "The important trap: there is always a first place, even if nothing fits. So we also look at the real scores."
+      bn: "সবচেয়ে বড় ফাঁদ: কিছুই না মিললেও একজন তো প্রথম হয়ই। তাই আমরা আসল score-ও দেখি।"
+  - at:
+      - file: ans
+        line: return Answer("not_sure"
+    now: '"Do you sell cars?" → not sure'
+    text:
+      en: Nothing is good enough. Then the model is not even asked.
+      bn: কিছুই যথেষ্ট ভালো নয়। তখন model-কে জিজ্ঞেসই করা হয় না।

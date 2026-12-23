@@ -12,6 +12,8 @@ When a customer complains "your bot said this last Tuesday", you must know exact
 
 ## Picture
 
+<!-- viz:25 -->
+
 ```
  approved facts ─┐
  vertical pack ──┼─► version 3 (frozen) ─► tests ─► ready ─► LIVE

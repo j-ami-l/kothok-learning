@@ -4,6 +4,3 @@ __pycache__/
 .venv/
 playground/
 backups/
-
-# Made by learn.py
-/site/

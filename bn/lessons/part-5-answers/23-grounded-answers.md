@@ -19,6 +19,8 @@
 
 ## ছবি
 
+<!-- viz:23 -->
+
 ```
  question ─► search ─► good evidence? ── no ──► "I'm not sure" + human   (the model is never called)
                              │

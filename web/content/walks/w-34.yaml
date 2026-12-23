@@ -1,0 +1,82 @@
+title:
+  en: One line in a strange website (mini-kothok)
+  bn: অচেনা website-এ একটা লাইন (mini-kothok)
+files:
+  shop:
+    path: kothok-learning/mini-kothok/demo-site/index.html
+    role:
+      en: the customer's shop
+      bn: গ্রাহকের দোকান
+    show:
+      - <style>p, button .. <h1>
+      - const tag = .. document.body.append(tag)
+  wid:
+    path: kothok-learning/mini-kothok/app/static/widget.js
+    role:
+      en: the chat box
+      bn: chat box
+    show:
+      - const script = .. const root
+      - function connect() .. if (msg.type === "delta")
+      - $(".ask").onsubmit .. socket.send
+  main:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: checks key and origin
+      bn: key আর origin দেখে
+    show:
+      - '@app.websocket("/ws/widget") .. await chat.serve'
+  chat:
+    path: kothok-learning/mini-kothok/app/chat.py
+    role:
+      en: the same chat loop
+      bn: একই chat loop
+    show:
+      - async def serve( .. await websocket.accept()
+      - async for word in result.words .. await websocket.send_json
+steps:
+  - at:
+      - file: shop
+        line: tag.src =
+      - file: wid
+        line: const script = document.currentScript
+    now: widget.js, under 3 KB
+    text:
+      en: The shop adds one script. It loads our small file from our server.
+      bn: দোকান একটা script যোগ করে। সেটা আমাদের server থেকে ছোট ফাইলটা আনে।
+  - at:
+      - file: shop
+        line: <style>p, button
+      - file: wid
+        line: const root = host.attachShadow
+    now: red buttons stay outside
+    text:
+      en: "This shop makes all buttons red. The Shadow DOM is a glass wall: its style cannot reach our box."
+      bn: "এই দোকান সব button লাল করে। Shadow DOM হলো কাচের দেয়াল: তার style আমাদের box-এ পৌঁছায় না।"
+  - at:
+      - file: wid
+        line: socket = new WebSocket
+      - file: main
+        line: '@app.websocket("/ws/widget")'
+    now: ?key=the shop's public key
+    text:
+      en: Only when the visitor writes something, the line is opened. The key says which shop it is.
+      bn: ভিজিটর কিছু লিখলে তবেই লাইন খোলে। key বলে দেয় এটা কোন দোকান।
+  - at:
+      - file: main
+        line: await chat.serve
+      - file: chat
+        line: async def serve(
+    now: channel = "widget_chat"
+    text:
+      en: After the checks the widget uses the same loop as the dashboard. One loop, one place for repairs.
+      bn: যাচাইয়ের পর widget আর dashboard একই loop ব্যবহার করে। এক loop, ঠিক করার জায়গাও একটা।
+  - at:
+      - file: chat
+        line: 'await websocket.send_json({"type": "delta"'
+      - file: wid
+        line: if (msg.type === "delta")
+    now: '{"type": "delta", "text": "60 "}'
+    text:
+      en: The words come back over the open line, and the box adds them to the reply.
+      bn: শব্দগুলো খোলা লাইন দিয়ে ফেরে, আর box সেগুলো উত্তরে জোড়ে।

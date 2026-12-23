@@ -1,0 +1,91 @@
+title:
+  en: One exam question, from the file to the report
+  bn: "পরীক্ষার একটা প্রশ্ন: ফাইল থেকে report"
+files:
+  data:
+    path: kothok/benchmark/dataset.jsonl
+    role:
+      en: the questions
+      bn: প্রশ্নগুলো
+    show:
+      - '{"id": "bn-ec-1"'
+  pass:
+    path: kothok/benchmark/passages.jsonl
+    role:
+      en: the allowed texts
+      bn: যেসব লেখা দেখা যাবে
+    show:
+      - '{"id": "p-ec-delivery"'
+  run:
+    path: kothok/benchmark/run.py
+    role:
+      en: the exam
+      bn: পরীক্ষা
+    show:
+      - def percentile .. return sorted
+      - "async for chunk in llm.stream(messages): .. first_token_ms = round"
+      - "for item in items: .. results.append"
+      - llm = get_providers().llm
+      - '"is_fake":'
+      - '"dataset_sha256":'
+  pr:
+    path: kothok/backend/app/modules/answer_engine/prompts/grounded.py
+    role:
+      en: the real prompt
+      bn: আসল prompt
+    show:
+      - "def build_grounded_messages .. ) -> list[ChatMessage]:"
+steps:
+  - at:
+      - file: run
+        line: "for item in items:"
+      - file: data
+        line: '{"id": "bn-ec-1"'
+    now: '"ঢাকার ভিতরে ডেলিভারি চার্জ কত?"'
+    text:
+      en: 'The questions are fixed, one in each line. Next to each stands the expected answer: "৬০ টাকা".'
+      bn: 'প্রশ্নগুলো ঠিক করা, প্রতি লাইনে একটা। পাশেই লেখা থাকে সঠিক উত্তর: "৬০ টাকা"।'
+  - at:
+      - file: run
+        line: chunks = [_as_chunk(p)
+      - file: pass
+        line: '{"id": "p-ec-delivery"'
+    now: all passages with vertical = "ecommerce"
+    text:
+      en: Every model gets the same texts. So we test the model here, not the search.
+      bn: সব model একই লেখা পায়। তাই এখানে আমরা model-কে পরীক্ষা করি, search-কে নয়।
+  - at:
+      - file: run
+        line: messages = build_grounded_messages
+      - file: pr
+        line: def build_grounded_messages
+    now: the same prompt as for real customers
+    text:
+      en: The exam uses the real prompt from the product. Another prompt would test something else.
+      bn: পরীক্ষায় product-এর আসল prompt-ই ব্যবহার হয়। অন্য prompt দিলে অন্য কিছুর পরীক্ষা হতো।
+  - at:
+      - file: run
+        line: "async for chunk in llm.stream(messages):"
+        more: 2
+    now: first_token_ms = time until the first word
+    text:
+      en: The model answers, and the clock stops at the first word.
+      bn: model উত্তর দেয়, আর প্রথম শব্দেই ঘড়ি থামে।
+  - at:
+      - file: run
+        line: results.append
+      - file: run
+        line: def percentile
+    now: 3 times each → p50 and p95
+    text:
+      en: Every question is asked three times, because one quick answer may be luck.
+      bn: প্রতিটা প্রশ্ন তিনবার করা হয়, কারণ একবার দ্রুত হওয়াটা ভাগ্যও হতে পারে।
+  - at:
+      - file: run
+        line: '"is_fake":'
+      - file: run
+        line: llm = get_providers().llm
+    now: FakeLLM → "these numbers say nothing"
+    text:
+      en: The report says honestly if the model was only a fake. It also keeps a fingerprint of the questions, so that nobody compares two different exams.
+      bn: model যদি fake হয়, report সেটা সোজা বলে দেয়। প্রশ্নগুলোর একটা আঙুলের ছাপও রাখে, যাতে কেউ দুইটা আলাদা পরীক্ষার তুলনা না করে।

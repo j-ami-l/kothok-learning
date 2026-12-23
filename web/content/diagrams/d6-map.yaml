@@ -1,0 +1,208 @@
+title:
+  en: All lines of the finished Kothok
+  bn: সম্পূর্ণ Kothok-এর সব লাইন
+boxes:
+  ow:
+    label:
+      en: Owner's browser
+      bn: মালিকের ব্রাউজার
+    kind: people
+    at: [0, 0]
+  cu:
+    label:
+      en: Customer's browser
+      bn: কাস্টমারের ব্রাউজার
+    kind: people
+    at: [0, 1]
+  ph:
+    label:
+      en: Customer's voice
+      bn: কাস্টমারের গলা
+    kind: people
+    at: [0, 2]
+  fe:
+    label: Dashboard
+    note: Next.js
+    kind: program
+    at: [1, 0]
+  api:
+    label: api
+    note: FastAPI
+    kind: program
+    at: [2, 1]
+  lk:
+    label: LiveKit
+    kind: program
+    at: [1, 2]
+  va:
+    label: voice agent
+    kind: ai
+    at: [2, 2]
+  re:
+    label: Redis
+    note: queue, cache
+    kind: program
+    at: [2, 0]
+  wo:
+    label: worker
+    kind: program
+    at: [3, 0]
+  pg:
+    label: PostgreSQL
+    kind: knowledge
+    at: [3, 1]
+  ai:
+    label: AI services
+    kind: ai
+    at: [3, 2]
+  s3:
+    label: SeaweedFS
+    note:
+      en: files
+      bn: ফাইল
+    kind: knowledge
+    at: [4, 0]
+  web:
+    label:
+      en: Customer website
+      bn: কাস্টমারের সাইট
+    kind: people
+    at: [4, 1]
+lines:
+  - from: ow
+    to: fe
+    label: HTTPS
+  - from: ow
+    to: api
+    route: tb
+    label: JSON
+  - from: cu
+    to: api
+    label: WebSocket
+  - from: ph
+    to: lk
+    label: WebRTC
+  - from: lk
+    to: va
+    label:
+      en: sound
+      bn: শব্দ
+  - from: api
+    to: re
+    label: jobs
+  - from: re
+    to: wo
+    label: jobs
+  - from: wo
+    to: pg
+    label: SQL
+  - from: wo
+    to: s3
+    label: S3
+  - from: wo
+    to: web
+    route: z
+    label: HTTP
+  - from: api
+    to: pg
+    label: SQL
+  - from: api
+    to: ai
+    label: HTTPS
+  - from: va
+    to: pg
+  - from: va
+    to: ai
+stories:
+  - name:
+      en: Owner uploads a file
+      bn: মালিক একটা ফাইল upload করে
+    steps:
+      - path: ow > fe
+        text:
+          en: The browser loads the page (HTTPS).
+          bn: ব্রাউজার পাতাটা আনে (HTTPS)।
+      - path: ow > api
+        text:
+          en: It sends the file to the api (HTTPS). The api saves it with S3 and writes a row.
+          bn: ফাইলটা api-তে পাঠায় (HTTPS)। api সেটা S3 দিয়ে জমা করে আর একটা সারি লেখে।
+      - path: api > re
+        text:
+          en: A small slip goes to Redis.
+          bn: ছোট একটা চিরকুট যায় Redis-এ।
+      - path: api > ow
+        text:
+          en: 'The owner is free again: "pending".'
+          bn: 'মালিক আবার মুক্ত: "pending"।'
+      - path: re > wo
+        text:
+          en: The worker takes the slip.
+          bn: Worker চিরকুটটা নেয়।
+      - path: wo > s3 wo > pg
+        text:
+          en: It reads the file and saves chunks (SQL).
+          bn: ফাইল পড়ে chunk জমা করে (SQL)।
+  - name:
+      en: Owner adds a website
+      bn: মালিক একটা ওয়েবসাইট যোগ করে
+    steps:
+      - path: ow > api > re > wo
+        text:
+          en: "The same way, but this time the job says: crawl."
+          bn: "একই পথ, তবে এবার job বলে: crawl করো।"
+      - path: wo > web
+        text:
+          en: The worker visits the website like a polite guest.
+          bn: Worker ভদ্র অতিথির মতো ওয়েবসাইটে যায়।
+      - path: wo > pg
+        text:
+          en: Pages and hashes are saved.
+          bn: পাতা আর hash জমা হয়।
+  - name:
+      en: Customer chats
+      bn: কাস্টমার চ্যাট করে
+    steps:
+      - path: cu > api
+        text:
+          en: One WebSocket, open for the whole chat.
+          bn: একটা WebSocket, পুরো চ্যাট জুড়ে খোলা।
+      - path: api > re
+        text:
+          en: Was this asked before?
+          bn: এটা কি আগে জিজ্ঞেস করা হয়েছে?
+      - path: api > pg
+        text:
+          en: Facts and search.
+          bn: Fact আর search।
+      - path: api > ai
+        text:
+          en: The model writes, with the evidence.
+          bn: মডেল লেখে, প্রমাণ সাথে নিয়ে।
+      - path: api > cu
+        text:
+          en: Words come back one by one.
+          bn: শব্দগুলো একে একে ফেরত আসে।
+  - name:
+      en: Customer calls
+      bn: কাস্টমার কল দেয়
+    steps:
+      - path: ph > lk > va
+        text:
+          en: Sound over WebRTC. A lost piece is skipped.
+          bn: WebRTC দিয়ে শব্দ। হারানো টুকরো বাদ যায়।
+      - path: va > ai
+        text:
+          en: Speech to text.
+          bn: কথা থেকে লেখা।
+      - path: va > pg
+        text:
+          en: The same engine, the same facts.
+          bn: একই engine, একই fact।
+      - path: va > ai
+        text:
+          en: The model, then text to speech.
+          bn: মডেল, তারপর লেখা থেকে কথা।
+      - path: va > lk > ph
+        text:
+          en: The customer hears the answer.
+          bn: কাস্টমার উত্তরটা শোনে।

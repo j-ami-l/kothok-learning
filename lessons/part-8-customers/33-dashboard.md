@@ -21,6 +21,8 @@ The **dashboard** is where the owner works: sources, facts, agent, tests, conver
 
 ## Picture: one truth for the API
 
+<!-- viz:33 -->
+
 ```
  Python schemas ─► openapi.json ─► schema.d.ts ─► apiClient.GET("/api/v1/sources")
   (Pydantic)        (FastAPI)       (generated)         │

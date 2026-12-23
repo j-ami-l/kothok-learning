@@ -12,6 +12,8 @@ Three people, three weeks, twelve features. If each person builds what they imag
 
 ## Picture
 
+<!-- viz:04 -->
+
 ```
  Idea ─► Blueprint ─► Requirements ─► Architecture ─► Decisions ─► Task ─► Design ─► Issue ─► Code ─► PR
          (what, why)  (FR-4.07...)    (how it fits)   (ADR)        list    doc/feature               │

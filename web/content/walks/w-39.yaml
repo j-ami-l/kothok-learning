@@ -1,0 +1,100 @@
+title:
+  en: The price on the website changes (mini-kothok)
+  bn: website-এ দাম বদলে গেল (mini-kothok)
+files:
+  main:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: looks again
+      bn: আবার দেখে
+    show:
+      - 'async def recheck_source .. return {"changed": True}'
+      - result = await knowledge.approve .. return result
+  wk:
+    path: kothok-learning/mini-kothok/app/worker.py
+    role:
+      en: reads again
+      bn: আবার পড়ে
+    show:
+      - "# Only pending rows .. review_status = 'pending'\""
+  know:
+    path: kothok-learning/mini-kothok/app/knowledge.py
+    role:
+      en: compares
+      bn: তুলনা করে
+    show:
+      - old = [f["value"] .. changes.append
+      - number = await conn.fetchval( .. workspace_id, release,
+      - async def live_policy .. release =
+  te:
+    path: kothok-learning/mini-kothok/app/testing.py
+    role:
+      en: tests
+      bn: test করে
+    show:
+      - status = "ready"
+  day:
+    example: what-customers-hear.txt
+    role:
+      en: the same day
+      bn: একই দিন
+    text: |
+      10:00  website changes   agent says 60
+      10:05  found, pending    agent says 60
+      11:00  owner approves    agent says 60
+      11:01  tests are green   agent says 60
+      11:02  owner publishes   agent says 70
+steps:
+  - at:
+      - file: main
+        line: "if old_hash == new_hash:"
+        more: 1
+    now: same fingerprint → stop
+    text:
+      en: We look at the page again. The same text gives the same fingerprint, and then there is nothing to do.
+      bn: আমরা পেজটা আবার দেখি। একই লেখার আঙুলের ছাপ একই, তখন করার কিছু নেই।
+  - at:
+      - file: main
+        line: '"UPDATE source SET body ='
+      - file: wk
+        line: "# Only pending rows"
+    now: 'new fact: "70 taka", pending'
+    text:
+      en: The text is new. The worker reads it again, but it never touches approved rows. The old 60 stays.
+      bn: লেখাটা নতুন। worker আবার পড়ে, কিন্তু approved row কখনো ছোঁয় না। পুরোনো 60 থেকে যায়।
+  - at:
+      - file: know
+        line: changes.append
+      - file: day
+        line: 10:05
+    now: '{"name": "Delivery", "old": "60 taka", "new": "70 taka"}'
+    text:
+      en: "The owner sees one clear line instead of a long text: 60 → 70."
+      bn: "লম্বা লেখার বদলে মালিক একটা পরিষ্কার লাইন দেখেন: 60 → 70।"
+  - at:
+      - file: main
+        line: result = await knowledge.approve
+      - file: know
+        line: number = await conn.fetchval(
+    now: version 2, release 2, draft
+    text:
+      en: The owner approves. That makes a new version, but not a live one.
+      bn: মালিক approve করলেন। এতে একটা নতুন version হয়, কিন্তু সেটা live নয়।
+  - at:
+      - file: main
+        line: await app.state.queue.enqueue_job("run_tests"
+      - file: te
+        line: status = "ready"
+    now: all critical questions passed → ready
+    text:
+      en: All tests run again, not only the one about the price.
+      bn: সব test আবার চলে, শুধু দামেরটা নয়।
+  - at:
+      - file: know
+        line: async def live_policy
+      - file: day
+        line: 11:02
+    now: release 1 → release 2
+    text:
+      en: Only after the owner publishes, the agent says 70. Until then customers got the old, tested answer.
+      bn: মালিক publish করার পরেই agent বলে 70। তার আগে পর্যন্ত গ্রাহক পেয়েছেন পুরোনো, test করা উত্তর।

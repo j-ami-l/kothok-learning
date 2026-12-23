@@ -1,0 +1,91 @@
+title:
+  en: Measure your search with four small files
+  bn: চারটা ছোট ফাইলে নিজের search মাপুন
+files:
+  gold:
+    example: golden.py
+    role:
+      en: questions with the right answer
+      bn: ঠিক উত্তরসহ প্রশ্ন
+    text: |
+      TESTS = [
+          ("ঢাকার ভিতরে ডেলিভারি চার্জ কত?", {"c-101"}),
+          ("delivery charge koto?", {"c-101"}),
+          ("Can I return after 10 days?", {"c-103"}),
+      ]
+  ev:
+    example: evaluate.py
+    role:
+      en: runs the exam
+      bn: পরীক্ষা চালায়
+    text: |
+      from golden import TESTS
+      from solution import mean_reciprocal_rank, recall_at_k
+
+      found = [(search(question), right) for question, right in TESTS]
+      recall = sum(recall_at_k(f, r, 2) for f, r in found) / len(found)
+      print(recall, mean_reciprocal_rank(found))
+  sol:
+    path: kothok-learning/practice/rag/solution.py
+    role:
+      en: calculates the numbers
+      bn: সংখ্যা হিসাব করে
+    show:
+      - def recall_at_k .. return sum(one(*test)
+  out:
+    example: result
+    role:
+      en: what you read
+      bn: আপনি যা পড়েন
+    text: |
+      recall@2 = 0.67
+      MRR      = 0.61
+steps:
+  - at:
+      - file: ev
+        line: from golden import TESTS
+      - file: gold
+        line: TESTS = [
+    now: 3 questions
+    text:
+      en: The questions never change. So you can compare today with yesterday.
+      bn: প্রশ্নগুলো কখনো বদলায় না। তাই আজকের সাথে গতকাল মেলানো যায়।
+  - at:
+      - file: ev
+        line: found = [
+    now: |-
+      ["c-101", "c-102"]      right: c-101
+      ["c-102", "c-101"]      right: c-101
+      ["c-102", "c-101", "c-103"]  right: c-103
+    text:
+      en: The real search answers each question. We keep the order in which the chunks were found.
+      bn: আসল search প্রতিটা প্রশ্নের উত্তর দেয়। chunk যে ক্রমে পাওয়া গেছে, সেটা রাখি।
+  - at:
+      - file: ev
+        line: recall = sum(
+      - file: sol
+        line: def recall_at_k
+        more: 1
+    now: 1 + 1 + 0 = 2 of 3
+    text:
+      en: Is the right chunk under the first two? For question three it is only in place 3, so it does not count.
+      bn: ঠিক chunk কি প্রথম দুটোর মধ্যে আছে? তিন নম্বর প্রশ্নে সেটা 3 নম্বরে, তাই গোনা হয় না।
+  - at:
+      - file: ev
+        line: print(recall
+      - file: sol
+        line: return next((1 / place
+    now: 1/1 + 1/2 + 1/3 = 1.83,  1.83 / 3 = 0.61
+    text:
+      en: MRR looks at the place. Place 1 gives one point, place 2 a half, place 3 a third.
+      bn: MRR জায়গা দেখে। 1 নম্বর জায়গা এক point, 2 নম্বর অর্ধেক, 3 নম্বর তিন ভাগের এক ভাগ।
+  - at:
+      - file: sol
+        line: return sum(one(*test)
+      - file: out
+        line: recall@2 = 0.67
+        more: 1
+    now: recall 0.67, MRR 0.61
+    text:
+      en: Two numbers. Change one thing in the search, run it again, and see if they go up.
+      bn: দুটো সংখ্যা। search-এ একটা জিনিস বদলান, আবার চালান, দেখুন সংখ্যা বাড়ে কি না।

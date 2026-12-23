@@ -1,0 +1,86 @@
+title:
+  en: A decorator, a table and a generator, in three small files
+  bn: একটা decorator, একটা টেবিল আর একটা generator, তিনটা ছোট ফাইলে
+files:
+  tab:
+    example: table.py
+    role:
+      en: keeps the functions
+      bn: function জমা রাখে
+    text: |
+      ROUTES = {}
+
+      def get(path):
+          def save(function):
+              ROUTES[path] = function
+              return function
+          return save
+  shop:
+    example: shop.py
+    role:
+      en: uses the decorator
+      bn: decorator ব্যবহার করে
+    text: |
+      from table import get
+
+      @get("/words")
+      def words():
+          for word in "Delivery costs 60 taka".split():
+              yield word
+  run:
+    example: run.py
+    role:
+      en: calls by address
+      bn: ঠিকানা দিয়ে ডাকে
+    text: |
+      import shop
+      from table import ROUTES
+
+      function = ROUTES["/words"]
+      for word in function():
+          print(word)
+steps:
+  - at:
+      - file: run
+        line: import shop
+      - file: shop
+        line: '@get("/words")'
+    now: ROUTES = {}
+    text:
+      en: Python loads shop.py from top to bottom. Nobody has asked for anything yet.
+      bn: Python shop.py ফাইলটা উপর থেকে নিচে পড়ে। এখনো কেউ কিছু চায়নি।
+  - at:
+      - file: shop
+        line: '@get("/words")'
+      - file: tab
+        line: def get(path)
+    now: path = "/words"
+    text:
+      en: The @ line calls get("/words"). It gives back the function save.
+      bn: '@ লাইনটা get("/words") ডাকে। এটা save নামের function ফেরত দেয়।'
+  - at:
+      - file: tab
+        line: ROUTES[path] = function
+        more: 1
+    now: 'ROUTES = {"/words": words}'
+    text:
+      en: save writes your function into the table and hands it back unchanged.
+      bn: save আপনার function-টা টেবিলে লিখে রাখে, তারপর অপরিবর্তিত ফেরত দেয়।
+  - at:
+      - file: run
+        line: function = ROUTES
+      - file: shop
+        line: def words()
+    now: function = words
+    text:
+      en: Now somebody asks for "/words". The table knows which function belongs to it.
+      bn: এবার কেউ "/words" চাইল। টেবিল জানে কোন function এর জন্য।
+  - at:
+      - file: run
+        line: for word in function()
+      - file: shop
+        line: yield word
+    now: word = "Delivery"
+    text:
+      en: yield gives one word and pauses. The loop prints it and asks for the next one. This is how Kothok streams an answer.
+      bn: yield একটা শব্দ দিয়ে থেমে যায়। loop সেটা ছাপে, তারপর পরেরটা চায়। Kothok এভাবেই উত্তর একটু একটু করে পাঠায়।

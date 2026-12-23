@@ -12,6 +12,8 @@ A shop owner will not upload 80 pages by hand. They give one address, and Kothok
 
 ## Picture
 
+<!-- viz:18 -->
+
 ```
  start URL ─► queue of pages ─► allowed? ─► safe address? ─► fetch (httpx)
                   ▲              same site    SSRF guard          │

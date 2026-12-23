@@ -1,0 +1,84 @@
+title:
+  en: The circle of React
+  bn: React-এর চক্র
+boxes:
+  st:
+    label: State
+    note:
+      en: what is true now
+      bn: এখন যা সত্যি
+    kind: knowledge
+    at: [0, 0]
+  dr:
+    label: Component
+    note:
+      en: draws
+      bn: আঁকে
+    kind: program
+    at: [1, 0]
+  pg:
+    label:
+      en: Page
+      bn: পাতা
+    note:
+      en: what you see
+      bn: যা দেখেন
+    kind: people
+    at: [2, 0]
+  ev:
+    label: Click
+    kind: people
+    at: [2, 1.2]
+  ap:
+    label: API
+    note:
+      en: in the background
+      bn: পেছনে পেছনে
+    kind: program
+    at: [1, 1.2]
+  se:
+    label: setState
+    note:
+      en: a new value
+      bn: নতুন মান
+    kind: program
+    at: [0, 1.2]
+lines:
+  - from: st
+    to: dr
+  - from: dr
+    to: pg
+  - from: pg
+    to: ev
+  - from: ev
+    to: ap
+  - from: ap
+    to: se
+  - from: se
+    to: st
+stories:
+  - steps:
+      - path: st > dr
+        text:
+          en: "The state says: two sources, one of them is being read."
+          bn: "State বলে: দুটো source, একটা এখনও পড়া হচ্ছে।"
+      - path: dr > pg
+        text:
+          en: The component describes the page for exactly this state.
+          bn: Component ঠিক এই অবস্থার পাতাটা বর্ণনা করে।
+      - path: pg > ev
+        text:
+          en: You click "Delete".
+          bn: আপনি "Delete" চাপেন।
+      - path: ev > ap
+        text:
+          en: The API deletes the source.
+          bn: API source-টা মুছে ফেলে।
+      - path: ap > se
+        text:
+          en: A new list without this source is given to setSources.
+          bn: এটা ছাড়া নতুন একটা তালিকা setSources-কে দেওয়া হয়।
+      - path: se > st
+        text:
+          en: The state has changed, so React draws again. You never change the page by hand.
+          bn: State বদলেছে, তাই React আবার আঁকে। পাতা কখনো হাতে বদলাতে হয় না।

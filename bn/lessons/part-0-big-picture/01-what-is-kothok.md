@@ -24,6 +24,8 @@ Kothok শুরু হচ্ছে তিন ধরনের ব্যবসা
 
 ## ছবি
 
+<!-- viz:01 -->
+
 ```
  1 Sign up ─► 2 Give website/files ─► 3 System finds facts ─► 4 Owner approves
                                                                      │

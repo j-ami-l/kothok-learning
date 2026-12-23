@@ -14,6 +14,8 @@ Slow answers are annoying. But an agent that **cuts you off**, or keeps talking 
 
 A *state machine* is a list of states, and what each event does in each state.
 
+<!-- viz:37-states -->
+
 ```
                 user stopped talking
    LISTENING ─────────────────────────► THINKING

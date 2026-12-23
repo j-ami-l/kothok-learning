@@ -20,6 +20,8 @@ Fact বলে `Opening hours: 10:00-20:00`। Agent-কে **ঢাকার �
 
 ## ছবি
 
+<!-- viz:45 -->
+
 ```
  "এখন কি খোলা?" ─► intent "open now?" ─► approved fact, right release ─► compare with Dhaka time
                                                  │ none                         │

@@ -1,0 +1,105 @@
+title:
+  en: The life of a job
+  bn: একটা job-এর জীবন
+boxes:
+  api:
+    label: API
+    note: enqueue
+    kind: program
+    at: [0, 0]
+  q:
+    label: Redis queue
+    note: ingest
+    kind: knowledge
+    at: [1, 0]
+  w:
+    label: Worker
+    note:
+      en: takes the job
+      bn: job নেয়
+    kind: program
+    at: [2, 0]
+  ok:
+    label:
+      en: Done
+      bn: শেষ
+    kind: good
+    at: [3, 0]
+  re:
+    label:
+      en: Try again
+      bn: আবার চেষ্টা
+    note:
+      en: after 2, 4 s
+      bn: 2, 4 সেকেন্ড পরে
+    kind: program
+    at: [2, 1.2]
+  bad:
+    label: Failed
+    note:
+      en: with a reason
+      bn: কারণ সহ
+    kind: stop
+    at: [3, 1.2]
+lines:
+  - from: api
+    to: q
+  - from: q
+    to: w
+  - from: w
+    to: ok
+  - from: w
+    to: re
+  - from: re
+    to: q
+  - from: w
+    to: bad
+stories:
+  - name:
+      en: Normal
+      bn: সাধারণ
+    steps:
+      - path: api > q
+        text:
+          en: The API writes the name of the function and two ids. Less than a millisecond of work.
+          bn: API লেখে function-এর নাম আর দুটো id। এক millisecond-এরও কম কাজ।
+      - path: q > w
+        text:
+          en: A free worker takes it.
+          bn: ফাঁকা একটা worker সেটা নেয়।
+      - path: w > ok
+        text:
+          en: Finished. The job leaves the list.
+          bn: শেষ। Job তালিকা থেকে চলে যায়।
+  - name:
+      en: Storage is away for a moment
+      bn: Storage একটু সময় নেই
+    steps:
+      - path: api > q > w
+        text:
+          en: The worker starts, but the file storage does not answer.
+          bn: Worker শুরু করে, কিন্তু file storage উত্তর দেয় না।
+      - path: w > re
+        text:
+          en: '"Retry": wait 2 seconds, next time 4.'
+          bn: '"Retry": 2 সেকেন্ড অপেক্ষা, পরের বার 4।'
+      - path: re > q > w
+        text:
+          en: The job comes again. So it must not hurt when it runs twice.
+          bn: Job আবার আসে। তাই দুবার চললেও যেন ক্ষতি না হয়।
+      - path: w > ok
+        text:
+          en: This time it works.
+          bn: এবার কাজ হয়।
+  - name:
+      en: The PDF is broken
+      bn: PDF-টা নষ্ট
+    steps:
+      - path: api > q > w
+        text:
+          en: The worker opens the file.
+          bn: Worker ফাইলটা খোলে।
+      - path: w > bad
+        text:
+          en: Trying again would not help. The owner sees "failed", with the reason.
+          bn: আবার চেষ্টা করে লাভ নেই। মালিক দেখে "failed", সাথে কারণ।

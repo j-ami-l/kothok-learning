@@ -16,6 +16,8 @@
 
 ## ছবি
 
+<!-- viz:19-chunk -->
+
 ```
  # Delivery                        ┌ chunk 1  "Shop info > Delivery"
  Dhaka 60 taka. Outside 120.  ───► │ Dhaka 60 taka. Outside 120.

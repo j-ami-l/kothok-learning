@@ -1,0 +1,84 @@
+title:
+  en: A backup is good only after a restore (mini-kothok)
+  bn: restore করে দেখার পরেই backup ভালো (mini-kothok)
+files:
+  back:
+    path: kothok-learning/mini-kothok/backup-drill.sh
+    role:
+      en: the drill
+      bn: মহড়া
+    show:
+      - file="backups
+      - count() {
+      - echo "1. Back up" .. db pg_dump
+      - echo "2. Restore .. db pg_restore
+      - real=$(count mini)
+      - '[ "$real" = "$copy" ]'
+  comp:
+    path: kothok-learning/mini-kothok/compose.yml
+    role:
+      en: watches
+      bn: নজর রাখে
+    show:
+      - "  db: .. restart:"
+      - "- db-data:/var/lib"
+      - 'test: ["CMD", "python" .. retries:'
+      - 'test: ["CMD", "arq", "--check"'
+  ben:
+    path: kothok-learning/mini-kothok/bench.py
+    role:
+      en: measures
+      bn: মাপে
+    show:
+      - fresh =
+      - print(f"{name}
+steps:
+  - at:
+      - file: back
+        line: db pg_dump
+      - file: comp
+        line: "- db-data:/var/lib"
+    now: the real data → one file
+    text:
+      en: The database's files live in a volume. pg_dump writes everything from there into one file.
+      bn: database-এর ফাইলগুলো থাকে একটা volume-এ। pg_dump সেখান থেকে সবকিছু একটা ফাইলে লেখে।
+  - at:
+      - file: back
+        line: file="backups
+    now: backups/mini-20260101-020000.dump
+    text:
+      en: The file has the date in its name, so there are many of them. On a real server it must also go to another computer.
+      bn: ফাইলের নামে তারিখ থাকে, তাই অনেকগুলো রাখা যায়। আসল server-এ এটা অন্য একটা কম্পিউটারেও যেতে হবে।
+  - at:
+      - file: back
+        line: echo "2. Restore
+        more: 3
+    now: "mini_restored: a second, empty database"
+    text:
+      en: Now the important part. We build a new database only from the file. The real one is not touched.
+      bn: এবার আসল অংশ। শুধু ফাইলটা থেকে আমরা নতুন একটা database বানাই। আসলটা ছোঁয়া হয় না।
+  - at:
+      - file: back
+        line: '[ "$real" = "$copy" ]'
+      - file: back
+        line: count() {
+    now: real = copy → "The backup works."
+    text:
+      en: "Then we count on both sides. The same numbers: now it is not a hope any more, we know it."
+      bn: "তারপর দুই দিকেই গুনি। সংখ্যা একই: এটা আর আশা নয়, এখন আমরা জানি।"
+  - at:
+      - file: comp
+        line: 'test: ["CMD", "arq", "--check"'
+    now: '"running" is not "working"'
+    text:
+      en: "Every day: does each program really do its work? The worker has its own question, because it has no web address."
+      bn: "প্রতিদিন: প্রতিটা program কি সত্যিই নিজের কাজ করছে? worker-এর নিজের আলাদা প্রশ্ন আছে, কারণ তার কোনো web ঠিকানা নেই।"
+  - at:
+      - file: ben
+        line: fresh =
+      - file: ben
+        line: print(f"{name}
+    now: p95 today and last week
+    text:
+      en: And is it still quick? The same measurement every week shows when something slowly gets worse.
+      bn: আর এখনো কি দ্রুত আছে? প্রতি সপ্তাহে একই মাপ নিলে বোঝা যায় কিছু ধীরে ধীরে খারাপ হচ্ছে কি না।

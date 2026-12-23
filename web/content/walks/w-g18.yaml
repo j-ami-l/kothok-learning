@@ -1,0 +1,89 @@
+title:
+  en: From a recipe to an answer in your browser
+  bn: রেসিপি থেকে ব্রাউজারে উত্তর
+files:
+  dock:
+    path: kothok-learning/first-app/step-1/Dockerfile
+    role:
+      en: the recipe
+      bn: রেসিপি
+    show:
+      - FROM ghcr.io .. CMD [
+  req:
+    path: kothok-learning/first-app/step-1/requirements.txt
+    role:
+      en: the libraries
+      bn: library-র তালিকা
+    show:
+      - fastapi .. uvicorn
+  comp:
+    path: kothok-learning/first-app/step-1/compose.yml
+    role:
+      en: how to start it
+      bn: কীভাবে চালু হবে
+    show:
+      - "services: .. mem_limit"
+  main:
+    path: kothok-learning/first-app/step-1/main.py
+    role:
+      en: the program
+      bn: প্রোগ্রামটা
+    show:
+      - "from fastapi import .. facts: dict"
+      - '@app.get("/facts/{name}") .. return {"name"'
+steps:
+  - at:
+      - file: comp
+        line: "build: ."
+      - file: dock
+        line: FROM ghcr.io
+    now: Docker builds the image, line by line
+    text:
+      en: Compose reads "build" and looks for the Dockerfile in the same folder.
+      bn: Compose "build" পড়ে, আর একই ফোল্ডারে Dockerfile খোঁজে।
+  - at:
+      - file: dock
+        line: COPY requirements.txt
+      - file: req
+        line: fastapi
+        more: 1
+    now: "layer: 44.1 MB, used again until this list changes"
+    text:
+      en: First only the list of libraries goes in, and they are installed. This is the big layer.
+      bn: আগে শুধু library-র তালিকা ঢোকে, আর সেগুলো install হয়। এটাই বড় layer।
+  - at:
+      - file: dock
+        line: COPY . .
+      - file: main
+        line: app = FastAPI()
+    now: "layer: 28.7 kB, new after every change"
+    text:
+      en: Then the code. It is small and changes often, so it comes last.
+      bn: তারপর কোড। ছোট আর ঘন ঘন বদলায়, তাই সবার শেষে।
+  - at:
+      - file: dock
+        line: CMD [
+      - file: main
+        line: app = FastAPI()
+    now: main:app = file main.py, variable app
+    text:
+      en: This line runs when a container starts, not while building. Uvicorn loads the program.
+      bn: এই লাইন চলে container চালু হলে, build-এর সময় নয়। Uvicorn প্রোগ্রামটা load করে।
+  - at:
+      - file: comp
+        line: "ports:"
+      - file: dock
+        line: CMD [
+    now: laptop 8400 → container 8000
+    text:
+      en: The left number is the door of your laptop. The right number is the door that uvicorn listens on.
+      bn: বাঁ দিকের নম্বর আপনার ল্যাপটপের দরজা। ডান দিকেরটা সেই দরজা, যেখানে uvicorn কান পেতে আছে।
+  - at:
+      - file: comp
+        line: "ports:"
+      - file: main
+        line: '@app.get("/facts/{name}")'
+    now: curl localhost:8400/facts/delivery → 200
+    text:
+      en: Now a request travels through the door into the container and reaches your function.
+      bn: এবার একটা request দরজা দিয়ে container-এ ঢোকে আর আপনার function-এ পৌঁছায়।

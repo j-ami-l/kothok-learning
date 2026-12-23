@@ -1,0 +1,74 @@
+title:
+  en: From bytes to clean Bangla text
+  bn: byte থেকে পরিষ্কার বাংলা লেখা
+files:
+  par:
+    path: kothok/backend/app/modules/sources/parsers.py
+    role:
+      en: reads the file
+      bn: ফাইলটা পড়ে
+    show:
+      - def normalize_nfc .. return
+      - def _is_bijoy_font .. return
+      - def _has_unicode_bangla .. return
+      - def detect_legacy_bangla .. return False
+      - if any(_is_bijoy_font .. return True
+      - if reader.is_encrypted .. raise
+      - "for page in reader.pages: .. raw ="
+      - text = normalize_nfc(raw) .. continue
+      - pages.append(ParsedPage
+      - def parse_file .. return pages
+  test:
+    path: kothok/backend/tests/test_sources_parsers.py
+    role:
+      en: the proof
+      bn: প্রমাণ
+    show:
+      - pdf_bijoy = .. assert bijoy_pages[0].is_legacy_bangla
+      - "# Scanned / blank PDF .. parse_file(FileKind.PDF, blank_buf"
+steps:
+  - at:
+      - file: par
+        line: pages = _parse_pdf(data)
+      - file: par
+        line: if reader.is_encrypted
+    now: kind = PDF
+    text:
+      en: Each kind of file has its own reader. A PDF with a password is refused with a clear reason.
+      bn: প্রতিটা ধরনের ফাইলের নিজের পাঠক আছে। password দেওয়া PDF পরিষ্কার কারণ দেখিয়ে ফেরত দেওয়া হয়।
+  - at:
+      - file: par
+        line: text = normalize_nfc(raw)
+      - file: par
+        line: def normalize_nfc
+    now: '"ড" + "়" → one fixed way to write "ড়"'
+    text:
+      en: Some Bangla letters can be saved in two ways. They look the same, but a search would not find them. NFC makes them equal.
+      bn: কিছু বাংলা অক্ষর দুইভাবে save হতে পারে। দেখতে একই, কিন্তু search মেলাতে পারত না। NFC সেগুলো এক করে দেয়।
+  - at:
+      - file: par
+        line: pages.append(ParsedPage
+      - file: par
+        line: def detect_legacy_bangla
+    now: text = "Avgv‡`i", font = "/ABCDEF+SutonnyMJ"
+    text:
+      en: Old Bijoy files only look like Bangla. Inside there are English letters and signs.
+      bn: পুরোনো Bijoy ফাইল শুধু দেখতেই বাংলা। ভিতরে আছে ইংরেজি অক্ষর আর চিহ্ন।
+  - at:
+      - file: test
+        line: pdf_bijoy =
+      - file: par
+        line: if any(_is_bijoy_font
+    now: is_legacy_bangla = True
+    text:
+      en: No real Bangla letter, but a font that ends with MJ. So the page gets a mark, and nobody learns wrong text from it.
+      bn: আসল বাংলা অক্ষর নেই, কিন্তু font-এর নাম MJ দিয়ে শেষ। তাই পেজে একটা চিহ্ন বসে, যাতে কেউ এটা থেকে ভুল কিছু না শেখে।
+  - at:
+      - file: test
+        line: "# Scanned / blank PDF"
+      - file: par
+        line: raise PermanentParseError(NO_TEXT_ERROR)
+    now: '"No text found. Is this a scanned PDF?"'
+    text:
+      en: A scanned page is a photo. There is no text to read, and the owner gets an honest message.
+      bn: scan করা পেজ আসলে একটা ছবি। পড়ার মতো লেখা নেই, আর মালিক একটা সৎ message পান।

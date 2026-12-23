@@ -1,0 +1,114 @@
+title:
+  en: The way of an uploaded file
+  bn: Upload করা ফাইলের পথ
+boxes:
+  f:
+    label:
+      en: File
+      bn: ফাইল
+    kind: people
+    at: [0, 0]
+  sz:
+    label:
+      en: Size
+      bn: আকার
+    note:
+      en: 20 MB or less?
+      bn: 20 MB বা কম?
+    kind: program
+    at: [1, 0]
+  kd:
+    label:
+      en: Real kind?
+      bn: আসল ধরন?
+    note:
+      en: look inside
+      bn: ভেতরে দেখুন
+    kind: program
+    at: [2, 0]
+  nm:
+    label:
+      en: Safe name
+      bn: নিরাপদ নাম
+    kind: program
+    at: [3, 0]
+  s3:
+    label: Storage
+    note: workspace/sources/id
+    kind: knowledge
+    at: [3, 1]
+  row:
+    label:
+      en: Row in database
+      bn: Database-এ সারি
+    kind: knowledge
+    at: [2, 1]
+  job:
+    label:
+      en: Job in queue
+      bn: Queue-তে job
+    kind: program
+    at: [1, 1]
+  no:
+    label:
+      en: Refused
+      bn: মানা
+    note:
+      en: clear reason
+      bn: পরিষ্কার কারণ
+    kind: stop
+    at: [1.5, 2]
+lines:
+  - from: f
+    to: sz
+  - from: sz
+    to: kd
+  - from: kd
+    to: nm
+  - from: nm
+    to: s3
+  - from: s3
+    to: row
+  - from: row
+    to: job
+stories:
+  - name:
+      en: A good file
+      bn: ভালো একটা ফাইল
+    steps:
+      - path: f > sz
+        text:
+          en: Too big files are refused early, before they fill the memory.
+          bn: বেশি বড় ফাইল শুরুতেই মানা, memory ভরে ফেলার আগে।
+      - path: sz > kd
+        text:
+          en: The name can lie. The first bytes say if it is really a PDF.
+          bn: নাম মিথ্যা বলতে পারে। প্রথম byte-গুলো বলে এটা সত্যিই PDF কি না।
+      - path: kd > nm
+        text:
+          en: A name like ../../etc/passwd becomes harmless.
+          bn: ../../etc/passwd-এর মতো নাম নিরীহ হয়ে যায়।
+      - path: nm > s3
+        text:
+          en: The path begins with the workspace, so shops never mix.
+          bn: Path শুরু হয় workspace দিয়ে, তাই দোকানগুলো কখনো মেশে না।
+      - path: s3 > row
+        text:
+          en: "The database remembers where it is: status pending. If this fails, the file is deleted again."
+          bn: "Database মনে রাখে ফাইলটা কোথায়: status pending। এটা না হলে ফাইলটা আবার মুছে ফেলা হয়।"
+      - path: row > job
+        text:
+          en: The worker will read it later. If the queue fails, the status becomes failed, not pending forever.
+          bn: Worker পরে পড়বে। Queue কাজ না করলে status হয় failed, চিরকাল pending নয়।
+  - name:
+      en: A bad file
+      bn: খারাপ একটা ফাইল
+    steps:
+      - path: f > sz > kd
+        text:
+          en: virus.exe was renamed to menu.pdf.
+          bn: virus.exe-এর নাম বদলে menu.pdf করা হয়েছে।
+      - path: +no +kd
+        text:
+          en: The content is not a PDF. Refused, and nothing was saved.
+          bn: ভেতরের জিনিস PDF নয়। মানা, আর কিছুই জমা হয়নি।

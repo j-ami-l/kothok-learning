@@ -14,6 +14,8 @@ Hundreds of queries, three developers. One day somebody forgets `WHERE workspace
 
 ## Picture
 
+<!-- viz:13-rls -->
+
 ```
  Code: SELECT * FROM source          (the developer forgot the filter!)
              │

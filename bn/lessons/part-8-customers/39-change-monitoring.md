@@ -12,6 +12,8 @@
 
 ## ছবি
 
+<!-- viz:39 -->
+
 ```
  re-crawl ─► hash same? ─ yes ─► stop (nothing to do)
                 │ no

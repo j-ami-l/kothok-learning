@@ -16,6 +16,8 @@
 
 ## ছবি
 
+<!-- viz:34 -->
+
 ```
  shop.example (customer's browser)             Kothok
  ┌───────────────────────────┐

@@ -12,6 +12,8 @@ Answer engine কয়েকজন সাহায্যকারীকে **�
 
 ## ছবি
 
+<!-- viz:27-race -->
+
 ```
  One after another                       Parallel
  cache  █ 1                              cache  █ 1 ── hit? stop everything else

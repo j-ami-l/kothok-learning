@@ -22,6 +22,8 @@ If it says 70 at once, customers get something that was **never tested**. Maybe 
 
 ## Picture
 
+<!-- viz:21 -->
+
 ```
  release:          1        2        3        4
  fee = 60          ├────────┤                         from 1, to 3
@@ -49,6 +51,10 @@ Test yourself: a row "from 1, to 3" is valid in 1 and 2, **not** in 3.
 **4. Each agent version is tied to one release** ([lesson 25](../part-5-answers/25-agent-builder.md)). Publishing a version changes the knowledge too. Going back to an old version brings the old knowledge back.
 
 **5. Deleting is different.** If the owner deletes a source, it disappears from **all** releases at once, live too. Maybe it was private. The agent then says "not sure" until a new version is ready.
+
+## Try it here
+
+<!-- viz:21-releases -->
 
 ## Why not copy everything for each version?
 

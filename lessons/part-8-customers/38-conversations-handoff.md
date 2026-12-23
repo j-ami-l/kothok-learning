@@ -18,6 +18,8 @@ This circle makes the agent better every week, without training a model.
 
 ## Picture
 
+<!-- viz:38 -->
+
 ```
  question ─► answer ─► customer                       (nobody waits for saving)
                  └───► message row: text, outcome, sources, channel, language

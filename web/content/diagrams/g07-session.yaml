@@ -1,0 +1,86 @@
+title:
+  en: What a session does for one request
+  bn: এক request-এ session কী করে
+boxes:
+  rq:
+    label:
+      en: Your function
+      bn: আপনার function
+    kind: people
+    at: [0, 0]
+  se:
+    label: Session
+    note:
+      en: the basket
+      bn: ঝুড়ি
+    kind: program
+    at: [1, 0]
+  po:
+    label: Pool
+    note:
+      en: 5 + 10 connections
+      bn: 5 + 10 connection
+    kind: program
+    at: [2, 0]
+  pg:
+    label: PostgreSQL
+    kind: knowledge
+    at: [3, 0]
+  ok:
+    label: Commit
+    note:
+      en: real for all
+      bn: সবার জন্য সত্যি
+    kind: good
+    at: [2, 1.2]
+  no:
+    label: Rollback
+    note:
+      en: nothing changed
+      bn: কিছুই বদলায়নি
+    kind: stop
+    at: [1, 1.2]
+lines:
+  - from: rq
+    to: se
+  - from: se
+    to: po
+  - from: po
+    to: pg
+  - from: pg
+    to: ok
+  - from: se
+    to: no
+stories:
+  - name:
+      en: Everything works
+      bn: সব ঠিক চলে
+    steps:
+      - path: rq > se
+        text:
+          en: '"async with tenant_session": a new basket.'
+          bn: '"async with tenant_session": নতুন একটা ঝুড়ি।'
+      - path: se > po
+        text:
+          en: It borrows an open connection. Nobody opens a new one.
+          bn: সে খোলা একটা connection ধার নেয়। কেউ নতুন খোলে না।
+      - path: po > pg
+        text:
+          en: "First set_config: this transaction belongs to this shop. Then your SQL."
+          bn: "আগে set_config: এই transaction এই দোকানের। তারপর আপনার SQL।"
+      - path: pg > ok
+        text:
+          en: The block ends. Commit. The connection goes back to the pool.
+          bn: Block শেষ। Commit। Connection আবার pool-এ ফেরে।
+  - name:
+      en: An error in the middle
+      bn: মাঝখানে একটা error
+    steps:
+      - path: rq > se
+        text:
+          en: The same beginning. Then your code raises an error.
+          bn: শুরুটা একই। তারপর আপনার কোডে error হয়।
+      - path: se > no
+        text:
+          en: Everything in the basket is thrown away. No half-finished change.
+          bn: ঝুড়ির সব ফেলে দেওয়া হয়। আধা বদল থাকে না।

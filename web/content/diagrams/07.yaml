@@ -1,0 +1,69 @@
+title:
+  en: From a recipe to a running program
+  bn: রেসিপি থেকে চলমান প্রোগ্রাম
+boxes:
+  df:
+    label: Dockerfile
+    note:
+      en: the recipe
+      bn: রেসিপি
+    kind: program
+    at: [0, 0]
+  im:
+    label: Image
+    note:
+      en: frozen meal
+      bn: জমানো খাবার
+    kind: knowledge
+    at: [1, 0]
+  c1:
+    label: Container 1
+    note:
+      en: running
+      bn: চলছে
+    kind: good
+    at: [2, 0]
+  c2:
+    label: Container 2
+    note:
+      en: running
+      bn: চলছে
+    kind: good
+    at: [2, 1]
+  vol:
+    label: Volume
+    note:
+      en: data that stays
+      bn: যে তথ্য থেকে যায়
+    kind: knowledge
+    at: [3, 0]
+lines:
+  - from: df
+    to: im
+    label: build
+  - from: im
+    to: c1
+    label: run
+  - from: im
+    to: c2
+    label: run
+  - from: c1
+    to: vol
+stories:
+  - steps:
+      - path: df > im
+        text:
+          en: docker build follows the recipe and makes an image. An image never changes.
+          bn: docker build রেসিপি মেনে একটা image বানায়। Image কখনো বদলায় না।
+      - path: im > c1
+        text:
+          en: docker run starts a container from it. That is a living program with its own small world.
+          bn: docker run তা থেকে একটা container চালু করে। এটা জীবিত প্রোগ্রাম, নিজের ছোট দুনিয়া সহ।
+      - path: im > c2
+        text:
+          en: The same image can start many containers. All are equal.
+          bn: একই image থেকে অনেক container চালু করা যায়। সবগুলো এক রকম।
+      - path: c1 > vol
+        text:
+          en: A deleted container loses its files. Data that must stay goes into a volume.
+          bn: মুছে ফেলা container-এর ফাইলও চলে যায়। যে তথ্য থাকতে হবে সেটা volume-এ রাখুন।

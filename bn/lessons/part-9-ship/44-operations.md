@@ -12,6 +12,8 @@
 
 ## ছবি
 
+<!-- viz:44 -->
+
 ```
  every night:  pg_dump + files ─► storage OUTSIDE the server ─► keep 7 daily, 4 weekly
  sometimes:    take a backup ─► restore into an empty place ─► compare ─► "it works"

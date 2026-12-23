@@ -1,0 +1,93 @@
+title:
+  en: "Follow one sentence: from requirement to test"
+  bn: "একটা বাক্যের পিছু নিন: requirement থেকে test"
+files:
+  srs:
+    path: kothok/docs/01-requirements/srs.md
+    role:
+      en: the promise
+      bn: প্রতিশ্রুতি
+    show:
+      - FR-4.04 | The system
+  des:
+    path: kothok/docs/04-design/F04-answer-engine.md
+    role:
+      en: the design
+      bn: design
+    show:
+      - FR-4.04 | Hybrid
+  task:
+    path: kothok/docs/00-overview/task-list.md
+    role:
+      en: the piece of work
+      bn: কাজের টুকরো
+    show:
+      - "**F4-2** Hybrid search"
+  sql:
+    path: kothok/backend/app/modules/answer_engine/retrieval.sql
+    role:
+      en: the code
+      bn: কোড
+    show:
+      - WITH vector_ranked AS ( .. LIMIT :candidate_limit
+      - trgm_ranked AS ( .. content % :query_text
+  test:
+    path: kothok/backend/tests/test_hybrid_search.py
+    role:
+      en: the proof
+      bn: প্রমাণ
+    show:
+      - async def test_hybrid_search_rrf_release_filter_rls_and_explain
+  tra:
+    path: kothok/docs/traceability.md
+    role:
+      en: the map
+      bn: মানচিত্র
+    show:
+      - FR-4.04 | The system
+steps:
+  - at:
+      - file: srs
+        line: FR-4.04 | The system
+      - file: des
+        line: FR-4.04 | Hybrid
+    now: FR-4.04
+    text:
+      en: Everything starts with one sentence with "shall". The number FR-4.04 stays the same everywhere. The design says how we will do it.
+      bn: সব শুরু হয় "shall" দেওয়া একটা বাক্য থেকে। FR-4.04 নম্বরটা সব জায়গায় একই থাকে। design বলে কীভাবে করা হবে।
+  - at:
+      - file: task
+        line: "**F4-2** Hybrid search"
+      - file: srs
+        line: FR-4.04 | The system
+    now: F4-2 is done when FR-4.04 is true
+    text:
+      en: The task list cuts the design into pieces. Each piece names the requirements it must fulfil.
+      bn: task list পুরো design-কে টুকরো করে। কোন টুকরো কোন requirement পূরণ করবে, তা লেখা থাকে।
+  - at:
+      - file: sql
+        line: WITH vector_ranked AS (
+      - file: sql
+        line: trgm_ranked AS (
+    now: '"semantic (vector)" and "keyword (trigram)"'
+    text:
+      en: "Look at the code: the two words from the sentence are the two parts of the SQL."
+      bn: "কোডটা দেখুন: বাক্যের দুইটা শব্দই SQL-এর দুইটা অংশ।"
+  - at:
+      - file: test
+        line: async def test_hybrid_search_rrf
+      - file: sql
+        line: WITH vector_ranked AS (
+    now: green = the promise is kept
+    text:
+      en: The test runs the real SQL and checks the result.
+      bn: test আসল SQL চালায় আর ফল মিলিয়ে দেখে।
+  - at:
+      - file: tra
+        line: FR-4.04 | The system
+      - file: srs
+        line: FR-4.04 | The system
+    now: requirement → design → code → test → status
+    text:
+      en: "The map puts all of it in one line. So you can always ask: why does this code exist?"
+      bn: "মানচিত্রে সবকিছু এক লাইনে। তাই সবসময় জিজ্ঞেস করা যায়: এই কোডটা কেন আছে?"

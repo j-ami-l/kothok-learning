@@ -1,0 +1,103 @@
+title:
+  en: "Who brings what: the chain of dependencies"
+  bn: "কে কী এনে দেয়: dependency-র শিকল"
+boxes:
+  set:
+    label: get_settings
+    kind: program
+    at: [0, 0]
+  usr:
+    label: current_user
+    note: cookie, session
+    kind: program
+    at: [1, 0]
+  ws:
+    label: workspace user
+    note:
+      en: which shop?
+      bn: কোন দোকান?
+    kind: program
+    at: [2, 0]
+  rol:
+    label: require_role
+    note:
+      en: owner or staff?
+      bn: owner না staff?
+    kind: program
+    at: [3, 0]
+  fn:
+    label: add_source
+    note:
+      en: the real work
+      bn: আসল কাজ
+    kind: good
+    at: [3, 1.2]
+  st:
+    label: get_file_storage
+    kind: knowledge
+    at: [0, 1.2]
+  q:
+    label: get_job_queue
+    kind: knowledge
+    at: [1, 1.2]
+  no:
+    label:
+      en: 401 or 403
+      bn: 401 বা 403
+    kind: stop
+    at: [4, 0]
+lines:
+  - from: set
+    to: usr
+  - from: usr
+    to: ws
+  - from: ws
+    to: rol
+  - from: rol
+    to: fn
+  - from: st
+    to: fn
+    route: under
+  - from: q
+    to: fn
+  - from: set
+    to: st
+  - from: rol
+    to: no
+stories:
+  - name:
+      en: An owner uploads a file
+      bn: মালিক একটা ফাইল upload করে
+    steps:
+      - path: set > usr
+        text:
+          en: "FastAPI starts at the beginning of the chain: the settings."
+          bn: "FastAPI শিকলের শুরু থেকে শুরু করে: settings।"
+      - path: usr > ws
+        text:
+          en: The cookie says who it is. This runs only once in each request.
+          bn: Cookie বলে সে কে। এক request-এ এটা একবারই চলে।
+      - path: ws > rol
+        text:
+          en: The user has chosen a shop.
+          bn: User একটা দোকান বেছে নিয়েছে।
+      - path: rol > fn
+        text:
+          en: The role is right. The door opens.
+          bn: ভূমিকা ঠিক। দরজা খোলে।
+      - path: q > fn
+        text:
+          en: The queue comes too. The function did not search for anything itself.
+          bn: Queue-ও আসে। Function নিজে কিছুই খুঁজতে যায়নি।
+  - name:
+      en: A reviewer tries it
+      bn: একজন reviewer চেষ্টা করে
+    steps:
+      - path: set > usr > ws > rol
+        text:
+          en: The same chain, with a real user.
+          bn: একই শিকল, আসল একজন user।
+      - path: rol > no
+        text:
+          en: "The role is not allowed: 403. The function never starts."
+          bn: "ভূমিকার অনুমতি নেই: 403। Function শুরুই হয় না।"

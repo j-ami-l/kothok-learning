@@ -1,0 +1,67 @@
+title:
+  en: One voice turn
+  bn: Voice-এর এক পালা
+boxes:
+  m:
+    label: Microphone
+    kind: people
+    at: [0, 0]
+  v:
+    label: VAD
+    note: 300 ms
+    kind: program
+    at: [1, 0]
+  s:
+    label: STT
+    note: 250 ms
+    kind: ai
+    at: [2, 0]
+  e:
+    label: Answer engine
+    note:
+      en: ours 20-60, LLM 400
+      bn: আমাদের 20-60, LLM 400
+    kind: ai
+    at: [3, 0]
+  t:
+    label: TTS
+    note: 200 ms
+    kind: ai
+    at: [3, 1]
+  sp:
+    label: Speaker
+    kind: people
+    at: [2, 1]
+lines:
+  - from: m
+    to: v
+  - from: v
+    to: s
+  - from: s
+    to: e
+  - from: e
+    to: t
+  - from: t
+    to: sp
+stories:
+  - steps:
+      - path: m > v
+        text:
+          en: "Sound arrives all the time. VAD hears when you stop: it waits 300 ms to be sure."
+          bn: "শব্দ আসতেই থাকে। আপনি থামলে VAD টের পায়: নিশ্চিত হতে 300 ms অপেক্ষা করে।"
+      - path: v > s
+        text:
+          en: Speech becomes text. It started while you were still talking.
+          bn: কথা হয় লেখা। আপনি বলতে বলতেই এটা শুরু হয়েছিল।
+      - path: s > e
+        text:
+          en: The same engine as in chat. So the same tests are true for voice.
+          bn: চ্যাটের সেই একই engine। তাই একই পরীক্ষা voice-এর জন্যও সত্যি।
+      - path: e > t
+        text:
+          en: The first finished sentence goes on at once. We don't wait for the rest.
+          bn: প্রথম শেষ হওয়া বাক্য সাথে সাথে এগোয়। বাকিটার জন্য অপেক্ষা করি না।
+      - path: t > sp
+        text:
+          en: You hear the first sound, about 1.2 to 1.4 seconds after you stopped.
+          bn: আপনি থামার প্রায় 1.2 থেকে 1.4 সেকেন্ড পরে প্রথম শব্দ শোনেন।

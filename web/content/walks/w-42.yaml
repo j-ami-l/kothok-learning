@@ -1,0 +1,108 @@
+title:
+  en: The boxes of the big picture, in one file (mini-kothok)
+  bn: বড় ছবির বাক্সগুলো, এক ফাইলে (mini-kothok)
+files:
+  comp:
+    path: kothok-learning/mini-kothok/compose.yml
+    role:
+      en: all programs
+      bn: সব program
+    show:
+      - "  db: .. image:"
+      - "  redis: .. command:"
+      - "  migrate: .. command:"
+      - "  api: .. REDIS_URL"
+      - "# Same image as api .. command:"
+  main:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: talks to people
+      bn: মানুষের সাথে কথা বলে
+    show:
+      - '@app.post("/sources", status_code=201) .. async def add_source'
+      - await app.state.queue.enqueue_job("ingest_source"
+      - '@app.websocket("/ws/widget")'
+  wk:
+    path: kothok-learning/mini-kothok/app/worker.py
+    role:
+      en: works in silence
+      bn: চুপচাপ কাজ করে
+    show:
+      - functions =
+  te:
+    path: kothok-learning/mini-kothok/app/testing.py
+    role:
+      en: the tests
+      bn: test-গুলো
+    show:
+      - result = await answers.answer
+  chat:
+    path: kothok-learning/mini-kothok/app/chat.py
+    role:
+      en: the chat
+      bn: chat
+    show:
+      - result = await answers.answer
+  ans:
+    path: kothok-learning/mini-kothok/app/answers.py
+    role:
+      en: the heart
+      bn: হৃদয়
+    show:
+      - async def answer(
+steps:
+  - at:
+      - file: comp
+        line: "api:"
+        more: 1
+      - file: main
+        line: '@app.post("/sources", status_code=201)'
+    now: one image, called "api"
+    text:
+      en: "The api talks to people: the owner's page and the shop's visitors."
+      bn: "api মানুষের সাথে কথা বলে: মালিকের পেজ আর দোকানের ভিজিটর।"
+  - at:
+      - file: comp
+        line: "# Same image as api"
+        more: 4
+      - file: wk
+        line: functions =
+    now: the same image, another command
+    text:
+      en: "The worker is the same code with another start command. That is the modular monolith: one codebase, several programs."
+      bn: "worker একই কোড, শুধু চালু করার command আলাদা। এটাই modular monolith: এক codebase, কয়েকটা program।"
+  - at:
+      - file: main
+        line: await app.state.queue.enqueue_job("ingest_source"
+      - file: comp
+        line: "redis:"
+    now: the slip of paper
+    text:
+      en: They do not call each other. Between them is Redis. So a slow job can never make the chat slow.
+      bn: তারা একে অন্যকে সরাসরি ডাকে না। মাঝখানে আছে Redis। তাই ধীর কোনো job কখনো chat-কে ধীর করতে পারে না।
+  - at:
+      - file: chat
+        line: result = await answers.answer
+      - file: ans
+        line: async def answer(
+    now: customers
+    text:
+      en: The heart of the system is one function. The chat calls it.
+      bn: পুরো system-এর হৃদয় একটা function। chat সেটাকে ডাকে।
+  - at:
+      - file: te
+        line: result = await answers.answer
+      - file: ans
+        line: async def answer(
+    now: tests
+    text:
+      en: The tests call exactly the same one. That is why "tested" really means something.
+      bn: test-ও ঠিক সেটাকেই ডাকে। তাই "test করা হয়েছে" কথাটার সত্যিই মানে আছে।
+  - at:
+      - file: comp
+        line: "db:"
+        more: 1
+    now: "one database: rows, vectors, versions"
+    text:
+      en: "And one place for all data. One backup, one isolation. The price: if it stops, everything stops."
+      bn: "আর সব তথ্যের জন্য একটাই জায়গা। এক backup, এক দেয়াল। দামটা হলো: এটা থামলে সব থামে।"

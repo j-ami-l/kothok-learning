@@ -1,0 +1,98 @@
+title:
+  en: A commit message meets its guard
+  bn: একটা commit message আর তার পাহারাদার
+files:
+  bad:
+    example: first-try.txt
+    role:
+      en: the terminal
+      bn: terminal
+    text: |
+      $ git switch -c feature/F3-facts
+      $ git add backend/app/modules/facts
+      $ git commit -m "Added facts."
+
+      ✗ Commit message rejected: the first line does not
+        match <type>(<scope>): <subject>
+  hook:
+    path: kothok/.githooks/commit-msg
+    role:
+      en: Git starts it alone
+      bn: Git নিজেই চালায়
+    show:
+      - exec
+  chk:
+    path: kothok/scripts/check-commit-msg.sh
+    role:
+      en: the rules
+      bn: নিয়মগুলো
+    show:
+      - TYPES= .. MAX_LEN=
+      - header=
+      - pattern= .. fail "the first line does not match
+      - '[[ "$subject" =~ ^[a-z0-9] .. use the imperative mood'
+  ci:
+    path: kothok/.github/workflows/pr-title.yml
+    role:
+      en: the same rules on GitHub
+      bn: GitHub-এ একই নিয়ম
+    show:
+      - "types: ["
+      - "- name: Check PR title .. bash scripts/check-commit-msg.sh"
+  good:
+    example: second-try.txt
+    role:
+      en: the terminal
+      bn: terminal
+    text: |
+      $ git commit -m "feat(facts): add review status"
+
+      [feature/F3-facts 3f2a91c] feat(facts): add review status
+steps:
+  - at:
+      - file: bad
+        line: $ git commit
+      - file: hook
+        line: exec
+    now: ".git asks: is there a hook named commit-msg?"
+    text:
+      en: You press Enter. Before Git saves anything, it runs our hook with your message.
+      bn: আপনি Enter চাপলেন। কিছু save করার আগে Git আমাদের hook-কে আপনার message দিয়ে চালায়।
+  - at:
+      - file: hook
+        line: exec
+      - file: chk
+        line: header=
+    now: header = "Added facts."
+    text:
+      en: The hook only calls the real script. The script reads the first line.
+      bn: hook শুধু আসল script-টা ডাকে। script প্রথম লাইনটা পড়ে।
+  - at:
+      - file: chk
+        line: pattern=
+        more: 1
+      - file: bad
+        line: ✗ Commit message
+    now: no type, no ":" → exit 1
+    text:
+      en: The line does not have the right shape. Exit code 1 means "no", so Git does not save the commit.
+      bn: লাইনটার চেহারা ঠিক নেই। exit code 1 মানে "না", তাই Git commit-টা save করে না।
+  - at:
+      - file: good
+        line: $ git commit
+      - file: chk
+        line: TYPES=
+        more: 1
+    now: type = feat, scope = facts, subject = "add review status"
+    text:
+      en: Second try. feat and facts are both in the lists, the text starts small and sounds like a command.
+      bn: দ্বিতীয় চেষ্টা। feat আর facts দুটোই তালিকায় আছে, লেখা ছোট হাতের অক্ষরে শুরু আর আদেশের মতো শোনায়।
+  - at:
+      - file: ci
+        line: bash scripts/check-commit-msg.sh
+      - file: chk
+        line: pattern=
+    now: the title of the pull request
+    text:
+      en: Somebody without the hook? GitHub runs the same script again on the PR title. One set of rules, two guards.
+      bn: কারও কাছে hook নেই? GitHub PR-এর title-এর উপর একই script আবার চালায়। নিয়ম একটাই, পাহারাদার দুইজন।

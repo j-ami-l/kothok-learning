@@ -12,6 +12,8 @@ You can go back, see who changed what and why, and three people can change the s
 
 ## Picture
 
+<!-- viz:06 -->
+
 ```
  main  ●─────────────────────────────●  v0.2     always ready to show
         \                           /

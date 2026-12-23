@@ -1,0 +1,104 @@
+title:
+  en: From an idea to merged code
+  bn: ভাবনা থেকে merge করা কোড
+boxes:
+  idea:
+    label: Blueprint
+    note:
+      en: what and why
+      bn: কী আর কেন
+    kind: knowledge
+    at: [0, 0]
+  srs:
+    label: Requirements
+    note: FR-4.07
+    kind: knowledge
+    at: [1, 0]
+  arch:
+    label: Architecture
+    note:
+      en: how it fits
+      bn: কীভাবে জোড়া লাগে
+    kind: knowledge
+    at: [2, 0]
+  adr:
+    label: Decisions
+    note:
+      en: "ADR: why this"
+      bn: "ADR: এটা কেন"
+    kind: knowledge
+    at: [3, 0]
+  task:
+    label: Task list
+    note: F4-3
+    kind: program
+    at: [3, 1]
+  des:
+    label: Design doc
+    note:
+      en: one per feature
+      bn: প্রতি ফিচারে একটা
+    kind: program
+    at: [2, 1]
+  iss:
+    label: GitHub issue
+    kind: program
+    at: [1, 1]
+  pr:
+    label: Code, tests, PR
+    note: merged
+    kind: good
+    at: [0, 1]
+lines:
+  - from: idea
+    to: srs
+  - from: srs
+    to: arch
+  - from: arch
+    to: adr
+  - from: adr
+    to: task
+  - from: task
+    to: des
+  - from: des
+    to: iss
+  - from: iss
+    to: pr
+  - from: pr
+    to: srs
+    route: z
+    label: traceability
+stories:
+  - steps:
+      - path: idea > srs
+        text:
+          en: 'The dream becomes exact sentences: "The system shall say that it is not sure..." Each has a number.'
+          bn: 'স্বপ্নটা হয় নির্দিষ্ট বাক্য: "সিস্টেম জানাবে যে সে নিশ্চিত নয়..." প্রতিটার একটা নম্বর।'
+      - path: srs > arch
+        text:
+          en: "Then: which parts do we need, and how do they talk?"
+          bn: "তারপর: কোন কোন অংশ লাগবে, আর তারা কীভাবে কথা বলবে?"
+      - path: arch > adr
+        text:
+          en: Every big choice gets a page with the reason and the alternatives.
+          bn: প্রতিটা বড় বাছাইয়ের একটা পাতা থাকে, কারণ আর বিকল্প সহ।
+      - path: adr > task
+        text:
+          en: The work is cut into tasks with an order.
+          bn: কাজটা ছোট ছোট task-এ ভাগ হয়, একটা ক্রমে।
+      - path: task > des
+        text:
+          en: Before coding, the feature gets a short design. The team reads it.
+          bn: কোড লেখার আগে ফিচারটার ছোট একটা design হয়। দল সেটা পড়ে।
+      - path: des > iss
+        text:
+          en: A GitHub issue says who does it and when it is done.
+          bn: GitHub issue বলে কে করবে, আর কখন কাজ শেষ ধরা হবে।
+      - path: iss > pr
+        text:
+          en: Code and tests arrive together in a pull request.
+          bn: কোড আর test একসাথে আসে, একটা pull request-এ।
+      - path: pr > srs
+        text:
+          en: "The table goes back: FR-4.07 was built here and is proved by this test."
+          bn: "টেবিলটা পেছনে জোড়া দেয়: FR-4.07 এখানে বানানো, আর এই test তার প্রমাণ।"

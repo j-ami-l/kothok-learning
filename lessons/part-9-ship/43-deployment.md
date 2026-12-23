@@ -12,6 +12,8 @@ Paying for a server with nothing to deploy is waste. Compose runs the same on bo
 
 ## Picture
 
+<!-- viz:43 -->
+
 ```
  merge to main ─► CI green ─► build images ─► registry (ghcr.io, tag = commit)
                                                   │

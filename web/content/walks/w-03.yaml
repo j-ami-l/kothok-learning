@@ -1,0 +1,84 @@
+title:
+  en: Every menu item has a page, and every page has a module
+  bn: মেনুর প্রতিটা নামের একটা পেজ, প্রতিটা পেজের একটা module
+files:
+  nav:
+    path: kothok/frontend/src/components/DashboardShell.tsx
+    role:
+      en: the menu
+      bn: মেনু
+    show:
+      - '{ key: "overview" .. ];'
+  page:
+    path: kothok/frontend/src/app/[locale]/(dashboard)/sources/page.tsx
+    role:
+      en: one page
+      bn: একটা পেজ
+    show:
+      - export default async function SourcesPage .. return <SourcesManager />;
+  man:
+    path: kothok/frontend/src/components/SourcesManager.tsx
+    role:
+      en: the part you click
+      bn: যেখানে আপনি click করেন
+    show:
+      - const { data } = await apiClient.GET("/api/v1/sources")
+  main:
+    path: kothok/backend/app/main.py
+    role:
+      en: knows all modules
+      bn: সব module চেনে
+    show:
+      - application.include_router(agents_router .. application.include_router(sources_router
+  comp:
+    path: kothok/docker-compose.yml
+    role:
+      en: the programs
+      bn: program-গুলো
+    show:
+      - "  api: .. context:"
+      - '  worker: .. command: ["arq"'
+      - "  frontend: .. context:"
+steps:
+  - at:
+      - file: nav
+        line: '{ key: "sources", href: "/sources"'
+      - file: page
+        line: export default async function SourcesPage
+    now: /en/sources
+    text:
+      en: The menu is a simple list. "Sources" leads to the page in the folder sources.
+      bn: মেনু একটা সাধারণ তালিকা। "Sources" নিয়ে যায় sources folder-এর পেজে।
+  - at:
+      - file: nav
+        line: '{ key: "facts", href: "/dashboard"'
+    now: 'no "active: true" → not ready yet'
+    text:
+      en: Some features are not built yet. They are in the menu already, but only the active ones have their own page.
+      bn: কিছু feature এখনো তৈরি হয়নি। মেনুতে নাম আছে, কিন্তু শুধু active-গুলোরই নিজের পেজ আছে।
+  - at:
+      - file: man
+        line: apiClient.GET("/api/v1/sources")
+      - file: main
+        line: application.include_router(sources_router
+    now: GET /api/v1/sources
+    text:
+      en: The page needs data. It asks the backend, and main.py sends the request to the module with the same name.
+      bn: পেজের তথ্য দরকার। সে backend-কে জিজ্ঞেস করে, আর main.py request-টা একই নামের module-এ পাঠায়।
+  - at:
+      - file: comp
+        line: "api:"
+      - file: main
+        line: application.include_router(agents_router
+    now: agents, auth, workspaces, chat, sources
+    text:
+      en: 'All modules live in one program, the api. That is a "modular monolith": one house with separate rooms.'
+      bn: 'সব module একটাই program-এ থাকে, api-তে। একে বলে "modular monolith": এক বাড়ি, আলাদা আলাদা ঘর।'
+  - at:
+      - file: comp
+        line: "worker:"
+        more: 3
+    now: the same folder ./backend, another command
+    text:
+      en: The worker uses the same code as the api. Only the frontend has a folder of its own.
+      bn: worker আর api একই কোড ব্যবহার করে। শুধু frontend-এর নিজের folder আছে।

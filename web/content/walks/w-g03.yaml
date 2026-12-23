@@ -1,0 +1,116 @@
+title:
+  en: A file upload in the real Kothok
+  bn: আসল Kothok-এ একটা ফাইল upload
+files:
+  main:
+    path: kothok/backend/app/main.py
+    role:
+      en: puts all parts together
+      bn: সব অংশ জোড়া লাগায়
+    show:
+      - def create_app .. cfg =
+      - application = FastAPI( .. lifespan=_lifespan
+      - register_exception_handlers(application) .. application.include_router(sources_router
+      - app = create_app()
+  auth:
+    path: kothok/backend/app/modules/auth/service.py
+    role:
+      en: who are you?
+      bn: আপনি কে?
+    show:
+      - async def current_user( .. return await _resolve_db_session(token)
+      - async def current_workspace_user .. role=user.role,
+      - def require_role .. return _check
+  rout:
+    path: kothok/backend/app/modules/sources/router.py
+    role:
+      en: the door
+      bn: দরজা
+    show:
+      - def get_job_queue .. return ArqQueue(settings)
+      - '@router.post("/sources/upload" .. queue=queue,'
+  serv:
+    path: kothok/backend/app/modules/sources/service.py
+    role:
+      en: the real work
+      bn: আসল কাজ
+    show:
+      - async def create_upload_source .. read = _to_read(row)
+      - return await _enqueue_or_fail(INGEST_FILE_JOB
+  err:
+    path: kothok/backend/app/core/errors.py
+    role:
+      en: one shape for errors
+      bn: সব error-এর এক চেহারা
+    show:
+      - class ForbiddenError .. code = "forbidden"
+      - def _error_json .. return JSONResponse
+      - async def handle_app_error .. return _error_json
+steps:
+  - at:
+      - file: main
+        line: application.include_router(sources_router
+      - file: rout
+        line: '@router.post("/sources/upload"'
+    now: POST /api/v1/sources/upload
+    text:
+      en: main.py knows all routers. The path after /api/v1 chooses upload_file_source.
+      bn: main.py সব router চেনে। /api/v1-এর পরের অংশ দেখে upload_file_source বেছে নেওয়া হয়।
+  - at:
+      - file: rout
+        line: 'user: WorkspaceUser = Depends(require_role("owner", "staff"))'
+      - file: auth
+        line: def require_role
+    now: allowed_roles = ("owner", "staff")
+    text:
+      en: Before the function starts, FastAPI follows each Depends. The first one goes to the auth module.
+      bn: function শুরু হওয়ার আগে FastAPI প্রতিটা Depends ধরে এগোয়। প্রথমটা যায় auth module-এ।
+  - at:
+      - file: auth
+        line: "user: WorkspaceUser = Depends(current_workspace_user)"
+      - file: auth
+        line: async def current_user(
+    now: token = the cookie kothok_session
+    text:
+      en: "It is a chain: role needs workspace user, workspace user needs user, user needs the cookie."
+      bn: "এটা একটা শিকল: role-এর লাগে workspace user, তার লাগে user, আর user-এর লাগে cookie।"
+  - at:
+      - file: auth
+        line: raise ForbiddenError("Insufficient role
+      - file: err
+        line: async def handle_app_error
+    now: |-
+      {"code": "forbidden",
+       "message": "Insufficient role for this action",
+       "details": {}}
+    text:
+      en: With a wrong role the chain ends here. One handler turns every such error into the same JSON, with status 403.
+      bn: role ভুল হলে শিকল এখানেই শেষ। একটা handler এমন সব error-কে একই রকম JSON বানায়, status 403।
+  - at:
+      - file: rout
+        line: "queue: JobQueue = Depends(get_job_queue)"
+      - file: rout
+        line: def get_job_queue
+    now: queue = ArqQueue
+    text:
+      en: The queue arrives in the same way. In a test, FakeQueue can take its place, and the route does not notice.
+      bn: queue-ও একইভাবে আসে। test-এ এর জায়গায় FakeQueue বসতে পারে, route টেরও পায় না।
+  - at:
+      - file: rout
+        line: return await service.create_upload_source(
+      - file: serv
+        line: async def create_upload_source
+    now: |-
+      filename = "prices.pdf"
+      data = b"%PDF-1.7 ..."
+    text:
+      en: "The route itself does almost nothing: read the input, call the service, return the result."
+      bn: "route নিজে প্রায় কিছুই করে না: input পড়ে, service ডাকে, ফল ফেরত দেয়।"
+  - at:
+      - file: serv
+        line: upload = validate_upload(filename, data)
+        more: 4
+    now: s3_key = <workspace id>/sources/<source id>/prices.pdf
+    text:
+      en: The service checks the file, makes the id and stores the file. Then it saves the row, and at the end it leaves a job.
+      bn: service ফাইল যাচাই করে, id বানায়, ফাইল জমা রাখে। তারপর row save করে, আর শেষে একটা job রেখে যায়।

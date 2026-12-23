@@ -1,0 +1,105 @@
+title:
+  en: One click in React, all the way to the API and back
+  bn: React-এ একটা click, API পর্যন্ত গিয়ে আবার ফেরা
+files:
+  form:
+    path: kothok/frontend/src/components/SourceForms.tsx
+    role:
+      en: the form
+      bn: form
+    show:
+      - export function UploadForm .. const [busy
+      - setBusy(true); .. "/api/v1/sources/upload",
+      - if (data) { .. onAdded(data);
+  man:
+    path: kothok/frontend/src/components/SourcesManager.tsx
+    role:
+      en: keeps the state
+      bn: state রাখে
+    show:
+      - const [sources, setSources]
+      - const listVersion
+      - const refresh = useCallback .. }, []);
+      - const working = .. }, [working, refresh]);
+      - function handleAdded .. );
+      - <UploadForm onAdded
+      - "{sources.map((source) => ( .. key={source.id}"
+  cli:
+    path: kothok/frontend/src/api/client.ts
+    role:
+      en: talks to the API
+      bn: API-র সাথে কথা বলে
+    show:
+      - const csrfMiddleware .. };
+      - export const apiClient .. apiClient.use
+  api:
+    path: kothok/backend/app/modules/sources/router.py
+    role:
+      en: the other side
+      bn: ওপাশ
+    show:
+      - '@router.post("/sources/upload" .. ) -> SourceRead:'
+      - '@router.get("/sources", .. ) -> SourceListResponse:'
+steps:
+  - at:
+      - file: form
+        line: await apiClient.POST(
+        more: 1
+      - file: cli
+        line: const csrfMiddleware
+    now: POST /api/v1/sources/upload
+    text:
+      en: You click "Upload". The form does not use fetch itself, it uses the typed client.
+      bn: আপনি "Upload" চাপলেন। form নিজে fetch ব্যবহার করে না, typed client ব্যবহার করে।
+  - at:
+      - file: cli
+        line: request.headers.set("X-CSRF-Token"
+      - file: api
+        line: '@router.post("/sources/upload"'
+    now: "X-CSRF-Token: 8fJk..."
+    text:
+      en: The client adds the CSRF number to each writing request. Then it travels to FastAPI.
+      bn: client প্রতিটা লেখার request-এ CSRF নম্বর জুড়ে দেয়। তারপর সেটা FastAPI-তে যায়।
+  - at:
+      - file: form
+        line: onAdded(data)
+      - file: man
+        line: function handleAdded
+    now: 'data = {id: "s7", status: "pending"}'
+    text:
+      en: The API sent the new source. The form tells its parent with the function it got as a prop.
+      bn: API নতুন source পাঠাল। form prop হিসেবে পাওয়া function দিয়ে তার parent-কে জানায়।
+  - at:
+      - file: man
+        line: prev.some((item) => item.id
+      - file: man
+        line: "{sources.map((source) => ("
+    now: "sources: 2 → 3"
+    text:
+      en: The state gets a new list, never a changed old one. React draws the list again.
+      bn: state একটা নতুন তালিকা পায়, পুরোনোটা বদলানো হয় না। React তালিকা আবার আঁকে।
+  - at:
+      - file: man
+        line: const working = sources.some
+      - file: man
+        line: timer = setTimeout
+    now: working = true
+    text:
+      en: 'One source is "pending", so the effect starts a timer: ask again in 3 seconds.'
+      bn: 'একটা source "pending", তাই effect একটা timer চালু করে: 3 সেকেন্ড পরে আবার জিজ্ঞেস করো।'
+  - at:
+      - file: man
+        line: await apiClient.GET("/api/v1/sources")
+      - file: api
+        line: '@router.get("/sources",'
+    now: version = 5
+    text:
+      en: refresh asks for the whole list and remembers the number of its question.
+      bn: refresh পুরো তালিকা চায়, আর নিজের প্রশ্নের নম্বর মনে রাখে।
+  - at:
+      - file: man
+        line: if (data && version ===
+    now: "s7: pending → done"
+    text:
+      en: Only the newest question may change the list. The label becomes "done", and the timer stops.
+      bn: শুধু সবচেয়ে নতুন প্রশ্নই তালিকা বদলাতে পারে। লেখাটা "done" হয়, আর timer থামে।

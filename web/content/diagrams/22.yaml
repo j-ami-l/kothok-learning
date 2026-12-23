@@ -1,0 +1,72 @@
+title:
+  en: Two ways to search, one list
+  bn: খোঁজার দুই উপায়, একটা তালিকা
+boxes:
+  q:
+    label:
+      en: Question
+      bn: প্রশ্ন
+    kind: people
+    at: [0, 1]
+  v:
+    label:
+      en: By meaning
+      bn: মানে ধরে
+    note: vector
+    kind: ai
+    at: [1, 0]
+  t:
+    label:
+      en: By letters
+      bn: অক্ষর ধরে
+    note: trigram
+    kind: program
+    at: [1, 2]
+  r:
+    label: RRF
+    note:
+      en: joins by place
+      bn: স্থান ধরে জোড়ে
+    kind: knowledge
+    at: [2, 1]
+  top:
+    label:
+      en: Best 8 chunks
+      bn: সেরা 8 chunk
+    kind: good
+    at: [3, 1]
+lines:
+  - from: q
+    to: v
+    route: hv
+  - from: q
+    to: t
+    route: hv
+  - from: v
+    to: r
+    route: hv
+    label: A B C
+  - from: t
+    to: r
+    route: hv
+    label: B D A
+  - from: r
+    to: top
+stories:
+  - steps:
+      - path: q > v
+        text:
+          en: '"How much to bring it?" finds "delivery charge", although no word is the same.'
+          bn: '"আনতে কত লাগবে?" দিয়ে "delivery charge" পাওয়া যায়, যদিও একটা শব্দও মেলে না।'
+      - path: q > t
+        text:
+          en: '"delivry 60" finds "delivery 60", although a letter is missing.'
+          bn: '"delivry 60" দিয়ে "delivery 60" পাওয়া যায়, যদিও একটা অক্ষর নেই।'
+      - path: v > r t > r
+        text:
+          en: Two lists. Their scores have different units, so only the places are used.
+          bn: দুটো তালিকা। Score-এর একক আলাদা, তাই শুধু স্থান ব্যবহার হয়।
+      - path: r > top
+        text:
+          en: B is high in both lists, so it wins. All this is one SQL query, one trip.
+          bn: B দুই তালিকাতেই ওপরে, তাই সে জেতে। সবটাই একটা SQL query, একবার যাওয়া।

@@ -1,0 +1,124 @@
+title:
+  en: Two lines, one meeting point
+  bn: দুটো লাইন, এক মিলনস্থল
+boxes:
+  w:
+    label:
+      en: Website, files
+      bn: ওয়েবসাইট, ফাইল
+    kind: knowledge
+    at: [0, 0]
+  f:
+    label:
+      en: Facts found
+      bn: পাওয়া fact
+    kind: knowledge
+    at: [1, 0]
+  ap:
+    label:
+      en: Owner approves
+      bn: মালিক অনুমোদন দেয়
+    kind: good
+    at: [2, 0]
+  rel:
+    label: Release
+    kind: knowledge
+    at: [3, 0]
+  t:
+    label:
+      en: Tests, score
+      bn: পরীক্ষা, score
+    kind: good
+    at: [4, 0]
+  q:
+    label:
+      en: Question
+      bn: প্রশ্ন
+    kind: people
+    at: [0, 1.2]
+  s:
+    label: Search
+    note:
+      en: cache, facts, text
+      bn: cache, fact, লেখা
+    kind: program
+    at: [1, 1.2]
+  e:
+    label:
+      en: Evidence?
+      bn: প্রমাণ?
+    kind: program
+    at: [2, 1.2]
+  l:
+    label:
+      en: Model writes
+      bn: মডেল লেখে
+    kind: ai
+    at: [3, 1.2]
+  a:
+    label:
+      en: Answer + source
+      bn: উত্তর + উৎস
+    kind: people
+    at: [4, 1.2]
+lines:
+  - from: w
+    to: f
+  - from: f
+    to: ap
+  - from: ap
+    to: rel
+  - from: rel
+    to: t
+  - from: q
+    to: s
+  - from: s
+    to: e
+  - from: e
+    to: l
+  - from: l
+    to: a
+  - from: rel
+    to: s
+    route: tb
+stories:
+  - name:
+      en: Knowledge goes in
+      bn: জ্ঞান ভেতরে যায়
+    steps:
+      - path: w > f
+        text:
+          en: "Part 4: the shop's website and files are read, and facts are found in them."
+          bn: "Part 4: দোকানের ওয়েবসাইট আর ফাইল পড়া হয়, আর সেখানে fact খোঁজা হয়।"
+      - path: f > ap
+        text:
+          en: Nobody trusts them yet. The owner looks at each fact and says yes or no.
+          bn: এখনও কেউ এগুলো বিশ্বাস করে না। মালিক প্রতিটা fact দেখে হ্যাঁ বা না বলে।
+      - path: ap > rel
+        text:
+          en: Approved facts are frozen together in a release.
+          bn: অনুমোদিত fact-গুলো একসাথে একটা release-এ জমাট হয়।
+      - path: rel > t
+        text:
+          en: "Part 7: pretend customers test it. Only a good score opens the door to real customers."
+          bn: "Part 7: নকল কাস্টমাররা পরীক্ষা নেয়। শুধু ভালো score হলে আসল কাস্টমারের দরজা খোলে।"
+  - name:
+      en: An answer comes out
+      bn: উত্তর বের হয়
+    steps:
+      - path: q > s
+        text:
+          en: 'Part 5: somebody asks "ঢাকার ভিতরে ডেলিভারি চার্জ কত?"'
+          bn: 'Part 5: কেউ জিজ্ঞেস করে "ঢাকার ভিতরে ডেলিভারি চার্জ কত?"'
+      - path: rel > s
+        text:
+          en: Only approved knowledge from the live release is used.
+          bn: শুধু চালু release-এর অনুমোদিত জ্ঞান ব্যবহার হয়।
+      - path: s > e > l
+        text:
+          en: Good evidence? Only then does the model write.
+          bn: ভালো প্রমাণ? তবেই মডেল লেখে।
+      - path: l > a
+        text:
+          en: '"৬০ টাকা", with its source. Part 6 makes all this fast.'
+          bn: '"৬০ টাকা", সাথে উৎস। Part 6 এই সব কিছুকে দ্রুত করে।'

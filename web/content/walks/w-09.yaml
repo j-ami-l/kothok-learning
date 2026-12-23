@@ -1,0 +1,83 @@
+title:
+  en: What "make up" really starts
+  bn: '"make up" আসলে কী চালু করে'
+files:
+  make:
+    path: kothok/Makefile
+    role:
+      en: short names
+      bn: ছোট নাম
+    show:
+      - "up: .env .. $(COMPOSE) up"
+      - "migrate: .env .. $(COMPOSE) run"
+  comp:
+    path: kothok/docker-compose.yml
+    role:
+      en: the same everywhere
+      bn: সব জায়গায় একই
+    show:
+      - "  db: .. image:"
+      - "- ./docker/db/init"
+      - "  api: .. context:"
+      - "depends_on: .. condition: service_healthy"
+      - '# Reads files and notes .. command: ["arq"'
+  over:
+    path: kothok/docker-compose.override.yml
+    role:
+      en: only for your laptop
+      bn: শুধু আপনার laptop-এর জন্য
+    show:
+      - '  api: .. command: ["uvicorn"'
+      - "  worker: .. command:"
+  role:
+    path: kothok/docker/db/init/01-roles.sh
+    role:
+      en: first start only
+      bn: শুধু প্রথমবার
+    show:
+      - CREATE ROLE app .. NOBYPASSRLS;
+steps:
+  - at:
+      - file: make
+        line: $(COMPOSE) up
+      - file: comp
+        line: "db:"
+    now: docker compose up -d --wait
+    text:
+      en: "make is only a short name for a longer command. --wait means: come back when everything is healthy."
+      bn: "make শুধু একটা লম্বা command-এর ছোট নাম। --wait মানে: সবকিছু healthy হলে তবেই ফিরে এসো।"
+  - at:
+      - file: comp
+        line: "- ./docker/db/init"
+      - file: role
+        line: CREATE ROLE app
+        more: 1
+    now: "role app: no superuser, NOBYPASSRLS"
+    text:
+      en: The first time, the database runs this script. The app gets a weak role on purpose, so RLS always works.
+      bn: প্রথমবার database এই script চালায়। app ইচ্ছা করেই একটা দুর্বল role পায়, তাই RLS সবসময় কাজ করে।
+  - at:
+      - file: comp
+        line: "api:"
+      - file: over
+        line: "api:"
+    now: base file + override = what runs on your laptop
+    text:
+      en: Compose joins two files by itself. The first is the same everywhere. The second adds things for developers.
+      bn: Compose নিজেই দুইটা ফাইল জোড়া লাগায়। প্রথমটা সব জায়গায় একই। দ্বিতীয়টা developer-দের জন্য কিছু যোগ করে।
+  - at:
+      - file: over
+        line: 'command: ["uvicorn"'
+    now: you save a file → the api restarts
+    text:
+      en: For example --reload, together with your folder inside the container.
+      bn: যেমন --reload, সাথে container-এর ভিতরে আপনার folder।
+  - at:
+      - file: comp
+        line: "# Reads files and notes"
+      - file: over
+        line: "worker:"
+    now: no worker → a source stays "pending" forever
+    text:
+      en: "This is the story of the pending file: the api left a job, but no program took it. The worker is that program."
+      bn: "pending ফাইলের গল্পটা এখানেই: api কাজ রেখে গিয়েছিল, কিন্তু কোনো program সেটা নেয়নি। worker হলো সেই program।"

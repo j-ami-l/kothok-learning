@@ -1,0 +1,99 @@
+title:
+  en: Which document leads to which
+  bn: কোন দলিল থেকে কোন দলিল
+boxes:
+  b:
+    label: Blueprint
+    note:
+      en: the dream
+      bn: স্বপ্ন
+    kind: knowledge
+    at: [0, 0]
+  s:
+    label: SRS
+    note:
+      en: what it shall do
+      bn: কী করতেই হবে
+    kind: knowledge
+    at: [1, 0]
+  a:
+    label: Architecture
+    note:
+      en: how it fits
+      bn: কীভাবে জোড়া লাগে
+    kind: knowledge
+    at: [2, 0]
+  d:
+    label: ADRs
+    note:
+      en: why this way
+      bn: এভাবে কেন
+    kind: knowledge
+    at: [3, 0]
+  de:
+    label: Design doc
+    note:
+      en: one feature
+      bn: একটা ফিচার
+    kind: program
+    at: [2, 1]
+  c:
+    label: Code + tests
+    kind: program
+    at: [1, 1]
+  t:
+    label: Traceability
+    note:
+      en: proof
+      bn: প্রমাণ
+    kind: good
+    at: [0, 1]
+lines:
+  - from: b
+    to: s
+  - from: s
+    to: a
+  - from: a
+    to: d
+  - from: d
+    to: de
+    route: tb
+  - from: a
+    to: de
+  - from: de
+    to: c
+  - from: c
+    to: t
+  - from: t
+    to: s
+    route: z
+stories:
+  - steps:
+      - path: b > s
+        text:
+          en: The dream becomes 164 numbered requirements.
+          bn: স্বপ্নটা হয় নম্বর দেওয়া 164টা requirement।
+      - path: s > a
+        text:
+          en: The architecture says which parts fulfil them.
+          bn: Architecture বলে কোন অংশ সেগুলো পূরণ করে।
+      - path: a > d
+        text:
+          en: 26 decisions explain why.
+          bn: 26টা সিদ্ধান্ত বোঝায় কেন।
+      - path: a > de d > de
+        text:
+          en: "A feature design uses both: the parts and the decisions."
+          bn: "ফিচারের design দুটোই ব্যবহার করে: অংশ আর সিদ্ধান্ত।"
+      - path: de > c
+        text:
+          en: Then code and tests are written.
+          bn: তারপর কোড আর test লেখা হয়।
+      - path: c > t
+        text:
+          en: The matrix gets the names of the files and tests.
+          bn: টেবিলে ফাইল আর test-এর নাম বসে।
+      - path: t > s
+        text:
+          en: So you can go from any requirement to its proof.
+          bn: তাই যেকোনো requirement থেকে তার প্রমাণে যাওয়া যায়।

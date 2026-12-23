@@ -18,6 +18,8 @@ Chunks are good for long answers ("explain the return policy"). For a price you 
 
 ## Picture
 
+<!-- viz:20 -->
+
 ```
  chunks ─► model fills a form ─► our code checks ─► facts (pending)
                                       │

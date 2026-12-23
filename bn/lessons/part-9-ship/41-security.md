@@ -12,6 +12,8 @@
 
 ## ছবি: স্তরের পর স্তর
 
+<!-- viz:41 -->
+
 ```
  internet
    │  HTTPS, firewall: only 80, 443, LiveKit, limited SSH

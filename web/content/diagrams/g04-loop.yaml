@@ -1,0 +1,103 @@
+title:
+  en: One loop, many visitors
+  bn: একটা loop, অনেক অতিথি
+boxes:
+  in:
+    label: Requests
+    kind: people
+    at: [0, 0.6]
+  loop:
+    label: Event loop
+    note:
+      en: one waiter
+      bn: একজন ওয়েটার
+    kind: program
+    at: [1, 0.6]
+  db:
+    label: Database
+    note:
+      en: "waiting: await"
+      bn: "অপেক্ষা: await"
+    kind: knowledge
+    at: [2, 0]
+  th:
+    label: Thread pool
+    note:
+      en: 40 threads
+      bn: 40টা thread
+    kind: program
+    at: [2, 0.6]
+  wk:
+    label: Worker
+    note:
+      en: heavy thinking
+      bn: ভারী চিন্তা
+    kind: program
+    at: [2, 1.2]
+  bad:
+    label: time.sleep
+    note:
+      en: in async def
+      bn: async def-এর ভেতরে
+    kind: stop
+    at: [1, 1.8]
+lines:
+  - from: in
+    to: loop
+  - from: loop
+    to: db
+  - from: loop
+    to: th
+  - from: loop
+    to: wk
+  - from: loop
+    to: bad
+stories:
+  - name:
+      en: Waiting with await
+      bn: await দিয়ে অপেক্ষা
+    steps:
+      - path: in > loop
+        text:
+          en: A request comes. The loop starts your function.
+          bn: একটা request আসে। Loop আপনার function চালু করে।
+      - path: loop > db
+        text:
+          en: "It asks the database and says: wake me later. The loop is free for others."
+          bn: "সে database-কে জিজ্ঞেস করে বলে: পরে ডেকো। Loop অন্যদের জন্য ফাঁকা।"
+  - name:
+      en: An old library that blocks
+      bn: পুরোনো library, যেটা আটকে রাখে
+    steps:
+      - path: in > loop
+        text:
+          en: The function is written with "def".
+          bn: Function-টা "def" দিয়ে লেখা।
+      - path: loop > th
+        text:
+          en: It gets its own thread. The loop stays free. But only 40 fit at the same time.
+          bn: সে নিজের একটা thread পায়। Loop ফাঁকা থাকে। তবে একসাথে শুধু 40টা জায়গা।
+  - name:
+      en: Reading a big PDF
+      bn: বড় একটা PDF পড়া
+    steps:
+      - path: in > loop
+        text:
+          en: This is thinking, not waiting.
+          bn: এটা অপেক্ষা নয়, চিন্তা।
+      - path: loop > wk
+        text:
+          en: The API only leaves a job. Another process does the heavy part.
+          bn: API শুধু একটা job রেখে যায়। ভারী কাজটা করে আলাদা একটা process।
+  - name:
+      en: The mistake
+      bn: ভুলটা
+    steps:
+      - path: in > loop
+        text:
+          en: The function is "async def", but it calls time.sleep.
+          bn: Function-টা "async def", কিন্তু ভেতরে time.sleep ডাকে।
+      - path: loop > bad
+        text:
+          en: The only waiter stands still. Everybody waits, even for /health.
+          bn: একমাত্র ওয়েটার দাঁড়িয়ে আছে। সবাই অপেক্ষা করে, /health-ও।

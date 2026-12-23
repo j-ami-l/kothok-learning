@@ -20,6 +20,8 @@
 
 ## ছবি: যা লাগবে শুধু তা-ই আনুন
 
+<!-- viz:35-budget -->
+
 ```
  page opens      ─► agent.js, small: button + chat     (≤ 50 KB)
  click "Chat"    ─► open the WebSocket

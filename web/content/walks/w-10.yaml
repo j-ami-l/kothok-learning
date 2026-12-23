@@ -1,0 +1,90 @@
+title:
+  en: Waiting one by one, or together?
+  bn: একজন একজন করে অপেক্ষা, নাকি একসাথে?
+files:
+  one:
+    example: one_by_one.py
+    role: 300 ms
+    text: |
+      import asyncio
+
+      async def ask(name):
+          await asyncio.sleep(0.1)
+          return name
+
+      async def main():
+          cache = await ask("cache")
+          fact = await ask("fact")
+          search = await ask("search")
+
+      if __name__ == "__main__":
+          asyncio.run(main())
+  all:
+    example: together.py
+    role: 100 ms
+    text: |
+      import asyncio
+      from one_by_one import ask
+
+      async def main():
+          return await asyncio.gather(
+              ask("cache"), ask("fact"), ask("search"))
+
+      asyncio.run(main())
+  eng:
+    path: kothok/backend/app/modules/answer_engine/engine.py
+    role:
+      en: the same in Kothok
+      bn: Kothok-এ একই জিনিস
+    show:
+      - async def _embed_question() .. return query_embedding
+      - embed_task = asyncio.create_task
+  wk:
+    path: kothok-learning/mini-kothok/app/worker.py
+    role:
+      en: heavy work
+      bn: ভারী কাজ
+    show:
+      - "# CPU work goes to a thread .. rows = await asyncio.to_thread"
+steps:
+  - at:
+      - file: one
+        line: cache = await
+      - file: one
+        line: await asyncio.sleep
+    now: 0 to 100 ms
+    text:
+      en: "await means: I wait here, others may use the time. But this function itself does wait."
+      bn: "await মানে: আমি এখানে অপেক্ষা করছি, অন্যরা এই সময়টা ব্যবহার করতে পারে। কিন্তু এই function নিজে অপেক্ষাতেই থাকে।"
+  - at:
+      - file: one
+        line: fact = await
+        more: 1
+    now: 100 to 200 ms, 200 to 300 ms → 300 ms
+    text:
+      en: The next lines start only after the first one is finished. Three times 100 ms.
+      bn: আগেরটা শেষ হলেই কেবল পরের লাইন শুরু হয়। তিনবার 100 ms।
+  - at:
+      - file: all
+        line: return await asyncio.gather(
+        more: 1
+    now: 0 to 100 ms, all three → 100 ms
+    text:
+      en: gather starts all three and waits for the slowest. One cook, three pots on the fire.
+      bn: gather তিনটাই চালু করে আর সবচেয়ে ধীরটার জন্য অপেক্ষা করে। এক বাবুর্চি, চুলায় তিন হাঁড়ি।
+  - at:
+      - file: eng
+        line: embed_task = asyncio.create_task
+      - file: eng
+        line: async def _embed_question()
+    now: a task that runs already
+    text:
+      en: create_task puts a pot on the fire and goes on at once. Kothok starts the question's numbers like this.
+      bn: create_task একটা হাঁড়ি চুলায় বসিয়ে সাথে সাথে এগিয়ে যায়। Kothok প্রশ্নের সংখ্যাগুলো এভাবেই শুরু করে।
+  - at:
+      - file: wk
+        line: rows = await asyncio.to_thread
+    now: CPU work, not waiting
+    text:
+      en: But cutting a big text is real work, not waiting. It would keep the cook busy, so it goes to a thread.
+      bn: কিন্তু বড় লেখা কাটা আসল কাজ, অপেক্ষা নয়। এতে বাবুর্চি আটকে যেত, তাই কাজটা একটা thread-এ যায়।

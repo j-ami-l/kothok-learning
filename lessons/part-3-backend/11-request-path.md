@@ -14,6 +14,8 @@ Every bug lives at some door. If you know the doors, you know where to look.
 
 ## Picture
 
+<!-- viz:11 -->
+
 ```
  Browser ─► CORS ─► CSRF ─► Request ID ─► Router ─► Dependencies ─► Service ─► tenant_session ─► DB
             from    really   give it a     which     who are you?   business   only this

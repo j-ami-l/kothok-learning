@@ -12,6 +12,8 @@ Deploy করার মতো কিছু না থাকতেই সার�
 
 ## ছবি
 
+<!-- viz:43 -->
+
 ```
  merge to main ─► CI green ─► build images ─► registry (ghcr.io, tag = commit)
                                                   │

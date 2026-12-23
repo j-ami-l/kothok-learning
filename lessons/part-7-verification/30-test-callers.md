@@ -12,6 +12,8 @@ The owner tests three easy questions and says "works!". Real people ask in Bangl
 
 ## Picture
 
+<!-- viz:30 -->
+
 ```
  approved facts ───► "What is the charge inside Dhaka?"     must say 60
  missing facts ────► "Do you have a shop in Khulna?"        must say "not sure"

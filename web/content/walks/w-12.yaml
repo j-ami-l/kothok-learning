@@ -1,0 +1,96 @@
+title:
+  en: "Migrations: small steps in a fixed order"
+  bn: "Migration: ঠিক করা ক্রমে ছোট ছোট ধাপ"
+files:
+  run:
+    path: kothok-learning/mini-kothok/migrate.py
+    role:
+      en: runs the steps
+      bn: ধাপগুলো চালায়
+    show:
+      - async def main() .. print("applied"
+  one:
+    path: kothok-learning/mini-kothok/migrations/0001_workspace_source.sql
+    role:
+      en: step 1
+      bn: ধাপ 1
+    show:
+      - CREATE TABLE source ( .. );
+      - CREATE INDEX ix_source_workspace
+  two:
+    path: kothok-learning/mini-kothok/migrations/0002_chunk.sql
+    role:
+      en: step 2
+      bn: ধাপ 2
+    show:
+      - CREATE TABLE chunk ( .. );
+  k3:
+    path: kothok/backend/alembic/versions/0003_add_source_page_table.py
+    role:
+      en: Kothok, older
+      bn: Kothok, পুরোনোটা
+    show:
+      - "revision: str .. down_revision"
+  k4:
+    path: kothok/backend/alembic/versions/0004_add_knowledge_chunk_table.py
+    role:
+      en: Kothok, newer
+      bn: Kothok, নতুনটা
+    show:
+      - "revision: str .. down_revision"
+      - def upgrade() .. "knowledge_chunk",
+      - def downgrade()
+      - op.drop_table("knowledge_chunk")
+steps:
+  - at:
+      - file: run
+        line: for path in sorted(
+      - file: one
+        line: CREATE TABLE source (
+    now: 0001, 0002, 0003, ...
+    text:
+      en: The files are sorted by name. The number at the front is the order.
+      bn: ফাইলগুলো নাম ধরে সাজানো হয়। সামনের নম্বরটাই ক্রম।
+  - at:
+      - file: two
+        line: source_id uuid NOT NULL
+      - file: one
+        line: CREATE TABLE source (
+    now: chunk → source
+    text:
+      en: "The order matters: chunk points to source, so source must exist first."
+      bn: "ক্রমটা জরুরি: chunk দেখায় source-এর দিকে, তাই source আগে থাকতে হবে।"
+  - at:
+      - file: run
+        line: done =
+        more: 3
+    now: done = {"0001_workspace_source.sql"} → only 0002 runs
+    text:
+      en: The database remembers in a small table what it already has. Running it twice does no harm.
+      bn: কোনগুলো হয়ে গেছে, database একটা ছোট টেবিলে মনে রাখে। দুইবার চালালেও ক্ষতি নেই।
+  - at:
+      - file: run
+        line: async with conn.transaction()
+        more: 2
+    now: an error in the middle → nothing is changed
+    text:
+      en: Each file is one transaction. All of it, or nothing.
+      bn: প্রতিটা ফাইল একটা transaction। হয় পুরোটা, নয়তো কিছুই না।
+  - at:
+      - file: k4
+        line: down_revision
+      - file: k3
+        line: "revision: str"
+    now: 0003_add_source_page_table ← 0004_add_knowledge_chunk_table
+    text:
+      en: Kothok uses Alembic. There each file names the one before it. That makes a chain, and CI checks that it has only one end.
+      bn: Kothok Alembic ব্যবহার করে। সেখানে প্রতিটা ফাইল তার আগেরটার নাম লেখে। এতে একটা শিকল হয়, আর CI দেখে তার মাথা একটাই কি না।
+  - at:
+      - file: k4
+        line: def upgrade()
+      - file: k4
+        line: def downgrade()
+    now: forward and back
+    text:
+      en: An Alembic file can also know the way back.
+      bn: Alembic ফাইল ফিরে যাওয়ার পথও জানতে পারে।

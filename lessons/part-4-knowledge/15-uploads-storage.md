@@ -12,6 +12,8 @@ An uploaded file comes from outside, so treat it as a letter from a stranger. It
 
 ## Picture
 
+<!-- viz:15 -->
+
 ```
  File ─► size ≤ 20 MB? ─► real kind? ─► safe name ─► storage ─► row in DB ─► job in queue
             │                 │                        │           │            │

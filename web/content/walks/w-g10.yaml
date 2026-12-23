@@ -1,0 +1,88 @@
+title:
+  en: A question becomes numbers, and the numbers find a chunk
+  bn: প্রশ্ন হয় সংখ্যা, আর সংখ্যা খুঁজে পায় chunk
+files:
+  eng:
+    path: kothok/backend/app/modules/answer_engine/engine.py
+    role:
+      en: asks for the numbers
+      bn: সংখ্যা চায়
+    show:
+      - async def _embed_question .. return query_embedding
+      - async def _retrieve_chunks .. request.release_version,
+  base:
+    path: kothok/backend/app/providers/base.py
+    role:
+      en: the contract
+      bn: চুক্তি
+    show:
+      - class Embedder(Protocol) .. async def embed
+  fake:
+    path: kothok/backend/app/providers/fakes.py
+    role:
+      en: for tests
+      bn: test-এর জন্য
+    show:
+      - class FakeEmbedder .. return vectors
+  ret:
+    path: kothok/backend/app/modules/answer_engine/retrieval.py
+    role:
+      en: prepares the search
+      bn: খোঁজার প্রস্তুতি
+    show:
+      - def format_vector_literal .. return "["
+      - await session.execute(text("SET LOCAL hnsw .. result = await
+  sql:
+    path: kothok/backend/app/modules/answer_engine/retrieval.sql
+    role:
+      en: finds the nearest
+      bn: সবচেয়ে কাছেরটা খোঁজে
+    show:
+      - WITH vector_ranked AS ( .. LIMIT :candidate_limit
+steps:
+  - at:
+      - file: eng
+        line: "[query_embedding] = await"
+      - file: base
+        line: async def embed
+    now: texts = ["ডেলিভারি চার্জ কত?"]
+    text:
+      en: "The engine knows only the contract: texts go in, lists of numbers come out."
+      bn: "engine শুধু চুক্তিটা চেনে: লেখা যায়, সংখ্যার তালিকা আসে।"
+  - at:
+      - file: base
+        line: class Embedder(Protocol)
+      - file: fake
+        line: async def embed
+    now: "[[0.93, 0.93, 0.93, ...]]"
+    text:
+      en: In tests this fake answers. The real model comes with F11. The engine does not change for that.
+      bn: test-এ এই নকলটা উত্তর দেয়। আসল model আসবে F11-এ। তার জন্য engine বদলাতে হবে না।
+  - at:
+      - file: eng
+        line: query_embedding,
+      - file: ret
+        line: def format_vector_literal
+    now: '"[0.93000000,0.93000000,...]"'
+    text:
+      en: pgvector reads a vector as text with square brackets. This function writes it.
+      bn: pgvector একটা vector পড়ে চারকোনা bracket-ওয়ালা লেখা হিসেবে। এই function সেটা লেখে।
+  - at:
+      - file: ret
+        line: SET LOCAL hnsw.iterative_scan
+      - file: sql
+        line: WHERE workspace_id
+        more: 5
+    now: keep looking until there are enough rows
+    text:
+      en: "This setting repairs the filter trap: if there is an HNSW index, the search goes on until enough rows of this shop are found."
+      bn: "এই setting filter-এর ফাঁদ ঠিক করে: HNSW index থাকলে, এই দোকানের যথেষ্ট row না পাওয়া পর্যন্ত খোঁজা চলে।"
+  - at:
+      - file: sql
+        line: ORDER BY embedding <=>
+    now: |-
+      distance 0.08 → place 1
+      distance 0.21 → place 2
+    text:
+      en: <=> is the cosine distance. The smallest distance gets place 1.
+      bn: <=> হলো cosine দূরত্ব। সবচেয়ে কম দূরত্ব পায় 1 নম্বর জায়গা।

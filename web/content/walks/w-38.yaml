@@ -1,0 +1,93 @@
+title:
+  en: '"I am not sure" becomes work for a person (mini-kothok)'
+  bn: '"আমি নিশ্চিত নই" থেকে একজন মানুষের কাজ (mini-kothok)'
+files:
+  chat:
+    path: kothok-learning/mini-kothok/app/chat.py
+    role:
+      en: counts and saves
+      bn: গোনে আর save করে
+    show:
+      - NOT_SURE_LIMIT =
+      - async def _save( .. " VALUES
+      - async def _ticket( .. " VALUES
+      - 'await _ticket(workspace_id .. await websocket.send_json({"type": "ticket"})'
+      - 'not_sure_count = not_sure_count .. "ask_contact":'
+      - "# Saved after the answer .. await _save"
+  wid:
+    path: kothok-learning/mini-kothok/app/static/widget.js
+    role:
+      en: shows the form
+      bn: form দেখায়
+    show:
+      - if (msg.type === "done") .. if (msg.type === "ticket")
+  sql:
+    path: kothok-learning/mini-kothok/migrations/0005_widget_conversation.sql
+    role:
+      en: the tables
+      bn: টেবিলগুলো
+    show:
+      - CREATE TABLE message ( .. );
+      - CREATE TABLE handoff ( .. );
+  main:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: the owner's inbox
+      bn: মালিকের inbox
+    show:
+      - async def inbox .. " GROUP BY
+steps:
+  - at:
+      - file: chat
+        line: not_sure_count = not_sure_count
+      - file: chat
+        line: NOT_SURE_LIMIT =
+    now: 1, 2 → limit reached
+    text:
+      en: Two times "not sure" in a row. A good answer in between sets the counter back to 0.
+      bn: পরপর দুইবার "নিশ্চিত নই"। মাঝে একটা ভালো উত্তর এলে গোনা আবার 0 হয়।
+  - at:
+      - file: chat
+        line: '"ask_contact":'
+      - file: wid
+        line: if (msg.type === "done")
+    now: ask_contact = true → the form appears
+    text:
+      en: The server decides, the widget only shows the form for name and phone.
+      bn: সিদ্ধান্ত নেয় server, widget শুধু নাম আর ফোনের form দেখায়।
+  - at:
+      - file: chat
+        line: "# Saved after the answer"
+        more: 1
+      - file: sql
+        line: CREATE TABLE message (
+    now: outcome = 'not_sure'
+    text:
+      en: The conversation is saved after the answer. The customer never waits for it.
+      bn: কথোপকথন save হয় উত্তরের পরে। গ্রাহককে কখনো এর জন্য অপেক্ষা করতে হয় না।
+  - at:
+      - file: chat
+        line: await _ticket(workspace_id
+      - file: sql
+        line: CREATE TABLE handoff (
+    now: status = 'open'
+    text:
+      en: The customer sends name and phone. Now there is a ticket, and it starts as "open".
+      bn: গ্রাহক নাম আর ফোন পাঠালেন। এখন একটা ticket হলো, আর সেটা শুরু হয় "open" দিয়ে।
+  - at:
+      - file: main
+        line: tickets = await
+      - file: sql
+        line: status text NOT NULL DEFAULT 'open'
+    now: open → in_progress → closed
+    text:
+      en: The owner's inbox shows the tickets.
+      bn: মালিকের inbox-এ ticket-গুলো দেখা যায়।
+  - at:
+      - file: main
+        line: "\" WHERE m.outcome = 'not_sure'"
+        more: 1
+    now: '"Do you deliver to Sylhet?" × 7'
+    text:
+      en: And the questions without an answer, the most frequent first. Writing this one fact helps seven customers.
+      bn: আর উত্তর না পাওয়া প্রশ্নগুলো, যেটা সবচেয়ে বেশি এসেছে সেটা আগে। এই একটা fact লিখলে সাতজন গ্রাহকের উপকার।

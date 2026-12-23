@@ -12,6 +12,8 @@ An attacker needs one hole. You need to think about all of them. A list helps.
 
 ## Picture: layers
 
+<!-- viz:41 -->
+
 ```
  internet
    │  HTTPS, firewall: only 80, 443, LiveKit, limited SSH

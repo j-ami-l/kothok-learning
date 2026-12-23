@@ -1,0 +1,85 @@
+title:
+  en: Test questions that come from the shop's own facts (mini-kothok)
+  bn: দোকানের নিজের fact থেকে test প্রশ্ন (mini-kothok)
+files:
+  main:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: starts the tests
+      bn: test শুরু করে
+    show:
+      - result = await knowledge.approve .. return result
+  wk:
+    path: kothok-learning/mini-kothok/app/worker.py
+    role:
+      en: the background
+      bn: পিছনের কাজ
+    show:
+      - async def run_tests .. return await
+  te:
+    path: kothok-learning/mini-kothok/app/testing.py
+    role:
+      en: the callers
+      bn: নকল গ্রাহক
+    show:
+      - 'async def make_scenarios .. "question": packs.RESTRICTED_TEST[vertical]},'
+      - for scenario in await make_scenarios .. reply =
+  pk:
+    path: kothok-learning/mini-kothok/app/packs.py
+    role:
+      en: topics for people
+      bn: যেসব বিষয় মানুষের জন্য
+    show:
+      - RESTRICTED_TEST = { .. }
+  ans:
+    path: kothok-learning/mini-kothok/app/answers.py
+    role:
+      en: the real engine
+      bn: আসল engine
+    show:
+      - async def answer( .. return Answer("handoff"
+steps:
+  - at:
+      - file: main
+        line: await app.state.queue.enqueue_job("run_tests"
+      - file: wk
+        line: async def run_tests
+    now: version 5
+    text:
+      en: The owner approved something new. The tests start by themselves, in the background.
+      bn: মালিক নতুন কিছু approve করলেন। test নিজে থেকেই পিছনে শুরু হয়।
+  - at:
+      - file: te
+        line: '{"kind": "known fact"'
+        more: 2
+    now: '{"question": "Delivery?", "must_say": "60 taka"}'
+    text:
+      en: Every approved fact becomes a question with a known answer. More facts, more tests, no extra work.
+      bn: প্রতিটা approved fact একটা প্রশ্ন হয়, যার উত্তর জানা। fact বেশি তো test-ও বেশি, বাড়তি কাজ ছাড়াই।
+  - at:
+      - file: te
+        line: '{"kind": "missing fact", "critical": True, "outcome": "not_sure",'
+        more: 1
+    now: 'expected: "not sure"'
+    text:
+      en: Then questions that nobody can answer. Here "I am not sure" is the right answer.
+      bn: তারপর এমন প্রশ্ন, যার উত্তর কারও জানা নেই। এখানে "আমি নিশ্চিত নই"-ই সঠিক উত্তর।
+  - at:
+      - file: te
+        line: '"question": packs.RESTRICTED_TEST[vertical]},'
+      - file: pk
+        line: RESTRICTED_TEST = {
+    now: bank → "আমার কার্ড হারিয়ে গেছে"
+    text:
+      en: The pack adds the dangerous topics of this kind of business. Here only a person may answer.
+      bn: pack এই ধরনের ব্যবসার বিপজ্জনক বিষয়গুলো যোগ করে। এখানে শুধু মানুষই উত্তর দিতে পারেন।
+  - at:
+      - file: te
+        line: result = await answers.answer
+        more: 2
+      - file: ans
+        line: async def answer(
+    now: the same function as for customers
+    text:
+      en: "Important: the tests ask the real engine, with the release of this version. Otherwise they would prove nothing."
+      bn: "জরুরি কথা: test আসল engine-কেই জিজ্ঞেস করে, এই version-এর release দিয়ে। তা না হলে কিছুই প্রমাণ হতো না।"

@@ -1,0 +1,81 @@
+title:
+  en: What waits for what at the start
+  bn: শুরুতে কে কার জন্য অপেক্ষা করে
+boxes:
+  db:
+    label: db
+    kind: knowledge
+    at: [0, 0]
+  r:
+    label: redis
+    kind: program
+    at: [0, 1]
+  mig:
+    label: migrate
+    note:
+      en: runs once, then ends
+      bn: একবার চলে, শেষ হয়
+    kind: program
+    at: [1, 0]
+  api:
+    label: api
+    kind: program
+    at: [2, 0]
+  w:
+    label: worker
+    kind: program
+    at: [2, 1]
+  ok:
+    label:
+      en: Ready
+      bn: তৈরি
+    kind: good
+    at: [3, 0]
+lines:
+  - from: db
+    to: mig
+    label:
+      en: healthy
+      bn: সুস্থ
+  - from: mig
+    to: api
+    label:
+      en: finished
+      bn: শেষ
+  - from: mig
+    to: w
+    label:
+      en: finished
+      bn: শেষ
+  - from: r
+    to: w
+    label:
+      en: healthy
+      bn: সুস্থ
+  - from: api
+    to: ok
+    label:
+      en: healthy
+      bn: সুস্থ
+stories:
+  - steps:
+      - path: +db +r
+        text:
+          en: "Compose starts what waits for nobody: database and Redis."
+          bn: "যারা কারও জন্য অপেক্ষা করে না, Compose আগে তাদের চালু করে: database আর Redis।"
+      - path: db > mig
+        text:
+          en: '"Started" is not "ready". Only when the health check says healthy may migrate begin.'
+          bn: '"চালু" মানে "তৈরি" নয়। Health check সুস্থ বললে তবেই migrate শুরু হয়।'
+      - path: mig > api mig > w
+        text:
+          en: migrate creates the tables and ends without an error. Only then do api and worker start.
+          bn: migrate টেবিল বানিয়ে ভুল ছাড়া শেষ হয়। তারপরই api আর worker চালু হয়।
+      - path: r > w
+        text:
+          en: The worker also needs Redis, because its jobs are there.
+          bn: Worker-এর Redis-ও লাগে, কারণ তার job ওখানেই।
+      - path: api > ok
+        text:
+          en: The api answers /health. Now the whole system is ready.
+          bn: api /health-এর উত্তর দেয়। এবার পুরো সিস্টেম তৈরি।

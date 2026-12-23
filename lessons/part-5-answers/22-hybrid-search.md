@@ -19,6 +19,8 @@ The answer can only be as good as the evidence. If search misses the right chunk
 
 ## Picture
 
+<!-- viz:22 -->
+
 ```
             ┌─► by meaning ─► A B C ─┐
  question ──┤                        ├─► RRF joins ─► B A D ─► top 8 chunks
@@ -47,6 +49,10 @@ The answer can only be as good as the evidence. If search misses the right chunk
 **5. Filters inside the search.** Workspace, approved, release. They must be **inside** each list. If you filter afterwards, you may take the best 30 and then throw all 30 away.
 
 **6. Exact or approximate?** An index like HNSW is quick for millions of vectors but can miss some. A small shop has a few hundred chunks. Checking every one takes milliseconds and misses nothing. So Kothok plans exact search up to about 20,000 chunks per workspace.
+
+## Try it here
+
+<!-- viz:22-rrf -->
 
 ## An important trap
 

@@ -1,0 +1,90 @@
+title:
+  en: From a line of text to a checked fact (mini-kothok)
+  bn: এক লাইন লেখা থেকে যাচাই করা fact (mini-kothok)
+files:
+  a:
+    example: page.txt
+    role: source 1
+    text: |
+      Delivery: 60 taka
+      Return: within 7 days
+  b:
+    example: brochure.txt
+    role: source 2
+    text: |
+      Delivery: 80 taka
+  know:
+    path: kothok-learning/mini-kothok/app/knowledge.py
+    role:
+      en: finds and compares
+      bn: খোঁজে আর তুলনা করে
+    show:
+      - EXPECTED = { .. "ecommerce"
+      - _FACT_LINE =
+      - def extract .. return
+      - "# Compare the newest value .. conflicts.append"
+      - missing =
+      - clash = await conn.fetchrow(
+      - "if clash is not None: .. )"
+  wk:
+    path: kothok-learning/mini-kothok/app/worker.py
+    role:
+      en: saves them
+      bn: save করে
+    show:
+      - '"INSERT INTO fact .. for fact in knowledge.extract'
+  sql:
+    path: kothok-learning/mini-kothok/migrations/0003_fact_release_version.sql
+    role:
+      en: the table
+      bn: টেবিল
+    show:
+      - CREATE TABLE fact ( .. );
+steps:
+  - at:
+      - file: know
+        line: def extract
+      - file: a
+        line: "Delivery: 60 taka"
+    now: '("Delivery", "60 taka", "Delivery: 60 taka")'
+    text:
+      en: Name, value, and the exact words from the page. In the real product a model finds them; here a simple pattern is enough.
+      bn: নাম, মান, আর পেজের হুবহু কথাগুলো। আসল product-এ এগুলো model খোঁজে; এখানে একটা সহজ pattern-ই যথেষ্ট।
+  - at:
+      - file: wk
+        line: '"INSERT INTO fact'
+      - file: sql
+        line: snippet text NOT NULL
+    now: review_status = 'pending'
+    text:
+      en: The words from the page are saved as "snippet". That is the proof. And every new fact waits as "pending".
+      bn: পেজের কথাগুলো "snippet" হিসেবে save হয়। এটাই প্রমাণ। আর প্রতিটা নতুন fact "pending" হয়ে অপেক্ষা করে।
+  - at:
+      - file: know
+        line: newest =
+        more: 2
+      - file: b
+        line: "Delivery: 80 taka"
+    now: '{"60 taka", "80 taka"} → a conflict'
+    text:
+      en: Two sources say different things. The program does not guess, it shows both to the owner.
+      bn: দুইটা source দুই রকম কথা বলছে। program আন্দাজ করে না, মালিককে দুটোই দেখায়।
+  - at:
+      - file: know
+        line: "if clash is not None:"
+        more: 3
+    now: |-
+      409
+      "Delivery: 80 taka here, but 60 taka in page.txt"
+    text:
+      en: And if somebody tries to approve the second one too, it is refused.
+      bn: আর কেউ যদি দ্বিতীয়টাও approve করতে যায়, সেটা আটকে দেওয়া হয়।
+  - at:
+      - file: know
+        line: missing =
+      - file: know
+        line: EXPECTED = {
+    now: delivery ✓, return ✓ → missing = []
+    text:
+      en: "The last question: what is not there? A shop should say something about delivery and returns."
+      bn: "শেষ প্রশ্ন: কী নেই? একটা দোকানের delivery আর return নিয়ে কিছু বলা উচিত।"

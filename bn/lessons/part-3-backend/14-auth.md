@@ -17,6 +17,8 @@ Kothok কোনো password রাখে না। যা আমাদের �
 
 ## ছবি
 
+<!-- viz:14 -->
+
 ```
  Browser                Kothok API                       Google
    │── "sign in" ────────►│                                │

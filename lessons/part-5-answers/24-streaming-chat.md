@@ -19,6 +19,8 @@ A model needs maybe 3 seconds for a full answer, but only 0.4 s for the first wo
 
 ## Picture
 
+<!-- viz:24 -->
+
 ```
  Browser                     api                      Answer Engine
    │── open WebSocket ───────►│ check Origin, session
@@ -45,6 +47,10 @@ A model needs maybe 3 seconds for a full answer, but only 0.4 s for the first wo
 **6. One mistake must not kill the line.** While building mini-kothok, one wrong SQL column closed the whole chat. The fix: catch the error for *this* answer, write it to the log, tell the user, and keep the line open.
 
 **7. Lines break.** Phones change from Wi-Fi to mobile data. The production widget connects again: after 1 s, 2 s, 4 s, and so on.
+
+## Try it here
+
+<!-- viz:24-stream -->
 
 ## In Kothok
 

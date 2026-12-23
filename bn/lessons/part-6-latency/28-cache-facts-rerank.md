@@ -18,6 +18,8 @@
 
 ## ছবি
 
+<!-- viz:28 -->
+
 ```
  question ─► exact cache ─► fact lookup ─► semantic cache ─► search ─► rerank? ─► LLM
               ~1 ms           ~5 ms          ~5 ms           10-20 ms    ≤120 ms    400 ms
@@ -41,6 +43,10 @@
 **Semantic cache।** "Delivery charge?" আর "Delivery cost?"-এর মানে একই। Vector তুলনা করুন, আর 0.92 থেকে মেনে নিন। সীমা বেশি কম হলে বিপদ: "ঢাকার **ভেতরে** charge" আর "ঢাকার **বাইরে** charge" খুব কাছাকাছি দুটো বাক্য, কিন্তু উত্তর আলাদা।
 
 **আগের কথার জের ধরা প্রশ্ন cache এড়িয়ে যায়।** আগের চ্যাট ছাড়া "আর বাইরে?"-র কোনো মানে নেই।
+
+## এখানেই চেষ্টা করুন
+
+<!-- viz:28-cache -->
 
 ## ধাপে ধাপে: fact lookup
 

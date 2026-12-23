@@ -1,0 +1,100 @@
+title:
+  en: One call, with one interruption
+  bn: একটা কল, মাঝখানে একবার বাধা
+boxes:
+  you:
+    label: You
+    note:
+      en: microphone, speaker
+      bn: microphone, স্পিকার
+    kind: people
+    at: [0, 0]
+  lk:
+    label: LiveKit
+    note:
+      en: the room
+      bn: ঘর
+    kind: program
+    at: [1, 0]
+  ag:
+    label: Voice agent
+    note:
+      en: turns
+      bn: পালা
+    kind: program
+    at: [2, 0]
+  stt:
+    label: STT
+    note:
+      en: the ears
+      bn: কান
+    kind: ai
+    at: [3, 0]
+  eng:
+    label: Answer engine
+    note:
+      en: the same as in chat
+      bn: চ্যাটেরটাই
+    kind: program
+    at: [3, 1.2]
+  tts:
+    label: TTS
+    note:
+      en: the mouth
+      bn: মুখ
+    kind: ai
+    at: [2, 1.2]
+lines:
+  - from: you
+    to: lk
+  - from: lk
+    to: ag
+  - from: ag
+    to: stt
+  - from: stt
+    to: eng
+  - from: eng
+    to: tts
+  - from: tts
+    to: lk
+stories:
+  - name:
+      en: 1. The question
+      bn: 1. প্রশ্ন
+    steps:
+      - path: you > lk > ag
+        text:
+          en: You speak. Your sound travels in small packets of about 20 milliseconds.
+          bn: আপনি কথা বলেন। শব্দ যায় প্রায় 20 millisecond-এর ছোট ছোট packet-এ।
+      - path: ag > stt
+        text:
+          en: "While you speak, STT is already writing. You are silent for 300 milliseconds: the turn is over."
+          bn: আপনি বলতে বলতেই STT লিখছে। 300 millisecond চুপ থাকলে পালা শেষ।
+      - path: stt > eng
+        text:
+          en: 'The text goes to the engine that chat uses too: approved facts, or "not sure".'
+          bn: 'লেখা যায় সেই engine-এ, যেটা চ্যাটও ব্যবহার করে: অনুমোদিত fact, নইলে "নিশ্চিত নই"।'
+  - name:
+      en: 2. The answer
+      bn: 2. উত্তর
+    steps:
+      - path: eng > tts
+        text:
+          en: The first sentence is ready. It goes on at once, the rest is still being written.
+          bn: প্রথম বাক্য তৈরি। সেটা সাথে সাথে এগিয়ে যায়, বাকিটা তখনও লেখা হচ্ছে।
+      - path: tts > lk > you
+        text:
+          en: You hear the first sound about 1.2 to 1.4 seconds after your last word.
+          bn: শেষ শব্দের প্রায় 1.2 থেকে 1.4 সেকেন্ড পরে আপনি প্রথম আওয়াজ শোনেন।
+  - name:
+      en: 3. You interrupt
+      bn: 3. আপনি বাধা দেন
+    steps:
+      - path: you > lk > ag
+        text:
+          en: '"No, outside Dhaka!" The agent hears you while it is speaking itself.'
+          bn: '"না, ঢাকার বাইরে!" Agent নিজে বলতে বলতেই আপনাকে শোনে।'
+      - path: ag
+        text:
+          en: It stops the sound, cancels the answer, and notes only what you have really heard. Then it listens.
+          bn: সে শব্দ থামায়, উত্তর বাতিল করে, আর শুধু যা আপনি সত্যি শুনেছেন তা লিখে রাখে। তারপর শোনে।

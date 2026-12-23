@@ -1,0 +1,98 @@
+title:
+  en: From a Python object to a saved row
+  bn: Python object থেকে save করা row
+files:
+  mod:
+    path: kothok/backend/app/modules/sources/models.py
+    role:
+      en: the table as a class
+      bn: class হিসেবে টেবিল
+    show:
+      - class Source(TenantMixin .. page_count
+  db:
+    path: kothok/backend/app/core/db.py
+    role:
+      en: sessions and the pool
+      bn: session আর pool
+    show:
+      - "class TenantMixin .. workspace_id:"
+      - def create_engine .. return create_async_engine
+      - def get_session_factory .. return async_sessionmaker
+      - async def tenant_session .. yield session
+  svc:
+    path: kothok/backend/app/modules/sources/service.py
+    role:
+      en: uses both
+      bn: দুটোই ব্যবহার করে
+    show:
+      - row = Source( .. return _to_read(row)
+  sql:
+    example: what PostgreSQL gets
+    role:
+      en: in this order
+      bn: এই ক্রমে
+    text: |
+      BEGIN;
+      SELECT set_config('app.workspace_id', $1, true);
+      INSERT INTO source (id, workspace_id, kind, title, ...)
+        VALUES ($1, $2, $3, $4, ...);
+      SELECT ... FROM source WHERE id = $1;
+      COMMIT;
+steps:
+  - at:
+      - file: svc
+        line: row = Source(
+        more: 6
+      - file: mod
+        line: class Source(TenantMixin
+    now: row = Source(title="My shop", status="pending")
+    text:
+      en: A row is a normal Python object. Until now it lives only in memory.
+      bn: একটা row হলো সাধারণ Python object। এখন পর্যন্ত এটা শুধু memory-তে আছে।
+  - at:
+      - file: mod
+        line: class Source(TenantMixin
+      - file: db
+        line: class TenantMixin
+    now: + workspace_id, created_at, updated_at
+    text:
+      en: Every table gets the workspace column from TenantMixin. Nobody can forget it.
+      bn: প্রতিটা টেবিল TenantMixin থেকে workspace column পায়। কেউ ভুলতে পারে না।
+  - at:
+      - file: svc
+        line: async with tenant_session
+      - file: db
+        line: async def tenant_session
+    now: a connection from the pool
+    text:
+      en: The session borrows an open connection. session.begin() starts the transaction.
+      bn: session একটা খোলা connection ধার নেয়। session.begin() transaction শুরু করে।
+  - at:
+      - file: db
+        line: text("SELECT set_config
+      - file: sql
+        line: SELECT set_config
+    now: app.workspace_id = "0193a000-..."
+    text:
+      en: 'First sentence in every transaction: "I work for this shop". true means: only until the end of this transaction.'
+      bn: 'প্রতিটা transaction-এর প্রথম কথা: "আমি এই দোকানের কাজ করছি"। true মানে: শুধু এই transaction শেষ হওয়া পর্যন্ত।'
+  - at:
+      - file: svc
+        line: session.add(row)
+        more: 1
+      - file: sql
+        line: INSERT INTO source
+        more: 1
+    now: $4 = "My shop"
+    text:
+      en: add puts the row into the basket, flush sends it. The values travel separately from the SQL, so they can never become commands.
+      bn: add row-টা ঝুড়িতে রাখে, flush পাঠায়। মানগুলো SQL থেকে আলাদা যায়, তাই কখনো command হতে পারে না।
+  - at:
+      - file: db
+        line: yield session
+      - file: sql
+        line: COMMIT
+    now: saved for everybody
+    text:
+      en: The with block ends, tenant_session goes on after yield, and begin() commits. After an error it would be ROLLBACK.
+      bn: with block শেষ হলে tenant_session yield-এর পর থেকে চলে, আর begin() commit করে। error হলে হতো ROLLBACK।

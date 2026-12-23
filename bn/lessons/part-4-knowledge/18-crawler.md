@@ -12,6 +12,8 @@
 
 ## ছবি
 
+<!-- viz:18 -->
+
 ```
  start URL ─► queue of pages ─► allowed? ─► safe address? ─► fetch (httpx)
                   ▲              same site    SSRF guard          │

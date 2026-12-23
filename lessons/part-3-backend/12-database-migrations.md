@@ -14,6 +14,8 @@ Code changes with Git. The database also changes, but it holds real data, so you
 
 ## Picture: the main tables
 
+<!-- viz:12 -->
+
 ```
  app_user ──< workspace_member >── workspace
                                       │ (every table below has workspace_id)

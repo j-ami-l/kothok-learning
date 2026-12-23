@@ -1,0 +1,131 @@
+title:
+  en: The two halves of RAG
+  bn: RAG-এর দুই অর্ধেক
+boxes:
+  src:
+    label:
+      en: Website, files
+      bn: ওয়েবসাইট, ফাইল
+    kind: knowledge
+    at: [0, 0]
+  cl:
+    label:
+      en: Clean and cut
+      bn: পরিষ্কার আর কাটা
+    kind: program
+    at: [1, 0]
+  em:
+    label: Embedding
+    note:
+      en: text to numbers
+      bn: লেখা থেকে সংখ্যা
+    kind: ai
+    at: [2, 0]
+  ap:
+    label:
+      en: Owner approves
+      bn: মালিক অনুমোদন দেয়
+    kind: good
+    at: [3, 0]
+  db:
+    label: Chunks
+    note:
+      en: in PostgreSQL
+      bn: PostgreSQL-এ
+    kind: knowledge
+    at: [4, 0]
+  q:
+    label:
+      en: Question
+      bn: প্রশ্ন
+    kind: people
+    at: [0, 1.2]
+  se:
+    label: Search
+    note:
+      en: the best 8
+      bn: সেরা 8টা
+    kind: program
+    at: [1, 1.2]
+  pr:
+    label: Prompt
+    note:
+      en: rules + chunks
+      bn: নিয়ম + chunk
+    kind: program
+    at: [2, 1.2]
+  lm:
+    label:
+      en: Model writes
+      bn: মডেল লেখে
+    kind: ai
+    at: [3, 1.2]
+  an:
+    label:
+      en: Answer + source
+      bn: উত্তর + উৎস
+    kind: people
+    at: [4, 1.2]
+lines:
+  - from: src
+    to: cl
+  - from: cl
+    to: em
+  - from: em
+    to: ap
+  - from: ap
+    to: db
+  - from: q
+    to: se
+  - from: se
+    to: pr
+  - from: pr
+    to: lm
+  - from: lm
+    to: an
+  - from: db
+    to: se
+    route: tb
+stories:
+  - name:
+      en: Prepare (once)
+      bn: তৈরি করা (একবার)
+    steps:
+      - path: src > cl
+        text:
+          en: The price list is read, cleaned and cut into small pieces.
+          bn: দামের তালিকা পড়া হয়, পরিষ্কার হয়, আর ছোট টুকরোয় কাটা হয়।
+      - path: cl > em
+        text:
+          en: Each piece becomes a list of numbers that describes its meaning.
+          bn: প্রতিটা টুকরো হয় সংখ্যার তালিকা, যা তার মানে বোঝায়।
+      - path: em > ap
+        text:
+          en: Nothing is used before the owner says yes.
+          bn: মালিক হ্যাঁ বলার আগে কিছুই ব্যবহার হয় না।
+      - path: ap > db
+        text:
+          en: Text and numbers lie in the same table.
+          bn: লেখা আর সংখ্যা একই টেবিলে থাকে।
+  - name:
+      en: Answer (each time)
+      bn: উত্তর দেওয়া (প্রতিবার)
+    steps:
+      - path: q > se
+        text: '"ঢাকার ভিতরে ডেলিভারি চার্জ কত?"'
+      - path: db > se
+        text:
+          en: The search takes the best 8 approved chunks of this shop.
+          bn: Search এই দোকানের সেরা 8টা অনুমোদিত chunk নেয়।
+      - path: se > pr
+        text:
+          en: Rules, chunks and question become one text.
+          bn: নিয়ম, chunk আর প্রশ্ন মিলে একটা লেখা হয়।
+      - path: pr > lm
+        text:
+          en: The model reads this text, and only this text.
+          bn: মডেল এই লেখা পড়ে, শুধু এটাই।
+      - path: lm > an
+        text:
+          en: '"৬০ টাকা", with the source.'
+          bn: '"৬০ টাকা", সাথে উৎস।'

@@ -1,0 +1,181 @@
+title:
+  en: The complete system
+  bn: সম্পূর্ণ সিস্টেম
+boxes:
+  ow:
+    label:
+      en: Owner
+      bn: মালিক
+    kind: people
+    at: [0, 0]
+  cu:
+    label:
+      en: Customer
+      bn: কাস্টমার
+    kind: people
+    at: [0, 2]
+  ve:
+    label: Vercel
+    note: dashboard, agent.js
+    kind: program
+    at: [1, 0]
+  ca:
+    label: Caddy
+    note: HTTPS
+    kind: program
+    at: [1, 1]
+  lk:
+    label: LiveKit
+    note:
+      en: live sound
+      bn: সরাসরি শব্দ
+    kind: program
+    at: [1, 2]
+  api:
+    label: api
+    kind: program
+    at: [2, 1]
+  va:
+    label: voice agent
+    kind: ai
+    at: [2, 2]
+  re:
+    label: Redis
+    note: jobs, cache
+    kind: program
+    at: [2, 0]
+  wo:
+    label: worker
+    note: scheduler
+    kind: program
+    at: [3, 0]
+  pg:
+    label: PostgreSQL
+    note: + pgvector
+    kind: knowledge
+    at: [3, 1]
+  ai:
+    label: AI services
+    note: LLM, STT, TTS
+    kind: ai
+    at: [3, 2]
+  s3:
+    label: SeaweedFS
+    note:
+      en: files
+      bn: ফাইল
+    kind: knowledge
+    at: [4, 0]
+  bk:
+    label: Backups
+    note:
+      en: outside
+      bn: বাইরে
+    kind: knowledge
+    at: [4, 1]
+lines:
+  - from: ow
+    to: ve
+  - from: ow
+    to: ca
+  - from: cu
+    to: ca
+  - from: cu
+    to: lk
+  - from: ve
+    to: ca
+  - from: ca
+    to: api
+  - from: api
+    to: re
+  - from: re
+    to: wo
+  - from: wo
+    to: pg
+  - from: wo
+    to: s3
+  - from: api
+    to: pg
+  - from: api
+    to: ai
+  - from: lk
+    to: va
+  - from: va
+    to: ai
+  - from: va
+    to: pg
+  - from: pg
+    to: bk
+stories:
+  - name:
+      en: Owner adds a website
+      bn: মালিক একটা ওয়েবসাইট যোগ করে
+    steps:
+      - path: ow > ve
+        text:
+          en: The dashboard comes from Vercel, near to the owner.
+          bn: Dashboard আসে Vercel থেকে, মালিকের কাছাকাছি জায়গা থেকে।
+      - path: ow > ca > api
+        text:
+          en: The page asks our server. Caddy opens the HTTPS.
+          bn: পাতাটা আমাদের সার্ভারকে জিজ্ঞেস করে। HTTPS খোলে Caddy।
+      - path: api > re > wo
+        text:
+          en: A job goes to the worker.
+          bn: একটা job যায় worker-এর কাছে।
+      - path: wo > s3 wo > pg
+        text:
+          en: Files and chunks are saved.
+          bn: ফাইল আর chunk জমা হয়।
+  - name:
+      en: Customer chats
+      bn: কাস্টমার চ্যাট করে
+    steps:
+      - path: cu > ca > api
+        text:
+          en: A WebSocket goes through Caddy to the api.
+          bn: একটা WebSocket Caddy হয়ে api-তে যায়।
+      - path: api > re
+        text:
+          en: First look into the cache.
+          bn: আগে cache-এ দেখো।
+      - path: api > pg
+        text:
+          en: Then facts and search, in one database.
+          bn: তারপর fact আর search, একই database-এ।
+      - path: api > ai
+        text:
+          en: "Only if needed: the language model."
+          bn: "শুধু দরকার হলে: ভাষার মডেল।"
+      - path: api > ca > cu
+        text:
+          en: Words stream back.
+          bn: শব্দগুলো একে একে ফেরত আসে।
+  - name:
+      en: Customer calls
+      bn: কাস্টমার কল দেয়
+    steps:
+      - path: cu > lk
+        text:
+          en: Sound goes directly to LiveKit, over UDP.
+          bn: শব্দ সরাসরি LiveKit-এ যায়, UDP দিয়ে।
+      - path: lk > va
+        text:
+          en: The voice agent listens.
+          bn: Voice agent শোনে।
+      - path: va > pg va > ai
+        text:
+          en: "It uses the same answer engine: database, then AI."
+          bn: "একই answer engine ব্যবহার করে: আগে database, তারপর AI।"
+      - path: va > lk > cu
+        text:
+          en: The voice comes back.
+          bn: কথা ফিরে আসে।
+  - name:
+      en: Every night
+      bn: প্রতি রাতে
+    steps:
+      - path: pg > bk
+        text:
+          en: A backup leaves the server. If the server burns, the data lives.
+          bn: একটা backup সার্ভারের বাইরে যায়। সার্ভার পুড়ে গেলেও তথ্য বাঁচে।

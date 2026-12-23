@@ -36,11 +36,11 @@ Written on 2026-12-23. The history is also in Git: `git log --oneline`.
 
 | Decision | Why | Price |
 |---|---|---|
-| Lessons stay Markdown, the website is made from them | One truth, no copy that gets old | Start `learn.py` again after a change |
-| Only Python itself, no Node, no Docker | Starts in a second and is light for the laptop | A small Markdown reader of our own in `site-src/build.py` |
-| Diagrams are written as text in `site-src/visuals.txt` | Git shows what changed, and the builder finds lines that run through a box | You must learn a few short commands (see the top of that file) |
-| Bangla lessons are separate files in `bn/` | Easy to read and to change, also without the website | Two texts to keep the same. The builder stops with PROBLEM if headings, tables, code, links or diagram steps differ. It cannot see if a sentence is old |
-| Code walks take the code from the real files when the site is built (`site-src/walks.txt`) | The shown code and line numbers are always the real ones. Small invented files are marked "example file" | If Kothok changes a shown line, the builder says PROBLEM and the walk needs a small repair |
+| Lessons stay Markdown, the website is made from them | One truth, no copy that gets old | Start `learn.py` again after a change, or use `pnpm dev` |
+| The website is a React app (Next.js, in `web/`) that is built into plain files. The first version was one Python script | Real addresses, one component for each kind of picture, types and tests. The same tools as Kothok's own frontend, so the site is an example too. No server and no login, so it can live on any host | It needs Node and `pnpm`, and a build takes about 25 seconds instead of one |
+| Every picture is one YAML file in `web/content/`, with English and Bangla side by side | Git shows what changed, both languages are seen together, and the check finds lines that run through a box | You must learn a few short words (see `web/README.md`) |
+| Bangla lessons are separate files in `bn/` | Easy to read and to change, also without the website | Two texts to keep the same. The check stops the build if headings, tables, code, links or diagram steps differ. It cannot see if a sentence is old |
+| Code walks take the code from the real files when the site is built (`web/content/walks/`) | The shown code and line numbers are always the real ones. Small invented files are marked "example file" | If Kothok changes a shown line, the check fails and the walk needs a small repair |
 | Every lesson and guide has a code walk before its practice. Lesson walks do not copy lab solutions (lesson 10 shows the main idea, `gather`). The walk in guide 13 does show the rag lab's solution. Parts that Kothok has not built yet (crawler, voice, call tokens, model grader) use example files marked "planned" | You see the code first, and the lab still makes you think | When Kothok builds these parts, the example files should be replaced by the real code |
 | Technical words, commands and code stay English in Bangla | These are the words you meet in the code | Beginners need the word help (dotted words) |
 | Reference pages, code pages and the text drawings stay English | They are lists and code, looked up while working | Bangla readers land on English pages there |
@@ -60,7 +60,7 @@ The whole course was read again as somebody who knows none of the tools.
 
 | Found | Repaired |
 |---|---|
-| Lessons and guides were two separate lists. Nobody said when to read which | [Guide 0](guides/g00-road.md): one road in ten stages. Every page shows the next stop. The builder says PROBLEM if a page is missing from it |
+| Lessons and guides were two separate lists. Nobody said when to read which | [Guide 0](guides/g00-road.md): one road in ten stages. Every page shows the next stop. The check fails if a page is missing from it |
 | Docker had only short lessons, while FastAPI, PostgreSQL and Redis had full guides | [Guide 18](guides/g18-docker.md), with numbers measured here |
 | Each tool was explained alone. The jump to mini-kothok was too big | [Guide 19](guides/g19-first-app.md) and `first-app/`: the same app four times, one new tool each time |
 | Guide links stood only at the end of a lesson, after the hard part | 14 lessons say at the top what to read first. Lessons 07, 08, 09, 14 and 24 had no guide link at all |
@@ -89,6 +89,8 @@ Measured on 2026-12-23: 100 people who each wait 100 ms need 118 ms with `await`
 | Bangla website: 51 pages and the start page, at 1200 and 375 pixels | No script errors, all text fits in its box. Found and fixed: the start page was wider than the screen, in both languages |
 | Code walks: all 62 (348 steps), in both languages, at 1200 and 375 pixels | No errors, every lit line is visible. Found and fixed: on phones some lit lines were outside the code box |
 | Tool guides: all 147 pages of both languages again, at 1200 and 375 pixels | No script errors, nothing wider than the screen. Fixed: two labels on the map of meaning covered each other |
+| React website against the old one: the text of 153 pages | 137 the same, letter by letter. 16 differ only in better links, boxes to tick, one `\|`, and one heading |
+| React website: 167 addresses at 1200 and 375 pixels, all 3196 steps of diagrams and walks | No errors, every lit line is visible. Found and fixed: the file map was wider than a phone |
 | Links | `python3 tools/check_links.py` |
 
 ## Not covered by a running example

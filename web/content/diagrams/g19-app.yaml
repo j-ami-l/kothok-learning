@@ -1,0 +1,85 @@
+title:
+  en: One small app grows in four steps
+  bn: ছোট একটা অ্যাপ চার ধাপে বড় হয়
+boxes:
+  you:
+    label: You
+    note: curl
+    kind: people
+    at: [0, 0]
+  api:
+    label: API
+    note: FastAPI
+    kind: program
+    at: [1, 0]
+  db:
+    label: PostgreSQL
+    note: remembers
+    kind: knowledge
+    at: [2, 0]
+  red:
+    label: Redis
+    note: notepad, job list
+    kind: knowledge
+    at: [1, 1.2]
+  wk:
+    label: Worker
+    note: slow work
+    kind: program
+    at: [2, 1.2]
+lines:
+  - from: you
+    to: api
+  - from: api
+    to: db
+  - from: api
+    to: red
+  - from: red
+    to: wk
+  - from: wk
+    to: db
+stories:
+  - name:
+      en: "Step 1: only the API"
+      bn: "ধাপ 1: শুধু API"
+    steps:
+      - path: you > api
+        text:
+          en: You send a fact. The API keeps it in its own memory. After a restart it is forgotten.
+          bn: আপনি একটা তথ্য পাঠান। API নিজের memory-তে রাখে। Restart-এর পর ভুলে যায়।
+  - name:
+      en: "Step 2: a memory that stays"
+      bn: "ধাপ 2: যে স্মৃতি থেকে যায়"
+    steps:
+      - path: you > api > db
+        text:
+          en: The API writes the fact into PostgreSQL. Now all containers can be deleted, and the fact stays.
+          bn: API তথ্যটা PostgreSQL-এ লেখে। এখন সব container মুছলেও তথ্য থাকে।
+  - name:
+      en: "Step 3: a quick notepad"
+      bn: "ধাপ 3: দ্রুত একটা নোটপ্যাড"
+    steps:
+      - path: you > api > red
+        text:
+          en: The API looks at the notepad first. If the answer is there, it is finished.
+          bn: API আগে নোটপ্যাড দেখে। উত্তর সেখানে থাকলে কাজ শেষ।
+      - path: api > db
+        text:
+          en: Only if nothing is there does it ask the database, and then writes a note for 60 seconds.
+          bn: কিছু না থাকলে তবেই database-কে জিজ্ঞেস করে, তারপর 60 সেকেন্ডের জন্য লিখে রাখে।
+  - name:
+      en: "Step 4: someone for the slow work"
+      bn: "ধাপ 4: ধীর কাজের জন্য একজন"
+    steps:
+      - path: you > api > red
+        text:
+          en: You send a whole page. The API puts a job into the list and answers after 3 milliseconds.
+          bn: আপনি পুরো একটা পাতা পাঠান। API তালিকায় একটা job রাখে, আর 3 millisecond পরে উত্তর দেয়।
+      - path: red > wk
+        text:
+          en: The worker takes the job when it is free.
+          bn: ফাঁকা হলে worker job-টা নেয়।
+      - path: wk > db
+        text:
+          en: It reads for 3 seconds and saves the facts. You did not wait.
+          bn: সে 3 সেকেন্ড ধরে পড়ে আর তথ্য save করে। আপনাকে অপেক্ষা করতে হয়নি।

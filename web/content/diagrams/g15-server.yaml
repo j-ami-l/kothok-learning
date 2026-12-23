@@ -1,0 +1,76 @@
+title:
+  en: Server part and browser part
+  bn: সার্ভারের অংশ আর ব্রাউজারের অংশ
+boxes:
+  rq:
+    label: /bn/sources
+    kind: people
+    at: [0, 0]
+  sv:
+    label: Server component
+    note:
+      en: no JS sent
+      bn: JS যায় না
+    kind: program
+    at: [1, 0]
+  ht:
+    label: HTML
+    note:
+      en: readable at once
+      bn: এখনই পড়া যায়
+    kind: knowledge
+    at: [2, 0]
+  js:
+    label: JavaScript
+    note: '"use client"'
+    kind: program
+    at: [2, 1.2]
+  hy:
+    label: Hydration
+    note:
+      en: buttons work
+      bn: বোতাম কাজ করে
+    kind: good
+    at: [3, 0.6]
+  api:
+    label: API
+    note:
+      en: the data
+      bn: তথ্য
+    kind: knowledge
+    at: [3, 1.8]
+lines:
+  - from: rq
+    to: sv
+  - from: sv
+    to: ht
+  - from: sv
+    to: js
+  - from: ht
+    to: hy
+  - from: js
+    to: hy
+  - from: hy
+    to: api
+stories:
+  - steps:
+      - path: rq > sv
+        text:
+          en: The address chooses the folder. The server draws the page and the menu.
+          bn: ঠিকানা folder বেছে নেয়। সার্ভার পাতা আর মেনু আঁকে।
+      - path: sv > ht
+        text:
+          en: Finished HTML comes first. You can read already.
+          bn: আগে আসে তৈরি HTML। এখনই পড়া যায়।
+      - path: sv > js
+        text:
+          en: Only parts with "use client" send JavaScript.
+          bn: শুধু "use client" দেওয়া অংশ JavaScript পাঠায়।
+      - path: js > hy
+        text:
+          en: React connects the buttons with the HTML that is already there.
+          bn: আগে থেকে থাকা HTML-এর সাথে React বোতামগুলো জোড়া দেয়।
+      - path: hy > api
+        text:
+          en: Now the page asks the API for the sources, with your cookie.
+          bn: এবার পাতা আপনার cookie নিয়ে API-র কাছে source-গুলো চায়।

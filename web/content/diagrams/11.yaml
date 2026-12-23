@@ -1,0 +1,130 @@
+title:
+  en: One request passes the gates
+  bn: একটা request দরজাগুলো পার হয়
+boxes:
+  b:
+    label:
+      en: Browser
+      bn: ব্রাউজার
+    kind: people
+    at: [0, 0]
+  cors:
+    label: CORS
+    note:
+      en: from our site?
+      bn: আমাদের সাইট থেকে?
+    kind: program
+    at: [1, 0]
+  csrf:
+    label: CSRF
+    note:
+      en: really our page?
+      bn: সত্যিই আমাদের পাতা?
+    kind: program
+    at: [2, 0]
+  rid:
+    label: Request ID
+    note:
+      en: a number
+      bn: একটা নম্বর
+    kind: program
+    at: [3, 0]
+  rt:
+    label: Router
+    note:
+      en: which function?
+      bn: কোন function?
+    kind: program
+    at: [3, 1]
+  dep:
+    label: Dependencies
+    note:
+      en: who? which role?
+      bn: কে? কোন ভূমিকা?
+    kind: program
+    at: [2, 1]
+  sv:
+    label: Service
+    note:
+      en: business rules
+      bn: ব্যবসার নিয়ম
+    kind: program
+    at: [1, 1]
+  db:
+    label: tenant_session
+    note:
+      en: only this shop
+      bn: শুধু এই দোকান
+    kind: knowledge
+    at: [0, 1]
+  no:
+    label:
+      en: 401 or 403
+      bn: 401 বা 403
+    note:
+      en: stop here
+      bn: এখানেই থামুন
+    kind: stop
+    at: [2, 2]
+lines:
+  - from: b
+    to: cors
+  - from: cors
+    to: csrf
+  - from: csrf
+    to: rid
+  - from: rid
+    to: rt
+  - from: rt
+    to: dep
+  - from: dep
+    to: sv
+  - from: sv
+    to: db
+  - from: dep
+    to: no
+stories:
+  - name:
+      en: A good request
+      bn: ভালো একটা request
+    steps:
+      - path: b > cors
+        text:
+          en: Does the request come from our own website?
+          bn: Request কি আমাদের নিজের ওয়েবসাইট থেকে এসেছে?
+      - path: cors > csrf
+        text:
+          en: Did our page really send it, or did a strange page do it in secret?
+          bn: সত্যিই আমাদের পাতা পাঠিয়েছে, নাকি অচেনা কোনো পাতা গোপনে?
+      - path: csrf > rid
+        text:
+          en: It gets a number. With this number you can find it in the logs later.
+          bn: এটা একটা নম্বর পায়। পরে log-এ এই নম্বর দিয়ে খুঁজে পাবেন।
+      - path: rid > rt
+        text:
+          en: Path and method choose the function.
+          bn: Path আর method মিলে function ঠিক করে।
+      - path: rt > dep
+        text:
+          en: The cookie says who you are. The database says which role you have.
+          bn: Cookie বলে আপনি কে। Database বলে আপনার ভূমিকা কী।
+      - path: dep > sv
+        text:
+          en: The service does the real work.
+          bn: আসল কাজটা করে service।
+      - path: sv > db
+        text:
+          en: The database shows only the rows of this workspace.
+          bn: Database শুধু এই workspace-এর সারি দেখায়।
+  - name:
+      en: Nobody is signed in
+      bn: কেউ সাইন ইন করেনি
+    steps:
+      - path: b > cors > csrf > rid > rt > dep
+        text:
+          en: The request goes through the same gates.
+          bn: Request একই দরজাগুলো দিয়ে যায়।
+      - path: dep > no
+        text:
+          en: "No session: 401. Wrong role: 403. The service never runs. Every error has the same shape: code, message, details."
+          bn: "Session নেই: 401। ভূমিকা ভুল: 403। Service চলেই না। প্রতিটা error-এর গঠন এক: code, message, details।"

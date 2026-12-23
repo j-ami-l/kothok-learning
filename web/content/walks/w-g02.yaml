@@ -1,0 +1,93 @@
+title:
+  en: One request through a small API
+  bn: ছোট একটা API-র ভিতর দিয়ে একটা request
+files:
+  ask:
+    example: terminal
+    role:
+      en: the visitor
+      bn: ভিজিটর
+    text: |
+      curl -X POST localhost:8300/api/v1/sources \
+        -H "x-token: red-owner" \
+        -H "content-type: application/json" \
+        -d '{"title": "Price list"}'
+  api:
+    path: kothok-learning/experiments/fastapi/main.py
+    role:
+      en: the whole API
+      bn: পুরো API
+    show:
+      - 'class SourceIn(BaseModel) .. status: Literal["pending", "done"]'
+      - USERS = {
+      - async def current_user .. return USERS[x_token]
+      - def require_role .. return check
+      - '@router.post("/sources" .. return store[len(store)]'
+      - app.include_router
+  out:
+    example: answer
+    role:
+      en: what comes back
+      bn: যা ফেরত আসে
+    text: |
+      HTTP/1.1 201 Created
+      content-type: application/json
+
+      {"id": 2, "title": "Price list", "status": "pending"}
+steps:
+  - at:
+      - file: ask
+        line: curl -X POST
+      - file: api
+        line: '@router.post("/sources"'
+    now: POST /api/v1/sources
+    text:
+      en: FastAPI looks for POST and this path. "/api/v1" comes from include_router, "/sources" from the route.
+      bn: 'FastAPI খোঁজে: POST আর এই path কোথায় আছে। "/api/v1" আসে include_router থেকে, "/sources" আসে route থেকে।'
+  - at:
+      - file: ask
+        line: -H "x-token
+      - file: api
+        line: async def current_user
+    now: x_token = "red-owner"
+    text:
+      en: The parameter x_token has Header(). So FastAPI takes the value from the header x-token.
+      bn: x_token parameter-এ Header() লেখা আছে। তাই FastAPI মানটা x-token header থেকে নেয়।
+  - at:
+      - file: api
+        line: if user.role not in roles
+    now: |-
+      user = User(name="Rina", role="owner")
+      roles = ("owner",)
+    text:
+      en: require_role gets the user from current_user. Rina is the owner, so the request may go on.
+      bn: require_role user পায় current_user থেকে। Rina হলো owner, তাই request সামনে যেতে পারে।
+  - at:
+      - file: ask
+        line: -d '{"title"
+      - file: api
+        line: class SourceIn(BaseModel)
+        more: 2
+    now: body = SourceIn(title="Price list")
+    text:
+      en: The JSON becomes a SourceIn object. An unknown field or an empty title would stop here with 422.
+      bn: JSON থেকে একটা SourceIn object তৈরি হয়। অচেনা field বা খালি title হলে এখানেই 422 দিয়ে থেমে যেত।
+  - at:
+      - file: api
+        line: store[len(store) + 1]
+    now: |-
+      {"id": 2, "title": "Price list",
+       "status": "pending", "secret_key": "s3/red/x"}
+    text:
+      en: "Only now your own code runs. Look: the stored row has a secret_key."
+      bn: "এতক্ষণে আপনার নিজের কোড চলে। দেখুন: জমা রাখা row-তে একটা secret_key আছে।"
+  - at:
+      - file: api
+        line: class SourceOut(BaseModel)
+        more: 3
+      - file: out
+        line: '{"id": 2'
+    now: secret_key is gone
+    text:
+      en: response_model=SourceOut is the filter at the exit. Only its three fields leave.
+      bn: response_model=SourceOut হলো বের হওয়ার দরজার ছাঁকনি। শুধু এর তিনটা field বাইরে যায়।

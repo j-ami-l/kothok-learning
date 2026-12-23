@@ -1,0 +1,69 @@
+title:
+  en: Following FR-4.07 through the project
+  bn: পুরো প্রজেক্টে FR-4.07-এর পিছু নেওয়া
+boxes:
+  r:
+    label: FR-4.07
+    note:
+      en: say "not sure"
+      bn: '"নিশ্চিত নই" বলো'
+    kind: knowledge
+    at: [0, 0]
+  f:
+    label: Feature F4
+    kind: program
+    at: [1, 0]
+  d:
+    label: Design
+    note: F04-answer-engine.md
+    kind: program
+    at: [2, 0]
+  c:
+    label: Code
+    note: engine.py
+    kind: program
+    at: [2, 1]
+  t:
+    label: Test
+    note:
+      en: no evidence
+      bn: প্রমাণ নেই
+    kind: good
+    at: [1, 1]
+  v:
+    label: Verified
+    kind: good
+    at: [0, 1]
+lines:
+  - from: r
+    to: f
+  - from: f
+    to: d
+  - from: d
+    to: c
+  - from: c
+    to: t
+  - from: t
+    to: v
+stories:
+  - steps:
+      - path: r > f
+        text:
+          en: The requirement belongs to feature F4.
+          bn: Requirement-টা F4 ফিচারের।
+      - path: f > d
+        text:
+          en: The design describes how it is done.
+          bn: Design বলে কীভাবে করা হয়।
+      - path: d > c
+        text:
+          en: The code does it.
+          bn: কোড সেটা করে।
+      - path: c > t
+        text:
+          en: A test proves it, every time somebody pushes.
+          bn: একটা test সেটা প্রমাণ করে, কেউ push করলে প্রতিবার।
+      - path: t > v
+        text:
+          en: "Planned, designed, in progress, implemented, verified: the status goes step by step."
+          bn: "Planned, designed, in progress, implemented, verified: status ধাপে ধাপে এগোয়।"

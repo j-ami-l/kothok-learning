@@ -1,0 +1,75 @@
+title:
+  en: Words arrive one by one
+  bn: শব্দ আসে একটা একটা করে
+kind: talk
+boxes:
+  b:
+    label:
+      en: Browser
+      bn: ব্রাউজার
+    kind: people
+  a:
+    label: API
+    kind: program
+  e:
+    label: Answer engine
+    kind: ai
+stories:
+  - steps:
+      - path: b > a
+        say: open WebSocket
+        text:
+          en: The line opens. The API checks where it comes from and who you are.
+          bn: লাইনটা খোলে। API দেখে আপনি কোথা থেকে এসেছেন আর কে।
+      - path: a > b
+        say:
+          en: accepted
+          bn: মেনে নেওয়া
+        text:
+          en: From now on the line stays open.
+          bn: এখন থেকে লাইনটা খোলা থাকে।
+      - path: b > a
+        say: '"charge?"'
+        text:
+          en: The question.
+          bn: প্রশ্নটা।
+      - path: a > e
+        say: stream_answer
+        text:
+          en: The engine searches and starts the model.
+          bn: Engine খোঁজে আর মডেল চালু করে।
+      - path: e > a
+        say:
+          en: word
+          bn: শব্দ
+        text:
+          en: The first word is ready...
+          bn: প্রথম শব্দ তৈরি...
+      - path: a > b
+        say:
+          en: word
+          bn: শব্দ
+        text:
+          en: ...and is shown at once. This moment is what the customer feels as speed.
+          bn: ...আর সাথে সাথে দেখানো হয়। এই মুহূর্তটাকেই কাস্টমার গতি বলে অনুভব করে।
+      - path: e > a
+        say:
+          en: word
+          bn: শব্দ
+        text:
+          en: More words follow.
+          bn: আরও শব্দ আসতে থাকে।
+      - path: a > b
+        say:
+          en: word
+          bn: শব্দ
+        text:
+          en: You read while the rest is written.
+          bn: বাকিটা লেখা হতে হতেই আপনি পড়ছেন।
+      - path: a > b
+        say:
+          en: done + sources
+          bn: শেষ + উৎস
+        text:
+          en: The end mark, with the sources. The line stays open for the next question.
+          bn: শেষের চিহ্ন, সাথে উৎস। পরের প্রশ্নের জন্য লাইন খোলা থাকে।

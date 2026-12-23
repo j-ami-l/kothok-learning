@@ -8,6 +8,8 @@
 
 ## ছবি
 
+<!-- viz:36 -->
+
 ```
  microphone ─► VAD ─► STT ─────► Answer Engine ─► TTS ─► speaker
                "is     speech     (the SAME one    text to

@@ -1,0 +1,93 @@
+title:
+  en: One click travels through four programs (mini-kothok)
+  bn: এক click চারটা program-এর ভিতর দিয়ে যায় (mini-kothok)
+files:
+  page:
+    path: kothok-learning/mini-kothok/app/static/index.html
+    role:
+      en: the browser
+      bn: browser
+    show:
+      - const post =
+      - $("add").onsubmit
+  api:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: the API
+      bn: API
+    show:
+      - "class SourceIn .. body: str"
+      - '@app.post("/sources", status_code=201) .. return dict(row)'
+  db:
+    path: kothok-learning/mini-kothok/app/db.py
+    role:
+      en: talks to PostgreSQL
+      bn: PostgreSQL-এর সাথে কথা বলে
+    show:
+      - async def tenant_session .. yield conn
+  wk:
+    path: kothok-learning/mini-kothok/app/worker.py
+    role:
+      en: works in the background
+      bn: পিছনে কাজ করে
+    show:
+      - async def ingest_source .. if source is None
+      - functions =
+steps:
+  - at:
+      - file: page
+        line: $("add").onsubmit
+      - file: page
+        line: const post =
+    now: |-
+      url = "/sources"
+      data = {"title": "Price list", "body": "..."}
+    text:
+      en: You click "Add". The page packs your text as JSON and sends a request.
+      bn: আপনি "Add" চাপলেন। পেজ আপনার লেখা JSON-এ ভরে একটা request পাঠায়।
+  - at:
+      - file: page
+        line: const post =
+      - file: api
+        line: '@app.post("/sources", status_code=201)'
+    now: POST /sources
+    text:
+      en: The API is like the waiter. It has one function for each kind of order.
+      bn: API হলো ওয়েটারের মতো। প্রতিটা ধরনের অর্ডারের জন্য তার একটা function আছে।
+  - at:
+      - file: api
+        line: "async def add_source(body: SourceIn"
+      - file: api
+        line: class SourceIn
+        more: 2
+    now: "title and body are not empty: OK"
+    text:
+      en: First the order is checked. A wrong order goes back at once with 422.
+      bn: আগে অর্ডারটা যাচাই হয়। ভুল অর্ডার 422 নিয়ে সাথে সাথে ফেরত যায়।
+  - at:
+      - file: api
+        line: async with db.tenant_session
+      - file: db
+        line: async def tenant_session
+    now: INSERT INTO source ...
+    text:
+      en: The API asks the database to keep the text. This is the store room.
+      bn: API লেখাটা রাখতে database-কে বলে। এটা হলো ভাঁড়ার ঘর।
+  - at:
+      - file: api
+        line: await app.state.queue.enqueue_job
+      - file: wk
+        line: async def ingest_source
+    now: 'a slip in Redis: "ingest_source", workspace id, source id'
+    text:
+      en: The slow work is not done now. A slip goes into Redis, and the worker takes it, like a cook in the kitchen.
+      bn: ধীর কাজটা এখন করা হয় না। Redis-এ একটা চিরকুট যায়, আর রান্নাঘরের বাবুর্চির মতো worker সেটা তুলে নেয়।
+  - at:
+      - file: api
+        line: return dict(row)
+    now: |-
+      201 Created
+      {"id": "...", "title": "Price list", "status": "pending"}
+    text:
+      en: 'The answer goes back to the page after a few milliseconds. "pending" means: the kitchen is still working.'
+      bn: 'কয়েক মিলিসেকেন্ডেই পেজ উত্তর পায়। "pending" মানে: রান্নাঘরে কাজ এখনো চলছে।'

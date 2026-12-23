@@ -1,0 +1,138 @@
+title:
+  en: The website changed. What now?
+  bn: ওয়েবসাইট বদলেছে। এবার কী?
+boxes:
+  r:
+    label:
+      en: Read again
+      bn: আবার পড়ো
+    kind: program
+    at: [0, 0]
+  h:
+    label:
+      en: Same hash?
+      bn: একই hash?
+    kind: program
+    at: [1, 0]
+  st:
+    label:
+      en: Stop
+      bn: থামুন
+    note:
+      en: nothing to do
+      bn: কিছু করার নেই
+    kind: good
+    at: [2, 0]
+  f:
+    label:
+      en: New facts
+      bn: নতুন fact
+    note: pending
+    kind: knowledge
+    at: [1, 1]
+  d:
+    label:
+      en: Difference
+      bn: পার্থক্য
+    note:
+      en: 60 became 70
+      bn: 60 হয়ে গেছে 70
+    kind: stop
+    at: [2, 1]
+  o:
+    label:
+      en: Owner approves
+      bn: মালিক অনুমোদন দেয়
+    kind: people
+    at: [3, 1]
+  rel:
+    label: Release 8
+    kind: knowledge
+    at: [3, 2]
+  t:
+    label: Version 5
+    note:
+      en: test run
+      bn: পরীক্ষা চলছে
+    kind: program
+    at: [2, 2]
+  l:
+    label:
+      en: Published
+      bn: Publish হলো
+    note:
+      en: live says 70
+      bn: চালুটা বলে 70
+    kind: good
+    at: [1, 2]
+  li:
+    label:
+      en: Live agent
+      bn: চালু agent
+    note:
+      en: still says 60
+      bn: এখনও বলে 60
+    kind: ai
+    at: [0, 2]
+lines:
+  - from: r
+    to: h
+  - from: h
+    to: st
+    label:
+      en: yes
+      bn: হ্যাঁ
+  - from: h
+    to: f
+    label:
+      en: no
+      bn: না
+  - from: f
+    to: d
+  - from: d
+    to: o
+  - from: o
+    to: rel
+  - from: rel
+    to: t
+  - from: t
+    to: l
+  - from: l
+    to: li
+stories:
+  - name:
+      en: Nothing changed
+      bn: কিছুই বদলায়নি
+    steps:
+      - path: r > h > st
+        text:
+          en: The fingerprint is the same. No model is called, no money is spent.
+          bn: আঙুলের ছাপ একই। কোনো মডেল ডাকা হয় না, কোনো টাকা খরচ হয় না।
+  - name:
+      en: A new price
+      bn: নতুন দাম
+    steps:
+      - path: r > h > f
+        text:
+          en: The hash is different. Read the page and find facts again.
+          bn: Hash আলাদা। পাতাটা পড়ে আবার fact খোঁজো।
+      - path: f > d
+        text:
+          en: "The owner sees only the difference: delivery 60 became 70."
+          bn: "মালিক শুধু পার্থক্যটা দেখে: delivery 60 থেকে 70।"
+      - path: +li
+        text:
+          en: Meanwhile the live agent still says 60, from its own release. No surprise for anybody.
+          bn: এদিকে চালু agent নিজের release থেকে এখনও 60 বলে। কেউ চমকে যায় না।
+      - path: d > o > rel
+        text:
+          en: The owner approves. A new release.
+          bn: মালিক অনুমোদন দেয়। নতুন একটা release।
+      - path: rel > t
+        text:
+          en: A new version is tested. An old test result is not true any more.
+          bn: নতুন একটা version-এর পরীক্ষা হয়। পুরোনো পরীক্ষার ফল আর সত্যি নয়।
+      - path: t > l > li
+        text:
+          en: Published. Now customers hear 70.
+          bn: Publish হলো। এবার কাস্টমার শোনে 70।

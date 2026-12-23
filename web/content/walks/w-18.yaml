@@ -1,0 +1,103 @@
+title:
+  en: A polite and careful crawler
+  bn: ভদ্র আর সাবধান একটা crawler
+files:
+  job:
+    path: kothok/backend/app/modules/sources/jobs.py
+    role:
+      en: "today: a reserved place"
+      bn: "আজ: শুধু জায়গা রাখা আছে"
+    show:
+      - async def crawl_site_job .. _ = (ctx, workspace_id
+  crawl:
+    example: crawl.py
+    role:
+      en: a small crawler
+      bn: একটা ছোট crawler
+    text: |
+      from guard import is_safe
+
+      def crawl(start, robots, fetch, max_pages=100):
+          todo, seen, pages = [start], {start}, {}
+          while todo and len(pages) < max_pages:
+              url = todo.pop(0)
+              if not robots.can_fetch("KothokBot", url):
+                  continue
+              if not is_safe(url):
+                  continue
+              text, links = fetch(url)
+              pages[url] = text
+              for link in links:
+                  if link not in seen:
+                      seen.add(link)
+                      todo.append(link)
+          return pages
+  guard:
+    example: guard.py
+    role:
+      en: you write it in the lab
+      bn: lab-এ আপনি লিখবেন
+    text: |
+      def is_safe(url):
+          """Same website, and every address
+          behind the name is a public one."""
+  rob:
+    example: robots.txt
+    role:
+      en: the owner's wishes
+      bn: মালিকের ইচ্ছা
+    text: |
+      User-agent: *
+      Disallow: /cart
+steps:
+  - at:
+      - file: job
+        line: "# TODO(#27)"
+      - file: crawl
+        line: def crawl
+    now: "planned: F2-4"
+    text:
+      en: In Kothok this job is still a reserved place. The example shows what it has to do.
+      bn: Kothok-এ এই job এখনো শুধু জায়গা রাখা আছে। উদাহরণটা দেখায় তাকে কী করতে হবে।
+  - at:
+      - file: crawl
+        line: todo, seen, pages =
+    now: todo = ["/"], seen = {"/"}
+    text:
+      en: We start with one page. todo is the list of pages to visit, seen makes sure that we visit none twice.
+      bn: একটা পেজ দিয়ে শুরু। todo হলো যেসব পেজে যেতে হবে তার তালিকা, আর seen নিশ্চিত করে যে কোনোটায় দুইবার না যাই।
+  - at:
+      - file: crawl
+        line: if not robots.can_fetch
+        more: 1
+      - file: rob
+        line: "Disallow: /cart"
+    now: '"/cart" → skipped'
+    text:
+      en: "Before each visit we ask: does the owner allow this? A polite crawler obeys robots.txt."
+      bn: "প্রতিবার যাওয়ার আগে জিজ্ঞেস করি: মালিক কি এটা চান? ভদ্র crawler robots.txt মেনে চলে।"
+  - at:
+      - file: crawl
+        line: if not is_safe(url)
+        more: 1
+      - file: guard
+        line: def is_safe
+    now: '"http://169.254.169.254/" → refused'
+    text:
+      en: A link could lead into our own network. Without this guard, a stranger could read our secrets through our server. This attack is called SSRF.
+      bn: কোনো link আমাদের নিজের network-এর ভিতরে নিয়ে যেতে পারে। এই পাহারা না থাকলে অচেনা কেউ আমাদের server দিয়ে আমাদেরই গোপন জিনিস পড়তে পারত। এই আক্রমণের নাম SSRF।
+  - at:
+      - file: crawl
+        line: for link in links
+        more: 3
+    now: '"/" → "/prices", "/delivery"'
+    text:
+      en: The page's links go to the end of the list. So the crawler walks through the whole website.
+      bn: পেজের link-গুলো তালিকার শেষে যায়। এভাবে crawler পুরো website ঘুরে দেখে।
+  - at:
+      - file: crawl
+        line: while todo and len(pages) < max_pages
+    now: pages = 100 → stop
+    text:
+      en: And there is always an end. A calendar with "next month" would otherwise run forever.
+      bn: আর শেষ একটা থাকেই। তা না হলে "পরের মাস" link দেওয়া ক্যালেন্ডারে সে চিরকাল ঘুরত।

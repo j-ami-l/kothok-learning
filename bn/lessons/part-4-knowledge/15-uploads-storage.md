@@ -12,6 +12,8 @@ Upload করা ফাইল আসে বাইরে থেকে, তাই 
 
 ## ছবি
 
+<!-- viz:15 -->
+
 ```
  File ─► size ≤ 20 MB? ─► real kind? ─► safe name ─► storage ─► row in DB ─► job in queue
             │                 │                        │           │            │

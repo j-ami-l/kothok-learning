@@ -12,6 +12,8 @@ A perfect agent becomes wrong by itself when the world changes. Most chatbots ar
 
 ## Picture
 
+<!-- viz:39 -->
+
 ```
  re-crawl ─► hash same? ─ yes ─► stop (nothing to do)
                 │ no

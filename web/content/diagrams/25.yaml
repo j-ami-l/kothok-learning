@@ -1,0 +1,101 @@
+title:
+  en: How an agent version is made
+  bn: একটা agent version কীভাবে তৈরি হয়
+boxes:
+  f:
+    label:
+      en: Approved facts
+      bn: অনুমোদিত fact
+    kind: knowledge
+    at: [0, 0]
+  p:
+    label: Vertical pack
+    note: shop, bank, islamic
+    kind: knowledge
+    at: [0, 1]
+  s:
+    label:
+      en: Owner's style
+      bn: মালিকের ধরন
+    kind: people
+    at: [0, 2]
+  v:
+    label: Version 3
+    note:
+      en: frozen
+      bn: জমাট
+    kind: ai
+    at: [1, 1]
+  t:
+    label:
+      en: Tests
+      bn: পরীক্ষা
+    kind: program
+    at: [2, 1]
+  r:
+    label:
+      en: Ready
+      bn: তৈরি
+    kind: good
+    at: [3, 1]
+  l:
+    label: LIVE
+    kind: good
+    at: [4, 1]
+  nf:
+    label:
+      en: Needs fixes
+      bn: ঠিক করতে হবে
+    kind: stop
+    at: [2, 2]
+  old:
+    label: Version 2
+    note: retired
+    kind: knowledge
+    at: [4, 0]
+lines:
+  - from: f
+    to: v
+    route: hv
+  - from: p
+    to: v
+  - from: s
+    to: v
+    route: hv
+  - from: v
+    to: t
+  - from: t
+    to: r
+  - from: t
+    to: nf
+  - from: r
+    to: l
+  - from: old
+    to: l
+    label: restore
+stories:
+  - steps:
+      - path: f > v p > v s > v
+        text:
+          en: Knowledge, rules for the business type, and the owner's style make one version.
+          bn: জ্ঞান, ব্যবসার ধরনের নিয়ম আর মালিকের ধরন মিলে একটা version।
+      - path: +v
+        text:
+          en: It is frozen. Any change makes version 4. So test results always belong to something that cannot move.
+          bn: এটা জমাট। যেকোনো বদলে version 4 হয়। তাই পরীক্ষার ফল সবসময় এমন কিছুর, যেটা নড়তে পারে না।
+      - path: v > t
+        text:
+          en: The tests run on exactly this version.
+          bn: পরীক্ষা চলে ঠিক এই version-এর ওপর।
+      - path: t > nf
+        text:
+          en: "Not good enough: repair and make a new version."
+          bn: "যথেষ্ট ভালো নয়: ঠিক করে নতুন version বানান।"
+      - path: t > r > l
+        text:
+          en: "Good: the owner publishes it. The old version becomes retired."
+          bn: "ভালো: মালিক publish করে। পুরোনো version হয় retired।"
+      - path: old > l
+        text:
+          en: A problem? One click restores version 2.
+          bn: সমস্যা? এক click-এ version 2 ফেরে।

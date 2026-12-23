@@ -1,0 +1,114 @@
+title:
+  en: From merge to the server
+  bn: Merge থেকে সার্ভার
+boxes:
+  m:
+    label: Merge to main
+    kind: people
+    at: [0, 0]
+  ci:
+    label: CI green
+    kind: program
+    at: [1, 0]
+  b:
+    label:
+      en: Build images
+      bn: Image build
+    kind: program
+    at: [2, 0]
+  r:
+    label: Registry
+    note: tag = commit
+    kind: knowledge
+    at: [3, 0]
+  p:
+    label:
+      en: Server pulls
+      bn: সার্ভার নামায়
+    kind: program
+    at: [3, 1]
+  mi:
+    label: Migrate
+    kind: program
+    at: [2, 1]
+  u:
+    label:
+      en: Start new
+      bn: নতুনটা চালু
+    note: up -d
+    kind: program
+    at: [1, 1]
+  h:
+    label:
+      en: Healthy?
+      bn: সুস্থ?
+    kind: program
+    at: [0, 1]
+  ok:
+    label:
+      en: Done
+      bn: শেষ
+    kind: good
+    at: [0, 2]
+  old:
+    label:
+      en: Start the old tag
+      bn: পুরোনো tag চালু
+    kind: stop
+    at: [1, 2]
+lines:
+  - from: m
+    to: ci
+  - from: ci
+    to: b
+  - from: b
+    to: r
+  - from: r
+    to: p
+  - from: p
+    to: mi
+  - from: mi
+    to: u
+  - from: u
+    to: h
+  - from: h
+    to: ok
+    label:
+      en: yes
+      bn: হ্যাঁ
+  - from: h
+    to: old
+    route: z
+    label:
+      en: no
+      bn: না
+stories:
+  - steps:
+      - path: m > ci > b
+        text:
+          en: Only tested code becomes an image.
+          bn: শুধু পরীক্ষা করা কোড থেকেই image হয়।
+      - path: b > r
+        text:
+          en: Each image has the commit as its name. So we know exactly what runs.
+          bn: প্রতিটা image-এর নাম তার commit। তাই ঠিক কী চলছে আমরা জানি।
+      - path: r > p
+        text:
+          en: The server takes a finished image. It never builds.
+          bn: সার্ভার তৈরি একটা image নামায়। নিজে কখনো build করে না।
+      - path: p > mi
+        text:
+          en: First the database steps, made so that the old code still works.
+          bn: আগে database-এর ধাপ, এমনভাবে যাতে পুরোনো কোডও চলে।
+      - path: mi > u > h
+        text:
+          en: Start, then ask /health.
+          bn: চালু করো, তারপর /health জিজ্ঞেস করো।
+      - path: h > ok
+        text:
+          en: Good.
+          bn: ঠিক আছে।
+      - path: h > old
+        text:
+          en: Not good? The old image is still there. Back in one minute.
+          bn: ঠিক নেই? পুরোনো image এখনও আছে। এক মিনিটে আগের জায়গায়।

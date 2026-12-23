@@ -18,6 +18,8 @@
 
 ## ছবি
 
+<!-- viz:38 -->
+
 ```
  question ─► answer ─► customer                       (nobody waits for saving)
                  └───► message row: text, outcome, sources, channel, language

@@ -16,6 +16,8 @@ Our code runs inside a page that we do not own. We must not break their page, th
 
 ## Picture
 
+<!-- viz:34 -->
+
 ```
  shop.example (customer's browser)             Kothok
  ┌───────────────────────────┐

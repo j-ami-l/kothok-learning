@@ -1,0 +1,89 @@
+title:
+  en: You push. What does CI check?
+  bn: আপনি push করলেন। CI কী কী দেখে?
+files:
+  ci:
+    path: kothok/.github/workflows/backend-ci.yml
+    role:
+      en: runs for each pull request
+      bn: প্রতিটা pull request-এ চলে
+    show:
+      - "image: pgvector"
+      - "run: uv sync --frozen"
+      - "run: bash ../docker"
+      - heads=$( .. if [
+      - "run: uv run ruff check"
+      - uv run mypy app
+      - uv run pytest -c
+  role:
+    path: kothok/docker/db/init/01-roles.sh
+    role:
+      en: the same script as on your laptop
+      bn: আপনার laptop-এর একই script
+    show:
+      - CREATE ROLE app .. NOBYPASSRLS
+  test:
+    path: kothok/backend/tests/test_rls_isolation.py
+    role:
+      en: the most important test
+      bn: সবচেয়ে জরুরি test
+    show:
+      - "# 1. Workspace A .. assert rows_b == []"
+  db:
+    path: kothok/backend/app/core/db.py
+    role:
+      en: what it tests
+      bn: যেটার পরীক্ষা হচ্ছে
+    show:
+      - async def tenant_session .. yield session
+steps:
+  - at:
+      - file: ci
+        line: "image: pgvector"
+      - file: role
+        line: CREATE ROLE app
+    now: a real PostgreSQL, a real weak role
+    text:
+      en: CI starts with an empty computer. It gets a real database and makes the same weak role as on your laptop.
+      bn: CI শুরু হয় একটা খালি কম্পিউটারে। সে একটা আসল database নেয় আর আপনার laptop-এর মতোই দুর্বল role বানায়।
+  - at:
+      - file: ci
+        line: heads=$(
+        more: 1
+    now: heads = 2 → stop
+    text:
+      en: Two people made a migration at the same time? Then the chain has two ends, and CI says so.
+      bn: দুইজন একই সময়ে migration বানালেন? তখন শিকলের দুইটা মাথা হয়, আর CI সেটা বলে দেয়।
+  - at:
+      - file: ci
+        line: "run: uv run ruff check"
+    now: a few seconds
+    text:
+      en: "The quick checks come first: style, and then types with mypy. A mistake here is found before the slow part starts."
+      bn: "দ্রুত যাচাইগুলো আগে: কোডের ধরন, তারপর mypy দিয়ে type। এখানকার ভুল ধীর অংশ শুরুর আগেই ধরা পড়ে।"
+  - at:
+      - file: ci
+        line: uv run pytest -c
+      - file: test
+        line: "# 1. Workspace A"
+    now: 70% of the lines must be used by tests
+    text:
+      en: Then the tests. They also count which lines were used.
+      bn: তারপর test। কোন কোন লাইন ব্যবহার হলো, সেটাও গোনা হয়।
+  - at:
+      - file: test
+        line: session.add(RlsProbe(id=probe_a_id
+      - file: db
+        line: async def tenant_session
+    now: workspace A writes "secret-a"
+    text:
+      en: "Prepare: A writes a row. Look at the shape: prepare, act, check."
+      bn: "তৈরি করা: A একটা row লেখে। চেহারাটা দেখুন: তৈরি করো, কাজ করো, মেলাও।"
+  - at:
+      - file: test
+        line: rows_b =
+        more: 1
+    now: B reads → []
+    text:
+      en: "Act and check: B asks for everything and gets nothing. If somebody breaks RLS one day, this line turns red, and the change cannot be merged."
+      bn: "কাজ আর মেলানো: B সবকিছু চায়, পায় কিছুই না। কোনোদিন কেউ RLS ভেঙে ফেললে এই লাইন লাল হবে, আর বদলটা merge হতে পারবে না।"

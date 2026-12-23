@@ -1,0 +1,99 @@
+title:
+  en: "A file from outside: checked, named, stored"
+  bn: "বাইরে থেকে আসা ফাইল: যাচাই, নাম, জমা"
+files:
+  rout:
+    path: kothok/backend/app/modules/sources/router.py
+    role:
+      en: reads the file
+      bn: ফাইলটা পড়ে
+    show:
+      - async def _read_upload .. return b"".join(chunks)
+  up:
+    path: kothok/backend/app/modules/sources/upload.py
+    role:
+      en: checks it
+      bn: যাচাই করে
+    show:
+      - MAX_UPLOAD_BYTES =
+      - PDF_HEADER =
+      - def safe_filename .. name = _UNSAFE_CHARS
+      - def build_object_key .. return f"
+      - def _is_pdf .. return
+      - def detect_kind .. return kind if _is_pdf(data) else None
+      - def validate_upload .. kind = detect_kind
+  serv:
+    path: kothok/backend/app/modules/sources/service.py
+    role:
+      en: leads the work
+      bn: কাজ চালায়
+    show:
+      - upload = validate_upload .. await storage.put
+      - row = Source( .. s3_key=s3_key,
+      - "except Exception as exc: .. await storage.delete"
+  sto:
+    path: kothok/backend/app/core/storage.py
+    role:
+      en: the file storage
+      bn: ফাইল রাখার জায়গা
+    show:
+      - class S3Storage
+      - async def put(self .. await client.put_object
+      - async def delete(self .. await client.delete_object
+steps:
+  - at:
+      - file: rout
+        line: if total > MAX_UPLOAD_BYTES
+      - file: up
+        line: MAX_UPLOAD_BYTES =
+    now: total = 21 MB → 413
+    text:
+      en: The file is read in pieces of 1 MB. After 20 MB we stop at once, so a giant file cannot fill the memory.
+      bn: ফাইলটা 1 MB করে টুকরো টুকরো পড়া হয়। 20 MB পার হলেই থামি, তাই বিশাল ফাইল memory ভরে ফেলতে পারে না।
+  - at:
+      - file: up
+        line: kind = detect_kind(safe_name, data)
+      - file: up
+        line: def detect_kind
+    now: '"prices.pdf"'
+    text:
+      en: The name says PDF. But a name is only a promise, anybody can change it.
+      bn: নাম বলছে PDF। কিন্তু নাম তো শুধু মুখের কথা, যে কেউ বদলাতে পারে।
+  - at:
+      - file: up
+        line: return kind if _is_pdf(data) else None
+      - file: up
+        line: PDF_HEADER =
+    now: |-
+      data starts with b"%PDF" → a real PDF
+      virus.exe renamed to prices.pdf → None → 400
+    text:
+      en: So we look at the first bytes of the file itself. A real PDF begins with %PDF.
+      bn: তাই আমরা ফাইলের প্রথম কয়েকটা byte দেখি। আসল PDF শুরু হয় %PDF দিয়ে।
+  - at:
+      - file: serv
+        line: s3_key = build_object_key
+      - file: up
+        line: def build_object_key
+    now: <workspace id>/sources/<source id>/prices.pdf
+    text:
+      en: The place in the storage begins with the workspace. Every shop has its own drawer.
+      bn: রাখার ঠিকানা শুরু হয় workspace দিয়ে। প্রতিটা দোকানের নিজের ড্রয়ার।
+  - at:
+      - file: serv
+        line: await storage.put
+      - file: sto
+        line: async def put(self
+    now: the file is stored, the database keeps only the key
+    text:
+      en: The bytes go to the file storage. PostgreSQL only gets the short key, so it stays small and quick.
+      bn: আসল ফাইল যায় file storage-এ। PostgreSQL শুধু ছোট key-টা পায়, তাই সে ছোট আর দ্রুত থাকে।
+  - at:
+      - file: serv
+        line: await storage.delete
+      - file: sto
+        line: async def delete(self
+    now: no row → no file
+    text:
+      en: If saving the row fails, nobody would ever find the file again. So it is deleted.
+      bn: row save না হলে ফাইলটা আর কেউ খুঁজে পেত না। তাই সেটা মুছে ফেলা হয়।

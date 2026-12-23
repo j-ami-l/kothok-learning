@@ -12,6 +12,8 @@ Kothok-এ 64টা task আছে। এই পাঠে দেখবেন ত
 
 ## ছবি
 
+<!-- viz:05 -->
+
 ```
  F0 foundation ──► F1 sign-in ─────────────────────────────► F8 widget ──► F9 voice ──► REL
       │                                                        ▲

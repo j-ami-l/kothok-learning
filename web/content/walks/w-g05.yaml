@@ -1,0 +1,93 @@
+title:
+  en: Wrong data meets the guard
+  bn: ভুল data পাহারাদারের সামনে
+files:
+  form:
+    example: browser
+    role:
+      en: sends JSON
+      bn: JSON পাঠায়
+    text: |
+      {
+        "title": "  ডেলিভারি চার্জ  ",
+        "content": "60 taka",
+        "status": "done"
+      }
+  sch:
+    path: kothok/backend/app/modules/sources/schemas.py
+    role:
+      en: the rules for the shape
+      bn: আকারের নিয়ম
+    show:
+      - def _clean_text .. return value
+      - ShortText = Annotated[ .. ]
+      - "class SourceManualCreate .. content: NoteText"
+      - "class SourceRead .. updated_at: datetime"
+  rout:
+    path: kothok/backend/app/modules/sources/router.py
+    role:
+      en: uses the shapes
+      bn: আকারগুলো ব্যবহার করে
+    show:
+      - '@router.post("/sources/manual" .. queue=queue,'
+  err:
+    path: kothok/backend/app/core/errors.py
+    role:
+      en: the answer for wrong input
+      bn: ভুল input-এর উত্তর
+    show:
+      - 'async def handle_validation_error .. {"errors": exc.errors()},'
+steps:
+  - at:
+      - file: rout
+        line: "body: SourceManualCreate"
+      - file: sch
+        line: class SourceManualCreate
+    now: the JSON from the browser
+    text:
+      en: The type of body says which shape is allowed. FastAPI gives the JSON to Pydantic.
+      bn: body-র type বলে দেয় কোন আকার চলবে। FastAPI JSON-টা Pydantic-কে দেয়।
+  - at:
+      - file: sch
+        line: model_config = ConfigDict(extra="forbid")
+      - file: form
+        line: '"status": "done"'
+    now: status is not allowed here
+    text:
+      en: The visitor tries to set the status. extra="forbid" refuses unknown fields.
+      bn: ভিজিটর status বসাতে চাইছে। extra="forbid" অচেনা field ফিরিয়ে দেয়।
+  - at:
+      - file: rout
+        line: "body: SourceManualCreate"
+      - file: err
+        line: async def handle_validation_error
+    now: |-
+      422
+      "details": {"errors": [{"type": "extra_forbidden",
+        "loc": ["body", "status"], ...}]}
+    text:
+      en: "The route never runs. The answer says exactly where the problem is: body, status."
+      bn: "route চলেই না। উত্তরে ঠিক জায়গাটা লেখা থাকে: body, status।"
+  - at:
+      - file: sch
+        line: "title: ShortText"
+      - file: sch
+        line: ShortText = Annotated[
+        more: 4
+    now: |-
+      without "status" it goes on:
+      title = "ডেলিভারি চার্জ"
+    text:
+      en: Second try, without status. First the text is cleaned (NFC), then spaces are cut, then the length is checked.
+      bn: দ্বিতীয় চেষ্টা, status ছাড়া। আগে লেখা পরিষ্কার হয় (NFC), তারপর দুই পাশের ফাঁকা কাটা হয়, তারপর দৈর্ঘ্য দেখা হয়।
+  - at:
+      - file: rout
+        line: response_model=SourceRead
+      - file: sch
+        line: class SourceRead
+    now: |-
+      {"id": "0193...", "title": "ডেলিভারি চার্জ",
+       "status": "pending", ...}
+    text:
+      en: On the way out another class decides. Only the fields of SourceRead can leave.
+      bn: বের হওয়ার সময় অন্য একটা class ঠিক করে। শুধু SourceRead-এর field-গুলো বাইরে যেতে পারে।

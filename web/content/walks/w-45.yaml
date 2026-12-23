@@ -1,0 +1,100 @@
+title:
+  en: Plan for "Are you open now?" (mini-kothok)
+  bn: '"এখন কি খোলা?"-র পরিকল্পনা (mini-kothok)'
+files:
+  test:
+    example: test_open_now.py
+    role:
+      en: you write this first
+      bn: এটা আগে লিখবেন
+    text: |
+      def test_open_in_the_middle_of_the_day():
+          assert is_open("10:00-20:00", time(12, 0)) is True
+
+      def test_hours_that_nobody_can_read():
+          assert is_open("when we feel like it", time(12, 0)) is None
+  new:
+    example: open_now.py
+    role:
+      en: your new function
+      bn: আপনার নতুন function
+    text: |
+      def is_open(hours: str, now: time) -> bool | None:
+          ...  # None = I cannot read this
+  ans:
+    path: kothok-learning/mini-kothok/app/answers.py
+    role:
+      en: here it belongs
+      bn: জায়গাটা এখানে
+    show:
+      - async def fact_lookup( .. release,
+      - "# Start all three now .. try:"
+      - return Answer("fact_hit"
+      - return Answer("not_sure"
+  ca:
+    path: kothok-learning/mini-kothok/app/cache.py
+    role:
+      en: the trap
+      bn: ফাঁদ
+    show:
+      - TTL_SECONDS =
+      - def key( .. return f
+  te:
+    path: kothok-learning/mini-kothok/app/testing.py
+    role:
+      en: proves it
+      bn: প্রমাণ করে
+    show:
+      - def grade( .. return f
+steps:
+  - at:
+      - file: test
+        line: def test_open_in_the_middle
+        more: 1
+      - file: new
+        line: def is_open
+    now: now = 12:00, always
+    text:
+      en: Start with a test. The time is a parameter, so the test gives the same result in the morning and at night.
+      bn: test দিয়ে শুরু করুন। সময়টা একটা parameter, তাই সকালে বা রাতে test-এর ফল একই।
+  - at:
+      - file: new
+        line: "...  # None"
+    now: None → "not sure"
+    text:
+      en: 'Three possible results: yes, no, and "I cannot read this". The third one is the honest one.'
+      bn: 'তিন রকম ফল হতে পারে: হ্যাঁ, না, আর "এটা পড়তে পারছি না"। তৃতীয়টাই সৎ উত্তর।'
+  - at:
+      - file: ans
+        line: async def fact_lookup(
+      - file: new
+        line: def is_open
+    now: '"Opening hours" → "10:00-20:00"'
+    text:
+      en: The hours come from an approved fact with the right release. That gives you isolation and versions for free.
+      bn: সময়সূচি আসে সঠিক release-এর একটা approved fact থেকে। তাই আলাদা থাকা আর version দুটোই বিনা খরচে পেয়ে যান।
+  - at:
+      - file: ans
+        line: "# Start all three now"
+    now: a fourth task, or part of the fact task?
+    text:
+      en: Where does your check belong? Look at the race in answers.py and decide. Then measure.
+      bn: আপনার যাচাইটা কোথায় বসবে? answers.py-এর দৌড়টা দেখে ঠিক করুন। তারপর মাপুন।
+  - at:
+      - file: ca
+        line: TTL_SECONDS =
+      - file: ca
+        line: def key(
+    now: 19:59 "yes" → 20:01 still "yes"?
+    text:
+      en: Here is the trap. The key knows the shop, the release and the question, but not the time. Think about it before you save this answer.
+      bn: ফাঁদটা এখানে। key জানে দোকান, release আর প্রশ্ন, কিন্তু সময় জানে না। এই উত্তর জমা রাখার আগে ভাবুন।
+  - at:
+      - file: te
+        line: def grade(
+      - file: test
+        line: def test_open_in_the_middle
+    now: 'expected: "yes" or "no"?'
+    text:
+      en: "The last question is for you: how do you test an answer that depends on the clock?"
+      bn: "শেষ প্রশ্নটা আপনার জন্য: যে উত্তর ঘড়ির উপর নির্ভর করে, তার test কীভাবে করবেন?"

@@ -1,0 +1,97 @@
+title:
+  en: "One search: two lists, one order"
+  bn: "এক খোঁজা: দুই তালিকা, এক ক্রম"
+files:
+  ret:
+    path: kothok/backend/app/modules/answer_engine/retrieval.py
+    role:
+      en: starts the search
+      bn: খোঁজা শুরু করে
+    show:
+      - async def hybrid_search .. rows = result.mappings().all()
+  sql:
+    path: kothok/backend/app/modules/answer_engine/retrieval.sql
+    role:
+      en: two lists, joined
+      bn: দুই তালিকা, এক সাথে
+    show:
+      - WITH vector_ranked AS ( .. LIMIT :top_k
+  rer:
+    path: kothok/backend/app/modules/answer_engine/rerank.py
+    role:
+      en: a better order
+      bn: আরো ভালো ক্রম
+    show:
+      - def is_clear_winner .. return first >= second * ratio
+      - async def rerank_chunks .. return RerankResult(chunks=list(chunks), status="timeout_fallback")
+      - scores = await asyncio.wait_for( .. return RerankResult(chunks=list(chunks), status="timeout_fallback")
+  eng:
+    path: kothok/backend/app/modules/answer_engine/engine.py
+    role:
+      en: uses the result
+      bn: ফলটা ব্যবহার করে
+    show:
+      - best_score = max( .. chunks = rerank_result.chunks
+steps:
+  - at:
+      - file: ret
+        line: result = await session.execute(text(_RETRIEVAL_SQL)
+      - file: sql
+        line: WITH vector_ranked AS
+    now: |-
+      query_text = "delivary charge"
+      top_k = 8, candidate_limit = 30, rrf_k = 60
+    text:
+      en: The SQL is in its own file. Python sends it once, with the values beside it.
+      bn: SQL আছে নিজের ফাইলে। Python সেটা একবারই পাঠায়, মানগুলো পাশে আলাদা।
+  - at:
+      - file: sql
+        line: AND review_status = 'approved'
+        more: 3
+    now: release_version = 3
+    text:
+      en: "The filters are inside the list: only approved chunks, only this release."
+      bn: "filter আছে তালিকার ভিতরেই: শুধু approved chunk, শুধু এই release।"
+  - at:
+      - file: sql
+        line: content % :query_text
+        more: 1
+    now: '"delivary" ≈ "delivery"'
+    text:
+      en: The second list compares letters. So it finds the chunk although the question has a typing mistake.
+      bn: দ্বিতীয় তালিকা অক্ষর মেলায়। তাই প্রশ্নে বানান ভুল থাকলেও chunk পাওয়া যায়।
+  - at:
+      - file: sql
+        line: COALESCE(1.0 / (CAST(:rrf_k AS double precision) + v.vec_rank)
+        more: 2
+    now: |-
+      place 2 by meaning, place 1 by letters
+      1/62 + 1/61 = 0.0325
+    text:
+      en: Both places become points. A chunk that is missing in one list gets 0 from this list.
+      bn: দুই জায়গার নম্বর থেকে point হয়। কোনো chunk এক তালিকায় না থাকলে সেই তালিকা থেকে 0 পায়।
+  - at:
+      - file: eng
+        line: if not chunks or best_score
+    now: |-
+      best_score = 0.0325
+      minimum = 0.015
+    text:
+      en: 'Back in Python: no chunk, or too few points? Then "not sure", and the model is never called.'
+      bn: 'আবার Python-এ: কোনো chunk নেই, বা point খুব কম? তাহলে "নিশ্চিত নই", model ডাকাই হয় না।'
+  - at:
+      - file: eng
+        line: rerank_result = await rerank_chunks(
+      - file: rer
+        line: async def rerank_chunks
+    now: timeout_ms = 120
+    text:
+      en: The best chunks go to the reranker, but only with a stopwatch.
+      bn: সেরা chunk-গুলো reranker-এ যায়, কিন্তু ঘড়ি ধরে।
+  - at:
+      - file: rer
+        line: except (TimeoutError
+    now: status = "timeout_fallback"
+    text:
+      en: Too slow? Then the old order stays. The customer never waits for a small improvement.
+      bn: বেশি দেরি? তাহলে আগের ক্রমই থাকে। ছোট একটা উন্নতির জন্য গ্রাহক কখনো বসে থাকেন না।

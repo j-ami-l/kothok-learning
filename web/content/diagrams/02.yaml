@@ -1,0 +1,97 @@
+title:
+  en: One click, seen as a restaurant
+  bn: একটা click, রেস্টুরেন্টের চোখে
+boxes:
+  b:
+    label:
+      en: Browser
+      bn: ব্রাউজার
+    note:
+      en: the customer
+      bn: কাস্টমার
+    kind: people
+    at: [0, 0]
+  api:
+    label: API server
+    note:
+      en: the waiter
+      bn: ওয়েটার
+    kind: program
+    at: [1, 0]
+  db:
+    label: Database
+    note:
+      en: the store room
+      bn: ভাঁড়ার ঘর
+    kind: knowledge
+    at: [2, 0]
+  q:
+    label: Queue
+    note:
+      en: the order board
+      bn: অর্ডারের বোর্ড
+    kind: program
+    at: [1, 1]
+  w:
+    label: Worker
+    note:
+      en: the kitchen
+      bn: রান্নাঘর
+    kind: program
+    at: [2, 1]
+lines:
+  - from: b
+    to: api
+  - from: api
+    to: db
+  - from: api
+    to: q
+  - from: q
+    to: w
+  - from: w
+    to: db
+stories:
+  - name:
+      en: A quick question
+      bn: ছোট একটা প্রশ্ন
+    steps:
+      - path: b > api
+        text:
+          en: 'The browser asks: "Show me my sources." This is a request.'
+          bn: 'ব্রাউজার বলে: "আমার source-গুলো দেখাও।" এটাই একটা request।'
+      - path: api > db
+        text:
+          en: The API asks the database.
+          bn: API database-কে জিজ্ঞেস করে।
+      - path: db > api
+        text:
+          en: The database gives the rows back.
+          bn: Database সারিগুলো ফেরত দেয়।
+      - path: api > b
+        text:
+          en: "The browser gets the answer and draws the list. Total: a few milliseconds."
+          bn: "ব্রাউজার উত্তর পেয়ে তালিকা আঁকে। মোট সময়: কয়েক millisecond।"
+  - name:
+      en: Slow work
+      bn: ধীর কাজ
+    steps:
+      - path: b > api
+        text:
+          en: The browser sends a big file.
+          bn: ব্রাউজার বড় একটা ফাইল পাঠায়।
+      - path: api > q
+        text:
+          en: "Reading it takes long. The waiter does not cook: he puts a slip on the board."
+          bn: "পড়তে সময় লাগবে। ওয়েটার নিজে রাঁধে না: বোর্ডে একটা চিরকুট লাগায়।"
+      - path: api > b
+        text:
+          en: 'The customer gets an answer at once: "We have it. We are working on it."'
+          bn: 'কাস্টমার সাথে সাথে উত্তর পায়: "পেয়েছি। কাজ চলছে।"'
+      - path: q > w
+        text:
+          en: The kitchen takes the slip when it is free.
+          bn: রান্নাঘর সময় পেলে চিরকুটটা নেয়।
+      - path: w > db
+        text:
+          en: The finished result goes to the store room. The next question will see it.
+          bn: তৈরি ফল যায় ভাঁড়ার ঘরে। পরের প্রশ্নে সেটা দেখা যাবে।

@@ -14,6 +14,8 @@ Backend-এর ভেতর দিয়ে একটা request-এর যা�
 
 ## ছবি
 
+<!-- viz:11 -->
+
 ```
  Browser ─► CORS ─► CSRF ─► Request ID ─► Router ─► Dependencies ─► Service ─► tenant_session ─► DB
             from    really   give it a     which     who are you?   business   only this

@@ -1,0 +1,99 @@
+title:
+  en: From your laptop to a real server (mini-kothok)
+  bn: আপনার laptop থেকে আসল server (mini-kothok)
+files:
+  base:
+    path: kothok-learning/mini-kothok/compose.yml
+    role:
+      en: always
+      bn: সবসময়
+    show:
+      - "  api: .. build:"
+      - "PAGE_ORIGIN:"
+      - 'test: ["CMD", "python"'
+  lap:
+    path: kothok-learning/mini-kothok/compose.override.yml
+    role:
+      en: only on the laptop
+      bn: শুধু laptop-এ
+    show:
+      - "  api: .. command:"
+  prod:
+    path: kothok-learning/mini-kothok/compose.prod.yml
+    role:
+      en: only on the server
+      bn: শুধু server-এ
+    show:
+      - "  api: .. SECURE_COOKIE"
+      - "  caddy: .. ports:"
+      - "condition: service_healthy"
+  cad:
+    path: kothok-learning/mini-kothok/deploy/Caddyfile
+    role:
+      en: the door
+      bn: দরজা
+    show:
+      - localhost:8443 { .. }
+  main:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: the program
+      bn: program
+    show:
+      - '@app.get("/health") .. return'
+      - response.set_cookie( .. secure=os
+steps:
+  - at:
+      - file: base
+        line: "api:"
+      - file: lap
+        line: "api:"
+    now: docker compose up
+    text:
+      en: "On your laptop, Compose adds the override file: an open port and reload when you save."
+      bn: "আপনার laptop-এ Compose নিজেই override ফাইলটা যোগ করে: একটা খোলা port, আর save করলেই reload।"
+  - at:
+      - file: base
+        line: "api:"
+      - file: prod
+        line: "api:"
+    now: docker compose -f compose.yml -f compose.prod.yml up
+    text:
+      en: "On the server you name the files yourself. Then the laptop file stays out: no reload, and no open port for the api."
+      bn: "server-এ ফাইলগুলোর নাম আপনি নিজে লেখেন। তখন laptop-এর ফাইলটা বাদ থাকে: reload নেই, api-র খোলা port-ও নেই।"
+  - at:
+      - file: prod
+        line: "ports:"
+      - file: cad
+        line: localhost:8443 {
+    now: only 8443 is open
+    text:
+      en: Only Caddy has a port to the outside. Everything else can be reached only from inside.
+      bn: শুধু Caddy-র port বাইরে খোলা। বাকি সব শুধু ভিতর থেকে পাওয়া যায়।
+  - at:
+      - file: cad
+        line: reverse_proxy api:8000
+      - file: base
+        line: "api:"
+    now: https outside → http inside
+    text:
+      en: Caddy takes the encrypted request, opens it, and passes it on to the api.
+      bn: Caddy গোপন করা request-টা নেয়, খোলে, আর api-র কাছে পাঠায়।
+  - at:
+      - file: prod
+        line: SECURE_COOKIE
+      - file: main
+        line: secure=os.environ.get
+    now: secure = True
+    text:
+      en: "One setting changes the cookie: now the browser sends it only over HTTPS. The code is the same, only the environment is different."
+      bn: "একটা setting cookie বদলে দেয়: এখন browser সেটা শুধু HTTPS দিয়ে পাঠায়। কোড একই, শুধু environment আলাদা।"
+  - at:
+      - file: prod
+        line: "condition: service_healthy"
+      - file: main
+        line: '@app.get("/health")'
+    now: healthy → Caddy starts
+    text:
+      en: The door opens only when the program behind it says that it is well.
+      bn: পিছনের program যখন বলে সে ভালো আছে, তখনই দরজা খোলে।

@@ -1,0 +1,106 @@
+title:
+  en: One question by voice, through four machines
+  bn: গলায় করা একটা প্রশ্ন, চারটা machine-এর ভিতর দিয়ে
+files:
+  room:
+    example: voice_agent.py
+    role:
+      en: the voice program (planned)
+      bn: voice program (পরিকল্পনায়)
+    text: |
+      async def one_turn(stt, engine, tts, microphone, speaker, shop):
+          heard = stt.stream_transcripts(microphone, phrase_hints=shop.words)
+          async for part in heard:
+              if part.is_final:
+                  question = part.text
+          request = AnswerRequest(shop.id, question, shop.release, channel="voice")
+          sentences = (c.text async for c in engine.stream_answer(request))
+          async for sound in tts.synthesize(sentences):
+              await speaker.play(sound.data)
+  base:
+    path: kothok/backend/app/providers/base.py
+    role:
+      en: the contracts
+      bn: চুক্তিগুলো
+    show:
+      - "class TranscriptChunk: .. language"
+      - class STT(Protocol) .. ) -> AsyncIterator[TranscriptChunk]
+      - class TTS(Protocol) .. ) -> AsyncIterator[AudioChunk]
+  inter:
+    path: kothok/backend/app/modules/answer_engine/interface.py
+    role:
+      en: what goes in
+      bn: যা ভিতরে যায়
+    show:
+      - "class AnswerRequest: .. channel:"
+  eng:
+    path: kothok/backend/app/modules/answer_engine/engine.py
+    role:
+      en: the same engine as chat
+      bn: chat-এর একই engine
+    show:
+      - def _split_complete_sentences .. return parts
+      - async def _stream_voice_sentences( .. ) ->
+      - sentences, buffer = .. sources=(),
+  fake:
+    path: kothok/backend/app/providers/fakes.py
+    role:
+      en: for tests
+      bn: test-এর জন্য
+    show:
+      - "class FakeSTT: .. transcript: str"
+steps:
+  - at:
+      - file: room
+        line: heard = stt.stream_transcripts
+      - file: base
+        line: class STT(Protocol)
+    now: sound in, text out
+    text:
+      en: Sound goes in, text comes out, while the person is still speaking. The shop's special words help with the names.
+      bn: শব্দ ঢোকে, লেখা বের হয়, মানুষটা কথা বলতে বলতেই। দোকানের বিশেষ শব্দগুলো নাম চিনতে সাহায্য করে।
+  - at:
+      - file: room
+        line: "if part.is_final:"
+        more: 1
+      - file: base
+        line: "is_final: bool"
+    now: '"ঢাকার..." → "ঢাকার ভিতরে..." → final'
+    text:
+      en: 'First come guesses that can still change. "Final" means: this is what the person said.'
+      bn: 'প্রথমে আসে আন্দাজ, যা এখনো বদলাতে পারে। "final" মানে: মানুষটা এটাই বলেছেন।'
+  - at:
+      - file: room
+        line: request = AnswerRequest
+      - file: inter
+        line: "channel:"
+    now: channel = "voice"
+    text:
+      en: Now the same request as in chat, with one different word. So voice has the same facts, the same rules and the same tests.
+      bn: এবার chat-এর মতোই একই request, শুধু একটা শব্দ আলাদা। তাই voice-এরও একই fact, একই নিয়ম, একই test।
+  - at:
+      - file: eng
+        line: sentences, buffer =
+      - file: eng
+        line: def _split_complete_sentences
+    now: '"ডেলিভারি ৬০ টাকা। দুই" → 1 sentence ready, "দুই" waits'
+    text:
+      en: For voice, the engine collects words until a sentence is complete. A single word would sound strange.
+      bn: voice-এর জন্য engine শব্দ জমায়, যতক্ষণ না একটা বাক্য শেষ হয়। একা একটা শব্দ শুনতে অদ্ভুত লাগত।
+  - at:
+      - file: room
+        line: "async for sound in tts.synthesize(sentences):"
+        more: 1
+      - file: base
+        line: class TTS(Protocol)
+    now: the first sentence plays, the second is still being written
+    text:
+      en: The first sentence is spoken at once. That is why the customer waits about one second, not four.
+      bn: প্রথম বাক্য সাথে সাথে বলা হয়। তাই গ্রাহক অপেক্ষা করেন প্রায় এক সেকেন্ড, চার সেকেন্ড নয়।
+  - at:
+      - file: fake
+        line: "class FakeSTT:"
+    now: always "ঢাকার ভিতরে ডেলিভারি চার্জ কত?"
+    text:
+      en: The voice program is not built yet. But the contracts and the fakes are there, so its tests can come first.
+      bn: voice program এখনো তৈরি হয়নি। কিন্তু চুক্তি আর fake-গুলো আছে, তাই আগে তার test লেখা যায়।

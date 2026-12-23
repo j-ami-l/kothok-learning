@@ -1,0 +1,112 @@
+title:
+  en: "Step 4: the page is read by somebody else"
+  bn: "ধাপ 4: পাতাটা অন্য কেউ পড়ে"
+files:
+  comp:
+    path: kothok-learning/first-app/step-4/compose.yml
+    role:
+      en: two programs, one image
+      bn: দুই প্রোগ্রাম, এক image
+    show:
+      - "  api: .. REDIS_URL"
+      - "  worker: .. REDIS_URL"
+  main:
+    path: kothok-learning/first-app/step-4/main.py
+    role:
+      en: leaves the job, answers quickly
+      bn: job রাখে, দ্রুত উত্তর দেয়
+    show:
+      - '@app.post("/pages" .. return {"job"'
+      - '@app.get("/facts/{name}") .. "from": "database"}'
+  red:
+    example: Redis
+    role:
+      en: the job list and the notes
+      bn: job-এর তালিকা আর নোট
+    text: |
+      arq:queue
+        job 684b1353...
+          function: "read_page"
+          args: ("delivery: 80 taka ...",)
+      fact:delivery = "70 taka"   (60 s)
+  wk:
+    path: kothok-learning/first-app/step-4/worker.py
+    role:
+      en: does the slow work
+      bn: ধীর কাজটা করে
+    show:
+      - async def read_page .. return len(facts)
+      - class WorkerSettings .. redis_settings
+  sql:
+    path: kothok-learning/first-app/step-4/tables.sql
+    role:
+      en: the memory that stays
+      bn: যে স্মৃতি থেকে যায়
+    show:
+      - CREATE TABLE fact .. );
+steps:
+  - at:
+      - file: main
+        line: enqueue_job("read_page"
+      - file: red
+        line: 'function: "read_page"'
+        more: 1
+    now: 202, after 0.003 s
+    text:
+      en: 'The API writes only the name of a function and the text. Then it answers at once: "waiting".'
+      bn: 'API শুধু একটা function-এর নাম আর লেখাটা রাখে। তারপর সাথে সাথে উত্তর দেয়: "waiting"।'
+  - at:
+      - file: comp
+        line: 'command: ["arq"'
+      - file: wk
+        line: class WorkerSettings
+    now: the same image, another command
+    text:
+      en: The worker is the same box with another start command. It reads these settings.
+      bn: Worker একই বাক্স, শুধু চালুর কমান্ড আলাদা। সে এই setting-গুলো পড়ে।
+  - at:
+      - file: red
+        line: arq:queue
+      - file: wk
+        line: functions = [read_page]
+    now: job 684b1353...
+    text:
+      en: The worker finds the job in Redis, and the function by its name.
+      bn: Worker Redis-এ job-টা পায়, আর নাম দিয়ে function খুঁজে নেয়।
+  - at:
+      - file: wk
+        line: await asyncio.sleep(3)
+      - file: main
+        line: '"from": "redis"'
+    now: 'meanwhile: "70 taka", from redis'
+    text:
+      en: While the worker is busy, the API still answers everybody. For now they hear the old price.
+      bn: Worker ব্যস্ত থাকলেও API সবাইকে উত্তর দেয়। আপাতত তারা পুরোনো দাম শোনে।
+  - at:
+      - file: wk
+        line: INSERT INTO fact
+        more: 1
+      - file: sql
+        line: name text PRIMARY KEY
+    now: delivery = "80 taka"
+    text:
+      en: All facts of the page go in with one transaction. The name is the key, so a known fact is changed and not doubled.
+      bn: পাতার সব তথ্য একটা transaction-এ ঢোকে। নামটাই key, তাই চেনা তথ্য বদলায়, দুবার হয় না।
+  - at:
+      - file: wk
+        line: 'delete(f"fact:'
+      - file: red
+        line: fact:delivery
+    now: the old note is gone
+    text:
+      en: The worker removes the old note. Without this line, customers would hear 70 for up to a minute.
+      bn: Worker পুরোনো নোট মুছে দেয়। এই লাইন না থাকলে কাস্টমার এক মিনিট পর্যন্ত 70 শুনত।
+  - at:
+      - file: main
+        line: value = await app.state.db.fetchval
+      - file: sql
+        line: value text NOT NULL
+    now: '"80 taka", from database'
+    text:
+      en: The next question finds no note, asks the database, and gets the new price.
+      bn: পরের প্রশ্ন কোনো নোট পায় না, database-কে জিজ্ঞেস করে, আর নতুন দাম পায়।

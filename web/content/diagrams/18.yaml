@@ -1,0 +1,157 @@
+title:
+  en: The crawler and its guards
+  bn: Crawler আর তার পাহারাদাররা
+boxes:
+  u:
+    label:
+      en: Start address
+      bn: শুরুর ঠিকানা
+    kind: people
+    at: [0, 0]
+  q:
+    label:
+      en: Queue of pages
+      bn: পাতার সারি
+    kind: program
+    at: [1, 0]
+  al:
+    label:
+      en: Allowed?
+      bn: অনুমতি আছে?
+    note:
+      en: same site, robots.txt
+      bn: একই সাইট, robots.txt
+    kind: program
+    at: [2, 0]
+  sa:
+    label:
+      en: Safe address?
+      bn: নিরাপদ ঠিকানা?
+    note: SSRF guard
+    kind: stop
+    at: [3, 0]
+  fe:
+    label:
+      en: Fetch
+      bn: আনা
+    note: httpx
+    kind: program
+    at: [3, 1]
+  en:
+    label:
+      en: Enough text?
+      bn: যথেষ্ট লেখা?
+    kind: program
+    at: [2, 1]
+  pw:
+    label:
+      en: Real browser
+      bn: আসল ব্রাউজার
+    note: Playwright
+    kind: program
+    at: [2, 2]
+  tr:
+    label:
+      en: Main text
+      bn: মূল লেখা
+    note: trafilatura
+    kind: knowledge
+    at: [1, 1]
+  sv:
+    label:
+      en: Save page + hash
+      bn: পাতা + hash জমা
+    kind: knowledge
+    at: [0, 1]
+lines:
+  - from: u
+    to: q
+  - from: q
+    to: al
+  - from: al
+    to: sa
+  - from: sa
+    to: fe
+  - from: fe
+    to: en
+  - from: en
+    to: tr
+    label:
+      en: yes
+      bn: হ্যাঁ
+  - from: en
+    to: pw
+    label:
+      en: no
+      bn: না
+  - from: pw
+    to: tr
+    route: hv
+  - from: tr
+    to: sv
+  - from: tr
+    to: q
+    label:
+      en: new links
+      bn: নতুন link
+stories:
+  - name:
+      en: A normal page
+      bn: সাধারণ একটা পাতা
+    steps:
+      - path: u > q
+        text:
+          en: The first page goes into the queue.
+          bn: প্রথম পাতাটা সারিতে যায়।
+      - path: q > al
+        text:
+          en: Same website? Does robots.txt allow it? Is the page limit not reached?
+          bn: একই ওয়েবসাইট? robots.txt কি অনুমতি দেয়? পাতার সীমা কি পেরোয়নি?
+      - path: al > sa
+        text:
+          en: The guard looks at the real IP address.
+          bn: Guard আসল IP address-টা দেখে।
+      - path: sa > fe > en
+        text:
+          en: "The page is downloaded and we look: is there real text?"
+          bn: "পাতাটা নামিয়ে দেখি: সত্যিকারের লেখা আছে?"
+      - path: en > tr
+        text:
+          en: Menus and footers are removed.
+          bn: মেনু আর নিচের অংশ বাদ যায়।
+      - path: tr > sv
+        text:
+          en: The text and a hash are saved. The hash later tells us if the page changed.
+          bn: লেখা আর একটা hash জমা হয়। পরে hash-টা বলে পাতা বদলেছে কি না।
+      - path: tr > q
+        text:
+          en: New links go into the queue, until the limit.
+          bn: নতুন link সারিতে যায়, সীমা পর্যন্ত।
+  - name:
+      en: A page made by JavaScript
+      bn: JavaScript দিয়ে বানানো পাতা
+    steps:
+      - path: sa > fe > en
+        text:
+          en: The HTML is nearly empty.
+          bn: HTML প্রায় খালি।
+      - path: en > pw
+        text:
+          en: "Only now the slow way: open a real browser."
+          bn: "শুধু তখনই ধীর পথ: আসল একটা ব্রাউজার খোলা।"
+      - path: pw > tr > sv
+        text:
+          en: Then it continues as usual.
+          bn: তারপর আগের মতোই চলে।
+  - name:
+      en: An attack
+      bn: একটা আক্রমণ
+    steps:
+      - path: u > q > al
+        text:
+          en: Somebody enters http://my-shop.example, but the name points to 169.254.169.254.
+          bn: কেউ দিল http://my-shop.example, কিন্তু নামটা দেখাচ্ছে 169.254.169.254।
+      - path: al > sa
+        text:
+          en: That is an address inside the cloud, with secret keys. The guard says no. It checks every redirect too.
+          bn: ওটা cloud-এর ভেতরের ঠিকানা, সেখানে গোপন key থাকে। Guard না বলে। প্রতিটা redirect-ও সে দেখে।

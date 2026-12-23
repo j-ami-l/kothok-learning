@@ -12,6 +12,8 @@
 
 ## ছবি
 
+<!-- viz:25 -->
+
 ```
  approved facts ─┐
  vertical pack ──┼─► version 3 (frozen) ─► tests ─► ready ─► LIVE

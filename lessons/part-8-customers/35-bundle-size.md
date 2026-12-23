@@ -20,6 +20,8 @@ The shop's visitor did not ask for our widget. On a slow phone, each extra 100 K
 
 ## Picture: load only what is needed
 
+<!-- viz:35-budget -->
+
 ```
  page opens      ─► agent.js, small: button + chat     (≤ 50 KB)
  click "Chat"    ─► open the WebSocket

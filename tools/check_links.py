@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 bad = total = 0
 for page in sorted(ROOT.rglob("*.md")):
-    if "playground" in page.parts:
+    if {"playground", "node_modules"} & set(page.parts):
         continue
     # Examples inside code blocks are not links
     text = re.sub(r"```.*?```", "", page.read_text(), flags=re.S)

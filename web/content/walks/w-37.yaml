@@ -1,0 +1,94 @@
+title:
+  en: The customer interrupts
+  bn: গ্রাহক মাঝখানে কথা বলেন
+files:
+  call:
+    example: call.py
+    role:
+      en: one phone call (planned)
+      bn: একটা ফোনকল (পরিকল্পনায়)
+    text: |
+      class Call:
+          async def answer(self, question):
+              self.writing = asyncio.create_task(self.speak(question))
+
+          async def customer_speaks(self):
+              self.speaker.clear()
+              self.writing.cancel()
+              self.history.append(self.speaker.already_heard())
+  tok:
+    example: call_token.py
+    role:
+      en: the ticket for a call (planned)
+      bn: কলের টিকিট (পরিকল্পনায়)
+    text: |
+      def call_token(widget_key, room):
+          return sign({
+              "room": room,
+              "widget": widget_key,
+              "ends": now() + 5 * 60,
+          }, LIVEKIT_SECRET)
+  main:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: the same guard as for chat
+      bn: chat-এর একই পাহারা
+    show:
+      - '@app.websocket("/ws/widget") .. await websocket.close(1008)'
+  eng:
+    path: kothok/backend/app/modules/answer_engine/engine.py
+    role:
+      en: cleans up
+      bn: গুছিয়ে দেয়
+    show:
+      - async def _cancel_tasks .. await task
+      - "finally:"
+      - pending = [ .. await _cancel_tasks
+steps:
+  - at:
+      - file: main
+        line: if widget is None or
+      - file: tok
+        line: def call_token
+    now: key + address of the shop's page
+    text:
+      en: "Before a call the same guard asks: is this key allowed on this website? Only then there is a token."
+      bn: "কলের আগে একই পাহারাদার জিজ্ঞেস করে: এই website-এ কি এই key চলবে? তবেই token পাওয়া যায়।"
+  - at:
+      - file: tok
+        line: '"room": room,'
+        more: 2
+    now: one room, five minutes
+    text:
+      en: The token opens one room, for a short time. The big secret never leaves our server.
+      bn: token অল্প সময়ের জন্য শুধু একটা room খোলে। আসল গোপন key কখনো আমাদের server ছাড়ে না।
+  - at:
+      - file: call
+        line: self.writing = asyncio.create_task
+    now: "state: speaking"
+    text:
+      en: The answer runs as a task of its own. So the program can listen while it speaks.
+      bn: উত্তর দেওয়াটা চলে আলাদা একটা task হিসেবে। তাই program বলতে বলতেই শুনতে পারে।
+  - at:
+      - file: call
+        line: self.speaker.clear()
+    now: '"No, I mean outside Dhaka!"'
+    text:
+      en: "The customer speaks. First of all: silence. Also throw away the sound that is waiting to be played."
+      bn: "গ্রাহক কথা বললেন। সবার আগে: চুপ। যে শব্দ বাজার অপেক্ষায় আছে, সেটাও ফেলে দিন।"
+  - at:
+      - file: call
+        line: self.writing.cancel()
+      - file: eng
+        line: await _cancel_tasks
+    now: CancelledError → finally
+    text:
+      en: Then stop the writing. In the engine, "finally" still runs and stops all its helpers, so nothing goes on in secret and costs money.
+      bn: তারপর লেখা থামান। engine-এর "finally" তবু চলে আর তার সব সাহায্যকারীকে থামায়, তাই লুকিয়ে কিছু চলে টাকা খরচ হয় না।
+  - at:
+      - file: call
+        line: self.history.append
+    now: 'heard: "Delivery costs 60"'
+    text:
+      en: Remember only what the customer really heard. Otherwise the agent believes it said something that nobody heard.
+      bn: গ্রাহক সত্যিই যতটুকু শুনেছেন, শুধু সেটুকু মনে রাখুন। তা না হলে agent ভাববে সে এমন কিছু বলেছে, যা কেউ শোনেনি।

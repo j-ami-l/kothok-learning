@@ -1,0 +1,95 @@
+title:
+  en: Every attack must pass many walls
+  bn: প্রতিটা আক্রমণকে অনেক দেয়াল পেরোতে হয়
+boxes:
+  in:
+    label: Internet
+    kind: stop
+    at: [0, 0]
+  fw:
+    label: HTTPS, firewall
+    kind: program
+    at: [1, 0]
+  or:
+    label: Origin, CSRF
+    note: rate limits
+    kind: program
+    at: [2, 0]
+  se:
+    label:
+      en: Session, role
+      bn: Session, ভূমিকা
+    kind: program
+    at: [3, 0]
+  inp:
+    label:
+      en: Input checks
+      bn: Input যাচাই
+    note:
+      en: files, URLs
+      bn: ফাইল, URL
+    kind: program
+    at: [3, 1]
+  rls:
+    label: RLS
+    note:
+      en: weak role
+      bn: দুর্বল role
+    kind: program
+    at: [2, 1]
+  db:
+    label:
+      en: Data
+      bn: তথ্য
+    kind: knowledge
+    at: [1, 1]
+lines:
+  - from: in
+    to: fw
+  - from: fw
+    to: or
+  - from: or
+    to: se
+  - from: se
+    to: inp
+  - from: inp
+    to: rls
+  - from: rls
+    to: db
+stories:
+  - name:
+      en: Strange website
+      bn: অচেনা ওয়েবসাইট
+    steps:
+      - path: in > fw > or
+        text:
+          en: A strange page tries to use your cookie. Origin and CSRF checks say no.
+          bn: অচেনা একটা পাতা আপনার cookie ব্যবহার করতে চায়। Origin আর CSRF যাচাই না বলে।
+  - name:
+      en: A staff member wants more
+      bn: কর্মী আরও ক্ষমতা চায়
+    steps:
+      - path: in > fw > or > se
+        text:
+          en: "The session is real, but the role is not enough: 403."
+          bn: "Session আসল, কিন্তু ভূমিকা যথেষ্ট নয়: 403।"
+  - name:
+      en: A trick address
+      bn: চালাকির ঠিকানা
+    steps:
+      - path: in > fw > or > se > inp
+        text:
+          en: An owner enters an address inside our network. The SSRF guard stops it.
+          bn: একজন মালিক আমাদের network-এর ভেতরের একটা ঠিকানা দেয়। SSRF guard সেটা থামায়।
+  - name:
+      en: Our own mistake
+      bn: আমাদের নিজের ভুল
+    steps:
+      - path: in > fw > or > se > inp > rls
+        text:
+          en: A developer forgot a filter. All walls were passed.
+          bn: Developer ছাঁকনি লিখতে ভুলে গেছে। সব দেয়াল পেরিয়ে গেছে।
+      - path: +rls
+        text:
+          en: But the database itself shows only this shop's rows. The last wall holds.
+          bn: কিন্তু database নিজেই শুধু এই দোকানের সারি দেখায়। শেষ দেয়াল টিকে যায়।

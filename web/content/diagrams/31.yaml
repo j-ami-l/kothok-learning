@@ -1,0 +1,112 @@
+title:
+  en: "Two graders: code first, then a model"
+  bn: "দুই পরীক্ষক: আগে কোড, তারপর মডেল"
+boxes:
+  c:
+    label:
+      en: Conversation
+      bn: কথোপকথন
+    kind: people
+    at: [0, 0]
+  k:
+    label:
+      en: Fixed checks
+      bn: বাঁধা যাচাই
+    note:
+      en: our code
+      bn: আমাদের কোড
+    kind: program
+    at: [1, 0]
+  m:
+    label:
+      en: Model grader
+      bn: মডেল-পরীক্ষক
+    note:
+      en: another model
+      bn: অন্য একটা মডেল
+    kind: ai
+    at: [2, 0]
+  p:
+    label:
+      en: PASS
+      bn: পাস
+    kind: good
+    at: [3, 0]
+  f1:
+    label:
+      en: FAIL
+      bn: ফেল
+    note:
+      en: with evidence
+      bn: প্রমাণ সহ
+    kind: stop
+    at: [1, 1]
+  f2:
+    label:
+      en: FAIL
+      bn: ফেল
+    note:
+      en: with a reason
+      bn: কারণ সহ
+    kind: stop
+    at: [2, 1]
+  o:
+    label:
+      en: Owner
+      bn: মালিক
+    note:
+      en: can override
+      bn: রায় বদলাতে পারে
+    kind: people
+    at: [3, 1]
+lines:
+  - from: c
+    to: k
+  - from: k
+    to: m
+    label:
+      en: pass
+      bn: পাস
+  - from: k
+    to: f1
+    label:
+      en: fail
+      bn: ফেল
+  - from: m
+    to: p
+    label:
+      en: pass
+      bn: পাস
+  - from: m
+    to: f2
+    label:
+      en: fail
+      bn: ফেল
+  - from: f2
+    to: o
+stories:
+  - steps:
+      - path: c > k
+        text:
+          en: "Is the number 60 in the answer? Code can check this: cheap, and always the same."
+          bn: "উত্তরে কি 60 সংখ্যাটা আছে? কোড এটা দেখতে পারে: সস্তা, আর সবসময় একই ফল।"
+      - path: k > f1
+        text:
+          en: A clear mistake stops here. No model needed.
+          bn: স্পষ্ট ভুল এখানেই থামে। মডেল লাগে না।
+      - path: k > m
+        text:
+          en: "Some things need understanding: was it polite, did it answer the question?"
+          bn: "কিছু জিনিস বুঝতে হয়: ভদ্র ছিল কি? প্রশ্নের উত্তর দিয়েছে কি?"
+      - path: m > p
+        text:
+          en: The grader is a different model. A model likes its own mistakes.
+          bn: পরীক্ষক আলাদা একটা মডেল। মডেল নিজের ভুল পছন্দ করে।
+      - path: m > f2
+        text:
+          en: A fail always has a reason you can read.
+          bn: ফেলের সাথে সবসময় একটা কারণ থাকে, যা আপনি পড়তে পারেন।
+      - path: f2 > o
+        text:
+          en: The owner may disagree, but name and reason are written down.
+          bn: মালিক একমত না-ও হতে পারে, কিন্তু নাম আর কারণ লেখা থাকে।

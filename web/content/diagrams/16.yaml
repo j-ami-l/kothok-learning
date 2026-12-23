@@ -1,0 +1,65 @@
+title:
+  en: An upload and its background job
+  bn: Upload আর তার background job
+kind: talk
+boxes:
+  b:
+    label:
+      en: Browser
+      bn: ব্রাউজার
+    kind: people
+  a:
+    label: API
+    kind: program
+  q:
+    label: Redis queue
+    kind: program
+  w:
+    label: Worker
+    kind: knowledge
+stories:
+  - steps:
+      - path: b > a
+        say: upload
+        text:
+          en: The owner sends a file.
+          bn: মালিক একটা ফাইল পাঠায়।
+      - path: a > a
+        say: "row: pending"
+        text:
+          en: First the row, so nothing gets lost.
+          bn: আগে সারিটা, যাতে কিছু না হারায়।
+      - path: a > q
+        say: enqueue job
+        text:
+          en: 'A small slip: "read source 7".'
+          bn: 'ছোট একটা চিরকুট: "7 নম্বর source পড়ো"।'
+      - path: a > b
+        say: 201 created
+        text:
+          en: The browser is free after a moment.
+          bn: এক মুহূর্ত পরেই ব্রাউজার মুক্ত।
+      - path: q > w
+        say:
+          en: take job
+          bn: job নাও
+        text:
+          en: The worker gets the slip when it has time.
+          bn: Worker সময় পেলে চিরকুটটা নেয়।
+      - path: w > w
+        say: processing
+        text:
+          en: It reads the file and makes chunks.
+          bn: সে ফাইল পড়ে chunk বানায়।
+      - path: b > a
+        say:
+          en: how is it?
+          bn: কী অবস্থা?
+        text:
+          en: Every 3 seconds the page asks for the status.
+          bn: প্রতি 3 সেকেন্ডে পাতাটা অবস্থা জিজ্ঞেস করে।
+      - path: w > w
+        say: done / failed
+        text:
+          en: The result is written into the row. The next question sees it.
+          bn: ফল সারিতে লেখা হয়। পরের প্রশ্নে সেটা দেখা যায়।

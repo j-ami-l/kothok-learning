@@ -1,0 +1,85 @@
+title:
+  en: Which task can start now?
+  bn: কোন কাজ এখন শুরু করা যায়?
+files:
+  json:
+    path: kothok-learning/practice/issues/tasks.json
+    role:
+      en: who waits for whom
+      bn: কে কার জন্য অপেক্ষা করে
+    show:
+      - '"F0-1" .. "F0-10"'
+  list:
+    path: kothok/docs/00-overview/task-list.md
+    role:
+      en: the same in the project
+      bn: project-এ একই তালিকা
+    show:
+      - "**F0-1** Create .. **F0-5** Tenant session"
+  comp:
+    path: kothok/docker-compose.yml
+    role:
+      en: made by F0-2
+      bn: F0-2 এটা বানায়
+    show:
+      - "services: .. image: pgvector"
+  mig:
+    path: kothok/backend/alembic/versions/0001_add_rls_probes_pattern.py
+    role:
+      en: uses F0-3
+      bn: F0-3 এটা ব্যবহার করে
+    show:
+      - "revision: str = .. down_revision"
+  db:
+    path: kothok/backend/app/core/db.py
+    role:
+      en: made by F0-5
+      bn: F0-5 এটা বানায়
+    show:
+      - async def tenant_session .. yield session
+steps:
+  - at:
+      - file: list
+        line: "**F0-1** Create"
+      - file: json
+        line: '"F0-1"'
+    now: '"F0-1": [] → waits for nobody'
+    text:
+      en: 'The column with "—" means: this task waits for nothing. In the lab it is an empty list.'
+      bn: '"—" চিহ্নের মানে: এই কাজ কিছুর জন্য অপেক্ষা করে না। lab-এ সেটা একটা খালি তালিকা।'
+  - at:
+      - file: json
+        line: '"F0-2"'
+      - file: comp
+        line: "services:"
+        more: 2
+    now: done = {F0-1} → F0-2 can start
+    text:
+      en: Next comes Docker Compose. Without a database nobody can go on.
+      bn: এরপর Docker Compose। database ছাড়া কেউ এগোতে পারে না।
+  - at:
+      - file: json
+        line: '"F0-3"'
+        more: 1
+      - file: mig
+        line: "revision: str ="
+    now: done = {F0-1, F0-2} → F0-3 and F0-4 can start
+    text:
+      en: Now two tasks are free at the same time. Two people can work in parallel.
+      bn: এখন একসাথে দুইটা কাজ খোলা। দুইজন পাশাপাশি কাজ করতে পারেন।
+  - at:
+      - file: json
+        line: '"F0-5"'
+      - file: db
+        line: async def tenant_session
+    now: F0-5 needs F0-3 and F0-4
+    text:
+      en: The tenant session needs migrations and the API skeleton. Both must be finished first.
+      bn: tenant session-এর জন্য migration আর API-র কাঠামো দুটোই লাগে। আগে দুটোই শেষ হতে হবে।
+  - at:
+      - file: json
+        line: '"F0-10"'
+    now: F0-1 → F0-2 → F0-3 → F0-5 → F0-8 → F0-10
+    text:
+      en: "F0-10 brings all together. The longest line decides the date: more people cannot make it shorter."
+      bn: "F0-10 সবকিছু এক করে। সবচেয়ে লম্বা লাইনটাই তারিখ ঠিক করে: বেশি মানুষ দিলেও সেটা ছোট হয় না।"

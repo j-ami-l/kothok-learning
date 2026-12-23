@@ -1,0 +1,99 @@
+title:
+  en: Sign in with Google, then one safe click
+  bn: Google দিয়ে sign in, তারপর একটা নিরাপদ click
+files:
+  rout:
+    path: kothok/backend/app/modules/auth/router.py
+    role:
+      en: the callback
+      bn: callback
+    show:
+      - async def google_callback .. return resp
+  oa:
+    path: kothok/backend/app/modules/auth/oauth.py
+    role:
+      en: talks to Google
+      bn: Google-এর সাথে কথা বলে
+    show:
+      - "async def exchange_code(self, code: str, redirect_uri: str) -> GoogleUserInfo: .. raise UnauthorizedError"
+  svc:
+    path: kothok/backend/app/modules/auth/service.py
+    role:
+      en: sessions and CSRF
+      bn: session আর CSRF
+    show:
+      - def hash_token .. return
+      - def verify_state .. return hmac
+      - def set_auth_cookies .. domain=domain,
+      - httponly=False,
+      - def verify_csrf .. raise ForbiddenError("Invalid CSRF token")
+      - raw_token = secrets.token_urlsafe(32) .. token_digest
+      - text("SELECT create_user_session
+      - 'async def _resolve_db_session .. {"thash": token_digest}'
+  cli:
+    path: kothok/frontend/src/api/client.ts
+    role:
+      en: sends the CSRF number
+      bn: CSRF নম্বর পাঠায়
+    show:
+      - const csrfMiddleware .. };
+steps:
+  - at:
+      - file: rout
+        line: if not verify_state(
+      - file: svc
+        line: def verify_state
+    now: state from the address = state from the cookie?
+    text:
+      en: Google sends the visitor back. First we check that this sign-in was really started by us.
+      bn: Google ভিজিটরকে ফেরত পাঠায়। আগে দেখি এই sign-in সত্যিই আমরা শুরু করেছিলাম কি না।
+  - at:
+      - file: rout
+        line: user_info = await oauth.exchange_code
+      - file: oa
+        line: await client.fetch_token
+    now: 'code → token → {"email": "rina@example.com"}'
+    text:
+      en: Our server asks Google directly, with the one-time code. The browser never sees Google's token.
+      bn: আমাদের server একবার ব্যবহারের code দিয়ে সরাসরি Google-কে জিজ্ঞেস করে। browser কখনো Google-এর token দেখে না।
+  - at:
+      - file: rout
+        line: raw_token = await
+      - file: svc
+        line: raw_token = secrets.token_urlsafe(32)
+        more: 1
+    now: |-
+      browser: 43 random characters
+      database: only the SHA-256 of it
+    text:
+      en: We make our own session. The database keeps only the hash, so a stolen copy of the database opens no door.
+      bn: আমরা নিজেদের session বানাই। database শুধু hash রাখে, তাই চুরি হওয়া database দিয়ে কোনো দরজা খোলে না।
+  - at:
+      - file: rout
+        line: set_auth_cookies(resp
+      - file: svc
+        line: httponly=True,
+    now: |-
+      kothok_session: JavaScript cannot read it
+      kothok_csrf: JavaScript may read it
+    text:
+      en: Two cookies. The important one is HttpOnly. The other one is only for the CSRF check.
+      bn: দুটো cookie। আসলটা HttpOnly। অন্যটা শুধু CSRF যাচাইয়ের জন্য।
+  - at:
+      - file: cli
+        line: const csrfToken = readCookie
+      - file: svc
+        line: def verify_csrf
+    now: cookie = header?
+    text:
+      en: Later you click "Delete". Our page copies the number into a header. A strange website cannot read the cookie, so it cannot do this.
+      bn: পরে আপনি "Delete" চাপলেন। আমাদের page নম্বরটা header-এ কপি করে। অচেনা website cookie পড়তে পারে না, তাই এটা করতেও পারে না।
+  - at:
+      - file: svc
+        line: async def _resolve_db_session
+      - file: svc
+        line: def hash_token
+    now: token → hash → user, shop, role
+    text:
+      en: For each request the token is hashed again, and the database says who it belongs to.
+      bn: প্রতিটা request-এ token আবার hash হয়, আর database বলে এটা কার।

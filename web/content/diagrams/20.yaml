@@ -1,0 +1,89 @@
+title:
+  en: From text to checked facts
+  bn: লেখা থেকে যাচাই করা fact
+boxes:
+  c:
+    label: Chunks
+    kind: knowledge
+    at: [0, 1]
+  m:
+    label: Model
+    note:
+      en: fills a form
+      bn: ফর্ম পূরণ করে
+    kind: ai
+    at: [1, 1]
+  code:
+    label:
+      en: Our code checks
+      bn: আমাদের কোড দেখে
+    kind: program
+    at: [2, 1]
+  f:
+    label: Fact
+    note: pending
+    kind: good
+    at: [3, 1]
+  l:
+    label:
+      en: Expected list
+      bn: যা থাকার কথা
+    kind: knowledge
+    at: [1, 0]
+  o:
+    label:
+      en: Other sources
+      bn: অন্য source
+    kind: knowledge
+    at: [1, 2]
+  mi:
+    label:
+      en: Missing
+      bn: নেই
+    kind: stop
+    at: [3, 0]
+  co:
+    label:
+      en: Conflict
+      bn: বিরোধ
+    kind: stop
+    at: [3, 2]
+lines:
+  - from: c
+    to: m
+  - from: m
+    to: code
+  - from: l
+    to: code
+    route: hv
+  - from: o
+    to: code
+    route: hv
+  - from: code
+    to: f
+  - from: code
+    to: mi
+  - from: code
+    to: co
+stories:
+  - steps:
+      - path: c > m
+        text:
+          en: "The model reads a chunk and fills a form: name, value, source sentence."
+          bn: "মডেল একটা chunk পড়ে ফর্ম পূরণ করে: নাম, মান, উৎসের বাক্য।"
+      - path: m > code
+        text:
+          en: "Models can invent things. Our code looks: is this sentence really in the text?"
+          bn: "মডেল বানিয়ে বলতে পারে। আমাদের কোড দেখে: এই বাক্য কি সত্যিই লেখায় আছে?"
+      - path: code > f
+        text:
+          en: A good fact is saved as pending. It is not used before the owner approves it.
+          bn: ভালো fact pending হিসেবে জমা হয়। মালিকের অনুমোদনের আগে ব্যবহার হয় না।
+      - path: l > code > mi
+        text:
+          en: We expect a return policy from every shop. Not found? Then it is listed as missing.
+          bn: প্রতিটা দোকানের একটা রিটার্ন নীতি থাকার কথা। পাওয়া যায়নি? তাহলে "নেই" তালিকায়।
+      - path: o > code > co
+        text:
+          en: The website says 60, the PDF says 70. The owner must decide.
+          bn: ওয়েবসাইট বলে 60, PDF বলে 70। সিদ্ধান্ত মালিকের।

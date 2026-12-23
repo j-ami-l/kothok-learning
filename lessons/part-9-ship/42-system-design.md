@@ -10,6 +10,8 @@ You have already touched every part. Now see it whole.
 
 ## Picture: the complete Kothok
 
+<!-- viz:42 -->
+
 ```
   OWNER                                        CUSTOMER on shop.example
     │                                              │              │

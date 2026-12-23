@@ -1,0 +1,107 @@
+title:
+  en: From many files to a few
+  bn: অনেক ফাইল থেকে অল্প কয়েকটা
+boxes:
+  p:
+    label: sources/page.tsx
+    note:
+      en: start here
+      bn: এখান থেকে শুরু
+    kind: program
+    at: [0, 1]
+  m:
+    label: SourcesManager
+    note:
+      en: our code
+      bn: আমাদের কোড
+    kind: program
+    at: [1, 1]
+  a:
+    label: API client
+    kind: program
+    at: [2, 0]
+  i:
+    label:
+      en: Forms, word list
+      bn: Form, শব্দের তালিকা
+    kind: program
+    at: [2, 1]
+  r:
+    label: React, Next.js
+    kind: program
+    at: [2, 2]
+  x:
+    label:
+      en: Unused library code
+      bn: অব্যবহৃত কোড
+    note: tree shaking
+    kind: stop
+    at: [1, 0]
+  own:
+    label:
+      en: Page file
+      bn: পাতার ফাইল
+    note: 4.6 KB
+    kind: good
+    at: [3, 1]
+  sh:
+    label:
+      en: Shared files
+      bn: ভাগ করা ফাইল
+    note: 102 KB
+    kind: knowledge
+    at: [3, 2]
+  b:
+    label:
+      en: Browser
+      bn: ব্রাউজার
+    note:
+      en: 136 KB in all
+      bn: মোট 136 KB
+    kind: people
+    at: [4, 2]
+lines:
+  - from: p
+    to: m
+  - from: m
+    to: a
+  - from: m
+    to: i
+  - from: m
+    to: r
+  - from: a
+    to: own
+  - from: i
+    to: own
+  - from: r
+    to: sh
+  - from: own
+    to: b
+  - from: sh
+    to: b
+stories:
+  - steps:
+      - path: p > m
+        text:
+          en: The bundler opens the page and follows every import.
+          bn: Bundler পাতাটা খুলে প্রতিটা import ধরে ধরে যায়।
+      - path: m > a m > i m > r
+        text:
+          en: Then the imports of those files, until nothing is left. This is the module graph.
+          bn: তারপর ওই ফাইলগুলোর import, যতক্ষণ না কিছু বাকি থাকে। এটাই module graph।
+      - path: +x
+        text:
+          en: Library code that nobody imports falls off, for example more than 1000 icons.
+          bn: Library-র যে কোড কেউ import করে না, তা ঝরে পড়ে, যেমন হাজারের বেশি icon।
+      - path: a > own i > own
+        text:
+          en: Code for this page goes into its own small file.
+          bn: এই পাতার কোড যায় তার নিজের ছোট ফাইলে।
+      - path: r > sh
+        text:
+          en: Code that every page needs goes into shared files.
+          bn: সব পাতার যা লাগে, সেই কোড যায় ভাগ করা ফাইলে।
+      - path: own > b sh > b
+        text:
+          en: The browser takes the shared files, some helpers and the page file. On the next page it already has the shared ones.
+          bn: ব্রাউজার নেয় ভাগ করা ফাইল, কিছু সহায়ক আর পাতার ফাইল। পরের পাতায় ভাগ করাগুলো আগে থেকেই থাকে।

@@ -14,6 +14,8 @@ You repair one thing and break another. Nobody can check 300 behaviours by hand 
 
 ## Picture
 
+<!-- viz:40 -->
+
 ```
  few    ▲   end-to-end: browser clicks through everything     slow, breaks easily
         │   integration: API + real database                  the most valuable here

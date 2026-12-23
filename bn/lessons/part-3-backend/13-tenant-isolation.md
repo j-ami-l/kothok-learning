@@ -14,6 +14,8 @@
 
 ## ছবি
 
+<!-- viz:13-rls -->
+
 ```
  Code: SELECT * FROM source          (the developer forgot the filter!)
              │

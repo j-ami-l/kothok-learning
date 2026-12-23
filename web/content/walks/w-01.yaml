@@ -1,0 +1,75 @@
+title:
+  en: One rule, from Rima's page to an answer (mini-kothok)
+  bn: "একটাই নিয়ম: রিমার পেজ থেকে উত্তর পর্যন্ত (mini-kothok)"
+files:
+  page:
+    example: shop-page.txt
+    role:
+      en: what Rima wrote
+      bn: রিমা যা লিখেছেন
+    text: |
+      Delivery inside Dhaka: 60 taka
+      Return: within 7 days
+  know:
+    path: kothok-learning/mini-kothok/app/knowledge.py
+    role:
+      en: finds the facts
+      bn: fact খুঁজে বের করে
+    show:
+      - _FACT_LINE =
+      - def extract .. return [(m[1]
+  packs:
+    path: kothok-learning/mini-kothok/app/packs.py
+    role:
+      en: when a person must help
+      bn: কখন মানুষ লাগবে
+    show:
+      - HANDOFF = { .. }
+      - def needs_human .. return any
+  ans:
+    path: kothok-learning/mini-kothok/app/answers.py
+    role:
+      en: answers the customer
+      bn: গ্রাহককে উত্তর দেয়
+    show:
+      - NOT_SURE_EN
+      - async def answer( .. return Answer("handoff"
+      - 'if fact is not None: .. return Answer("fact_hit"'
+      - 'if not good: .. return Answer("not_sure"'
+steps:
+  - at:
+      - file: page
+        line: Delivery inside Dhaka
+      - file: know
+        line: def extract
+    now: ("Delivery inside Dhaka", "60 taka")
+    text:
+      en: "First the shop's own words become facts: a name and a value. Rima checks and approves them."
+      bn: "প্রথমে দোকানের নিজের কথাগুলো fact হয়: একটা নাম আর একটা মান। রিমা সেগুলো দেখে approve করেন।"
+  - at:
+      - file: ans
+        line: if packs.needs_human
+      - file: packs
+        line: def needs_human
+    now: '"My item arrived damaged" → a person'
+    text:
+      en: "A customer writes. The first question is always: is this something a person must do?"
+      bn: "একজন গ্রাহক লিখলেন। প্রথম প্রশ্ন সবসময় এটাই: কাজটা কি একজন মানুষেরই করা দরকার?"
+  - at:
+      - file: ans
+        line: return Answer("fact_hit"
+      - file: page
+        line: Delivery inside Dhaka
+    now: '"Delivery inside Dhaka?" → "Delivery inside Dhaka: 60 taka"'
+    text:
+      en: The question matches an approved fact. So the answer is Rima's own value, and nothing is invented.
+      bn: প্রশ্নটা একটা approved fact-এর সাথে মেলে। তাই উত্তর রিমার নিজের মান, কিছুই বানানো নয়।
+  - at:
+      - file: ans
+        line: return Answer("not_sure"
+      - file: ans
+        line: NOT_SURE_EN
+    now: '"Do you sell cars?" → "I am not sure about that. ..."'
+    text:
+      en: "Nothing on the page fits. Then the agent says so. This is the rule that explains everything: no evidence, no answer."
+      bn: "পেজে কিছুই মিলল না। তখন agent সেটা সোজা বলে দেয়। এই নিয়মেই সব বোঝা যায়: প্রমাণ নেই, তো উত্তর নেই।"

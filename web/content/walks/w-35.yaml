@@ -1,0 +1,88 @@
+title:
+  en: What does the shop's visitor download, and when?
+  bn: দোকানের ভিজিটর কী download করেন, আর কখন?
+files:
+  shop:
+    example: shop.html
+    role:
+      en: somebody else's page
+      bn: অন্য কারও পেজ
+    text: |
+      <style>
+        button { background: red !important }
+      </style>
+      <script src="http://localhost:8100/widget.js"
+              data-key="abc123"></script>
+  wid:
+    path: kothok-learning/mini-kothok/app/static/widget.js
+    role:
+      en: our small file
+      bn: আমাদের ছোট ফাইল
+    show:
+      - const script = .. const root =
+      - <button class="open">
+      - function connect() { .. socket =
+      - if (socket?.readyState
+  voice:
+    example: widget-voice.js
+    role:
+      en: the voice part (planned)
+      bn: voice অংশ (পরিকল্পনায়)
+    text: |
+      callButton.onclick = async () => {
+        const { startCall } = await import("./voice.js");
+        await startCall(script.dataset.key);
+      };
+  srs:
+    path: kothok/docs/01-requirements/srs.md
+    role:
+      en: the limit
+      bn: সীমা
+    show:
+      - NFR-P-08 | The JavaScript .. NFR-P-09
+steps:
+  - at:
+      - file: shop
+        line: <script src=
+        more: 1
+      - file: wid
+        line: const script =
+    now: "downloaded: widget.js, a few KB"
+    text:
+      en: The shop adds one line. The browser gets one small file. It has no library inside.
+      bn: দোকান একটা লাইন যোগ করে। browser একটা ছোট ফাইল পায়। ভিতরে কোনো library নেই।
+  - at:
+      - file: shop
+        line: "button { background: red"
+      - file: wid
+        line: const root =
+    now: our button stays as it is
+    text:
+      en: The shop's style wants all buttons red. The Shadow DOM is a wall, so it does not reach ours.
+      bn: দোকানের style চায় সব button লাল হোক। Shadow DOM একটা দেয়াল, তাই সেটা আমাদের button-এ পৌঁছায় না।
+  - at:
+      - file: wid
+        line: if (socket?.readyState
+      - file: wid
+        line: function connect() {
+    now: first question → connect
+    text:
+      en: No connection yet. It opens with the first question. Somebody who only looks at the shop costs nothing.
+      bn: এখনো কোনো connection নেই। প্রথম প্রশ্নের সাথে সেটা খোলে। যিনি শুধু দোকান দেখেন, তাঁর জন্য কোনো খরচ নেই।
+  - at:
+      - file: voice
+        line: const { startCall } = await import
+    now: click on "Call" → now voice.js is downloaded
+    text:
+      en: For voice we need a big library. import(...) inside the function loads it only after the click.
+      bn: voice-এর জন্য বড় একটা library লাগে। function-এর ভিতরের import(...) সেটা আনে শুধু click করার পরে।
+  - at:
+      - file: voice
+        line: const { startCall } = await import
+      - file: srs
+        line: NFR-P-08 | The JavaScript
+        more: 1
+    now: "before voice: at most 50 KB"
+    text:
+      en: Both rules are written down as requirements, so they can be checked with every change.
+      bn: দুইটা নিয়মই requirement হিসেবে লেখা আছে, তাই প্রতিটা বদলের সাথে যাচাই করা যায়।

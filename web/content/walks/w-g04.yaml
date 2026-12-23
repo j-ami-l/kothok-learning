@@ -1,0 +1,72 @@
+title:
+  en: Why one line can stop everybody
+  bn: একটা লাইন কেন সবাইকে থামিয়ে দিতে পারে
+files:
+  lab:
+    path: kothok-learning/experiments/fastapi/main.py
+    role:
+      en: three ways to wait
+      bn: অপেক্ষার তিন উপায়
+    show:
+      - '@app.get("/wait/async") .. @app.get("/health")'
+      - async def health()
+      - 'return {"status": "ok"}'
+  meas:
+    path: kothok-learning/experiments/fastapi/measure.py
+    role:
+      en: 100 people at once
+      bn: একসাথে 100 জন
+    show:
+      - for path in ("/wait/async" .. times = await crowd
+  jobs:
+    path: kothok/backend/app/modules/sources/jobs.py
+    role:
+      en: Kothok does it right
+      bn: Kothok ঠিকভাবে করে
+    show:
+      - "# 3. CPU-heavy .. bundled = await asyncio.to_thread"
+steps:
+  - at:
+      - file: meas
+        line: crowd = asyncio.gather
+      - file: lab
+        line: async def wait_async
+    now: 100 requests at the same moment
+    text:
+      en: The measuring program sends 100 requests together.
+      bn: মাপার program একসাথে 100টা request পাঠায়।
+  - at:
+      - file: lab
+        line: await asyncio.sleep(0.1)
+    now: all 100 done after 118 ms
+    text:
+      en: 'await says: "I am waiting, take the next one." All 100 waits run at the same time.'
+      bn: 'await বলে: "আমি অপেক্ষা করছি, পরের জনকে নাও।" 100টা অপেক্ষা একই সময়ে চলে।'
+  - at:
+      - file: meas
+        line: for path in
+      - file: lab
+        line: def wait_thread()
+    now: all 100 done after 331 ms
+    text:
+      en: 'No "async" before def. So FastAPI gives each call a thread. Only 40 fit at once: three rounds.'
+      bn: 'def-এর আগে "async" নেই। তাই FastAPI প্রতিটা ডাককে একটা thread দেয়। একসাথে মাত্র 40টা ধরে: তাই তিন দফা।'
+  - at:
+      - file: meas
+        line: health = await get("/health")
+      - file: lab
+        line: "time.sleep(0.1)  # wrong"
+    now: |-
+      all 100 done after 10147 ms
+      /health answered after 10125 ms
+    text:
+      en: time.sleep holds the only loop. Even the tiny /health question must wait until all 100 are finished.
+      bn: time.sleep একমাত্র loop-টা আটকে রাখে। ছোট্ট /health প্রশ্নকেও 100 জন শেষ হওয়া পর্যন্ত বসে থাকতে হয়।
+  - at:
+      - file: jobs
+        line: pages = await asyncio.to_thread
+        more: 1
+    now: kind = PDF
+    text:
+      en: "The same idea in Kothok: reading a PDF is heavy, so to_thread moves it away from the loop."
+      bn: "Kothok-এ একই চিন্তা: PDF পড়া ভারী কাজ, তাই to_thread সেটা loop থেকে সরিয়ে নেয়।"

@@ -20,6 +20,8 @@ It is small, but touches every part: fact, engine, language, cache, tests, versi
 
 ## Picture
 
+<!-- viz:45 -->
+
 ```
  "এখন কি খোলা?" ─► intent "open now?" ─► approved fact, right release ─► compare with Dhaka time
                                                  │ none                         │

@@ -1,0 +1,65 @@
+title:
+  en: The life of a decision
+  bn: একটা সিদ্ধান্তের জীবন
+boxes:
+  p:
+    label: Proposed
+    note:
+      en: may be edited
+      bn: বদলানো যায়
+    kind: program
+    at: [0, 0]
+  a:
+    label: Accepted
+    note:
+      en: never edited
+      bn: কখনো বদলায় না
+    kind: good
+    at: [1, 0]
+  s:
+    label: Superseded
+    note:
+      en: by a new ADR
+      bn: নতুন ADR দিয়ে
+    kind: stop
+    at: [2, 0]
+  n:
+    label:
+      en: New ADR
+      bn: নতুন ADR
+    note:
+      en: accepted
+      bn: মেনে নেওয়া
+    kind: good
+    at: [2, 1]
+lines:
+  - from: p
+    to: a
+    label:
+      en: team agrees
+      bn: দল একমত
+  - from: a
+    to: s
+    label:
+      en: mind changed
+      bn: মত বদলেছে
+  - from: n
+    to: s
+stories:
+  - steps:
+      - path: +p
+        text:
+          en: "Somebody writes: problem, decision, at least two alternatives, honest disadvantages."
+          bn: "কেউ লেখে: সমস্যা, সিদ্ধান্ত, অন্তত দুটো বিকল্প, সৎ খারাপ দিক।"
+      - path: p > a
+        text:
+          en: The team agrees. From now on the text is frozen.
+          bn: দল একমত হয়। এখন থেকে লেখাটা জমাট।
+      - path: a > s
+        text:
+          en: 'Later we learn something new. The old page gets only one line: "superseded by".'
+          bn: 'পরে আমরা নতুন কিছু শিখি। পুরোনো পাতায় যোগ হয় শুধু একটা লাইন: "superseded by"।'
+      - path: n > s
+        text:
+          en: The new ADR explains why. You can read both and understand the story.
+          bn: নতুন ADR কারণটা বোঝায়। দুটোই পড়ে পুরো গল্প বোঝা যায়।

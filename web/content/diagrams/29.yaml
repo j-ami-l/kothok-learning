@@ -1,0 +1,99 @@
+title:
+  en: Choosing a model with numbers
+  bn: সংখ্যা দেখে মডেল বাছা
+boxes:
+  q:
+    label:
+      en: Fixed questions
+      bn: বাঁধা প্রশ্ন
+    kind: knowledge
+    at: [0, 0]
+  k:
+    label:
+      en: Correct answers
+      bn: ঠিক উত্তর
+    kind: knowledge
+    at: [0, 1]
+  p:
+    label:
+      en: Fixed passages
+      bn: বাঁধা অনুচ্ছেদ
+    kind: knowledge
+    at: [0, 2]
+  a:
+    label:
+      en: Model A
+      bn: মডেল A
+    kind: ai
+    at: [1, 0]
+  b:
+    label:
+      en: Model B
+      bn: মডেল B
+    kind: ai
+    at: [1, 1]
+  c:
+    label:
+      en: Model C
+      bn: মডেল C
+    kind: ai
+    at: [1, 2]
+  t:
+    label:
+      en: Table
+      bn: টেবিল
+    note:
+      en: marks, ms, price
+      bn: নম্বর, ms, দাম
+    kind: program
+    at: [2, 1]
+  d:
+    label:
+      en: Choose
+      bn: বাছুন
+    note:
+      en: write down why
+      bn: কেন, লিখে রাখুন
+    kind: good
+    at: [3, 1]
+  cfg:
+    label: Config
+    kind: program
+    at: [4, 1]
+lines:
+  - from: q
+    to: a
+  - from: k
+    to: b
+  - from: p
+    to: c
+  - from: a
+    to: t
+    route: hv
+  - from: b
+    to: t
+  - from: c
+    to: t
+    route: hv
+  - from: t
+    to: d
+  - from: d
+    to: cfg
+stories:
+  - steps:
+      - path: q > a k > b p > c
+        text:
+          en: Every model gets exactly the same questions and texts.
+          bn: প্রতিটা মডেল ঠিক একই প্রশ্ন আর লেখা পায়।
+      - path: a > t b > t c > t
+        text:
+          en: "We note three things: how correct, how fast, how expensive."
+          bn: "আমরা তিনটা জিনিস লিখি: কতটা ঠিক, কতটা দ্রুত, কতটা দামি।"
+      - path: t > d
+        text:
+          en: The best is not always the winner. A little worse but three times faster can be better for voice.
+          bn: সেরাটাই সবসময় জেতে না। Voice-এ একটু খারাপ কিন্তু তিনগুণ দ্রুত মডেল ভালো হতে পারে।
+      - path: d > cfg
+        text:
+          en: The choice is one line in the settings. Tomorrow we can test again.
+          bn: বাছাইটা setting-এ একটা লাইন। কাল আবার পরীক্ষা নেওয়া যায়।

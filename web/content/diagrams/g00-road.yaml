@@ -1,0 +1,118 @@
+title:
+  en: "The beginner's road: ten stages"
+  bn: "নতুনদের পথ: দশটা পর্ব"
+boxes:
+  a:
+    label: 1 See the whole
+    note: lessons 1-3
+    kind: people
+    at: [0, 0]
+  b:
+    label: 2 Four tools
+    note: build a small app
+    kind: knowledge
+    at: [1, 0]
+  c:
+    label: 3 Teamwork
+    note: issues, Git
+    kind: program
+    at: [2, 0]
+  d:
+    label: 4 Real backend
+    note: request to table
+    kind: program
+    at: [3, 0]
+  e:
+    label: 5 Knowledge in
+    note: files, chunks, facts
+    kind: knowledge
+    at: [4, 0]
+  f:
+    label: 6 Answers out
+    note: search, AI model
+    kind: ai
+    at: [4, 1.2]
+  g:
+    label: 7 Make it quick
+    note: measure first
+    kind: program
+    at: [3, 1.2]
+  h:
+    label: 8 Prove it
+    note: tests, score
+    kind: good
+    at: [2, 1.2]
+  i:
+    label: 9 Customers
+    note: React, widget, voice
+    kind: people
+    at: [1, 1.2]
+  j:
+    label: 10 Ship it
+    note: your own feature
+    kind: good
+    at: [0, 1.2]
+lines:
+  - from: a
+    to: b
+  - from: b
+    to: c
+  - from: c
+    to: d
+  - from: d
+    to: e
+  - from: e
+    to: f
+  - from: f
+    to: g
+  - from: g
+    to: h
+  - from: h
+    to: i
+  - from: i
+    to: j
+stories:
+  - name:
+      en: "The first tour: levels 1 and 2 of each guide"
+      bn: "প্রথম সফর: প্রতিটা গাইডের ধাপ 1 আর 2"
+    steps:
+      - path: +a
+        text:
+          en: "First the whole picture: what does Kothok do, and which programs talk to each other?"
+          bn: "আগে পুরো ছবি: Kothok কী করে, আর কোন প্রোগ্রাম কার সাথে কথা বলে?"
+      - path: a > b
+        text:
+          en: Then Docker, FastAPI, PostgreSQL and Redis, one by one. At the end you build a small app with all four.
+          bn: তারপর Docker, FastAPI, PostgreSQL আর Redis, একটা একটা করে। শেষে চারটা দিয়ে ছোট একটা অ্যাপ বানাবেন।
+      - path: b > c
+        text:
+          en: How a team turns an idea into an issue and a commit.
+          bn: দল কীভাবে একটা ভাবনাকে issue আর commit বানায়।
+      - path: c > d
+        text:
+          en: "Now the same four tools at full size: Kothok's real backend."
+          bn: "এবার একই চারটা টুল পুরো আকারে: Kothok-এর আসল backend।"
+      - path: d > e
+        text:
+          en: A website becomes clean, approved pieces of knowledge.
+          bn: একটা ওয়েবসাইট পরিষ্কার, অনুমোদিত জ্ঞানের টুকরো হয়।
+      - path: e > f
+        text:
+          en: A question finds the right piece, and a model makes a sentence from it.
+          bn: প্রশ্ন ঠিক টুকরোটা খুঁজে পায়, আর মডেল তা দিয়ে বাক্য বানায়।
+      - path: f > g
+        text:
+          en: You measure where the time goes, and only then make it quicker.
+          bn: সময় কোথায় যায় আগে মাপেন, তারপর দ্রুত করেন।
+      - path: g > h
+        text:
+          en: Pretend customers ask, and a score decides if the agent may go live.
+          bn: নকল কাস্টমার প্রশ্ন করে, আর একটা score ঠিক করে agent চালু হতে পারবে কি না।
+      - path: h > i
+        text:
+          en: The dashboard, the chat box on a shop's page, and the phone voice.
+          bn: Dashboard, দোকানের পাতায় chat box, আর ফোনের গলা।
+      - path: i > j
+        text:
+          en: Server, backups, security. Then you build a feature of your own.
+          bn: সার্ভার, backup, নিরাপত্তা। তারপর নিজের একটা feature বানাবেন।

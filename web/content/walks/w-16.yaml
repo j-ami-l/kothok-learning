@@ -1,0 +1,88 @@
+title:
+  en: A job that may run twice (mini-kothok)
+  bn: যে job দুইবার চললেও সমস্যা নেই (mini-kothok)
+files:
+  main:
+    path: kothok-learning/mini-kothok/app/main.py
+    role:
+      en: leaves the job
+      bn: job রেখে যায়
+    show:
+      - 'async with db.tenant_session(workspace_id) as conn: .. await app.state.queue.enqueue_job("ingest_source"'
+  wk:
+    path: kothok-learning/mini-kothok/app/worker.py
+    role:
+      en: does the job
+      bn: job-টা করে
+    show:
+      - MAX_TRIES =
+      - async def ingest_source .. "UPDATE source SET status = 'failed'
+      - "class WorkerSettings: .. max_tries"
+  tab:
+    example: the table chunk
+    role:
+      en: after each run
+      bn: প্রতিবার চলার পরে
+    text: |
+      run 1, stops after 2 chunks:
+        (nothing saved)
+      run 2:
+        chunk 1, chunk 2, chunk 3
+      run 3, by mistake:
+        chunk 1, chunk 2, chunk 3
+steps:
+  - at:
+      - file: main
+        line: "# Queue after the commit"
+        more: 1
+      - file: wk
+        line: async def ingest_source
+    now: ("ingest_source", workspace id, source id)
+    text:
+      en: The row is saved first, then the job is sent. The other way round, a quick worker would look and find no row.
+      bn: আগে row save, তারপর job পাঠানো। উল্টো হলে দ্রুত worker খুঁজতে গিয়ে কোনো row পেত না।
+  - at:
+      - file: wk
+        line: "\"UPDATE source SET status = 'processing'"
+    now: pending → processing
+    text:
+      en: "The first thing: tell everybody that the work has started. The page shows this status."
+      bn: "প্রথম কাজ: সবাইকে জানানো যে কাজ শুরু হয়েছে। পেজে এই status দেখা যায়।"
+  - at:
+      - file: wk
+        line: "# Delete first"
+      - file: tab
+        line: run 1
+        more: 1
+    now: the laptop is switched off in the middle
+    text:
+      en: Saving is one transaction. If it stops in the middle, nothing of it stays.
+      bn: save করাটা একটা transaction। মাঝপথে থামলে তার কিছুই থাকে না।
+  - at:
+      - file: wk
+        line: f"DELETE FROM {table}
+        more: 1
+      - file: tab
+        line: run 3
+        more: 1
+    now: 3 chunks, not 6
+    text:
+      en: The job first removes its old, not yet approved rows. So a second run gives the same result. This is called "idempotent".
+      bn: job আগে নিজের পুরোনো, এখনো approve না হওয়া row মুছে দেয়। তাই দ্বিতীয়বারেও ফল একই। একে বলে "idempotent"।
+  - at:
+      - file: wk
+        line: if ctx["job_try"] < MAX_TRIES
+        more: 1
+      - file: wk
+        line: MAX_TRIES =
+    now: try 1 → wait 2 s → try 2 → wait 4 s → try 3
+    text:
+      en: Something failed? Try again, and wait a little longer each time.
+      bn: কিছু ব্যর্থ হলো? আবার চেষ্টা, আর প্রতিবার একটু বেশি অপেক্ষা।
+  - at:
+      - file: wk
+        line: "\"UPDATE source SET status = 'failed'"
+    now: processing → failed
+    text:
+      en: After three tries the truth is written down. A clear "failed" is better than "processing" forever.
+      bn: তিনবারের পর সত্যিটা লিখে রাখা হয়। চিরকাল "processing" থাকার চেয়ে পরিষ্কার "failed" ভালো।

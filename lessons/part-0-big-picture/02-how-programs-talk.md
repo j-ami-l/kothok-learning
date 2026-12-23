@@ -12,6 +12,8 @@ A web product is many programs that send messages to each other. This lesson giv
 
 ## Picture: a restaurant
 
+<!-- viz:02 -->
+
 ```
  Customer ──► Waiter ─────────► Store room        Kitchen
  (browser)    (API server)      (database)        (worker)

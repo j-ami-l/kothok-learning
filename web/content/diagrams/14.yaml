@@ -1,0 +1,66 @@
+title:
+  en: Sign in with Google
+  bn: Google দিয়ে সাইন ইন
+kind: talk
+boxes:
+  b:
+    label:
+      en: Browser
+      bn: ব্রাউজার
+    kind: people
+  k:
+    label: Kothok API
+    kind: program
+  g:
+    label: Google
+    kind: ai
+stories:
+  - steps:
+      - path: b > k
+        say: '"Sign in"'
+        text:
+          en: You press the button.
+          bn: আপনি বোতামটা চাপেন।
+      - path: k > b
+        say: go to Google + state
+        text:
+          en: Kothok sends you to Google, and signs a small secret called state.
+          bn: Kothok আপনাকে Google-এ পাঠায়, আর state নামের ছোট একটা গোপন মান সই করে দেয়।
+      - path: b > g
+        say:
+          en: log in there
+          bn: ওখানে লগইন
+        text:
+          en: You type your password at Google. Kothok never sees it.
+          bn: Password দেন Google-এ। Kothok সেটা কখনো দেখে না।
+      - path: g > b
+        say:
+          en: one-time code
+          bn: একবারের code
+        text:
+          en: Google sends you back with a code that works once.
+          bn: Google আপনাকে একটা code সহ ফেরত পাঠায়, যেটা একবারই চলে।
+      - path: b > k
+        say: code + state
+        text:
+          en: "Kothok checks state: did this login really start here?"
+          bn: "Kothok state মিলিয়ে দেখে: এই লগইন কি সত্যিই এখান থেকে শুরু হয়েছিল?"
+      - path: k > g
+        say:
+          en: code + our secret
+          bn: code + আমাদের গোপন key
+        text:
+          en: Server talks to server. The browser never sees our secret.
+          bn: সার্ভার কথা বলে সার্ভারের সাথে। আমাদের গোপন key ব্রাউজার কখনো দেখে না।
+      - path: g > k
+        say:
+          en: name, email
+          bn: নাম, email
+        text:
+          en: Now Kothok knows who you are.
+          bn: এবার Kothok জানে আপনি কে।
+      - path: k > b
+        say: session cookie
+        text:
+          en: You get a random token. The database saves only its hash, so a stolen database gives no logins.
+          bn: আপনি এলোমেলো একটা token পান। Database রাখে শুধু তার hash, তাই database চুরি হলেও লগইন করা যায় না।

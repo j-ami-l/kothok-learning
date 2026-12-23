@@ -1,0 +1,87 @@
+title:
+  en: The way of GET /api/v1/sources
+  bn: GET /api/v1/sources-এর পথ
+boxes:
+  b:
+    label:
+      en: Browser
+      bn: ব্রাউজার
+    kind: people
+    at: [0, 0]
+  g:
+    label:
+      en: Gates
+      bn: দরজা
+    note: CORS, CSRF, ID
+    kind: program
+    at: [1, 0]
+  r:
+    label: Router, session
+    kind: program
+    at: [2, 0]
+  p:
+    label: Pool
+    note:
+      en: lends a connection
+      bn: connection ধার দেয়
+    kind: program
+    at: [3, 0]
+  d:
+    label: PostgreSQL
+    kind: knowledge
+    at: [3, 1]
+  j:
+    label: JSON
+    note:
+      en: check the shape
+      bn: গঠন যাচাই
+    kind: program
+    at: [2, 1]
+  e:
+    label:
+      en: List on the screen
+      bn: পর্দায় তালিকা
+    kind: people
+    at: [1, 1]
+lines:
+  - from: b
+    to: g
+  - from: g
+    to: r
+  - from: r
+    to: p
+  - from: p
+    to: d
+    label:
+      en: 3 small trips
+      bn: 3টা ছোট যাত্রা
+  - from: d
+    to: j
+  - from: j
+    to: e
+stories:
+  - steps:
+      - path: b > g
+        text:
+          en: The line is already open (keep-alive). The small checks run in memory.
+          bn: লাইন আগে থেকেই খোলা (keep-alive)। ছোট যাচাইগুলো memory-তেই চলে।
+      - path: g > r
+        text:
+          en: Which function? Who are you? Together with the gates about 1.4 to 1.7 ms.
+          bn: কোন function? আপনি কে? দরজাগুলো সহ প্রায় 1.4 থেকে 1.7 ms।
+      - path: r > p
+        text:
+          en: A free connection is lent out. Nobody opens a new one.
+          bn: ফাঁকা একটা connection ধার দেওয়া হয়। কেউ নতুন খোলে না।
+      - path: p > d
+        text:
+          en: "Ping, set the workspace, SELECT. About 3 ms: the biggest part."
+          bn: "Ping, workspace সেট করা, SELECT। প্রায় 3 ms: সবচেয়ে বড় অংশ।"
+      - path: d > j
+        text:
+          en: Rows become checked JSON.
+          bn: সারিগুলো হয় যাচাই করা JSON।
+      - path: j > e
+        text:
+          en: About 4.5 ms on one laptop. On the internet, add the network.
+          bn: এক ল্যাপটপে প্রায় 4.5 ms। Internet-এ network-এর সময় যোগ করুন।

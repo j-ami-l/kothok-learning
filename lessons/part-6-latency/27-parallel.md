@@ -12,6 +12,8 @@ One after another, all waits are added. Together, you wait only for the slowest 
 
 ## Picture
 
+<!-- viz:27-race -->
+
 ```
  One after another                       Parallel
  cache  █ 1                              cache  █ 1 ── hit? stop everything else

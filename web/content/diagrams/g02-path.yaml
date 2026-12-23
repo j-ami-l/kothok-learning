@@ -1,0 +1,112 @@
+title:
+  en: What FastAPI does before your function runs
+  bn: আপনার function চলার আগে FastAPI কী করে
+boxes:
+  b:
+    label:
+      en: Browser
+      bn: ব্রাউজার
+    kind: people
+    at: [0, 0]
+  u:
+    label: Uvicorn
+    note:
+      en: speaks HTTP
+      bn: HTTP বোঝে
+    kind: program
+    at: [1, 0]
+  r:
+    label: Router
+    note:
+      en: which function?
+      bn: কোন function?
+    kind: program
+    at: [2, 0]
+  p:
+    label: Pydantic in
+    note:
+      en: right shape?
+      bn: গঠন ঠিক?
+    kind: program
+    at: [3, 0]
+  f:
+    label:
+      en: Your function
+      bn: আপনার function
+    note:
+      en: a few lines
+      bn: কয়েকটা লাইন
+    kind: good
+    at: [2, 1.2]
+  o:
+    label: Pydantic out
+    note: response_model
+    kind: program
+    at: [1, 1.2]
+  x:
+    label: "422"
+    note:
+      en: exact place
+      bn: ঠিক কোথায়
+    kind: stop
+    at: [3, 1.2]
+lines:
+  - from: b
+    to: u
+  - from: u
+    to: r
+  - from: r
+    to: p
+  - from: p
+    to: f
+  - from: f
+    to: o
+  - from: o
+    to: b
+  - from: p
+    to: x
+stories:
+  - name:
+      en: Good input
+      bn: ঠিক input
+    steps:
+      - path: b > u
+        text:
+          en: A request arrives as plain text over the network.
+          bn: একটা request নেটওয়ার্ক দিয়ে সাধারণ লেখা হয়ে আসে।
+      - path: u > r
+        text:
+          en: Uvicorn makes a clean object of it and hands it to FastAPI.
+          bn: Uvicorn তা থেকে গোছানো একটা object বানিয়ে FastAPI-কে দেয়।
+      - path: r > p
+        text:
+          en: Path and method choose the function. Now its types are used.
+          bn: Path আর method মিলে function ঠিক করে। এবার তার type-গুলো কাজে লাগে।
+      - path: p > f
+        text:
+          en: '"7" becomes the number 7, and JSON becomes an object. Your function gets finished values.'
+          bn: '"7" হয় সংখ্যা 7, আর JSON হয় object। আপনার function তৈরি মান পায়।'
+      - path: f > o
+        text:
+          en: You return data. Only the fields of response_model stay.
+          bn: আপনি তথ্য ফেরত দেন। থাকে শুধু response_model-এর ঘরগুলো।
+      - path: o > b
+        text:
+          en: JSON, a status code, done.
+          bn: JSON, একটা status code, শেষ।
+  - name:
+      en: Wrong input
+      bn: ভুল input
+    steps:
+      - path: b > u > r
+        text:
+          en: Somebody asks for /sources/abc.
+          bn: কেউ চাইল /sources/abc।
+      - path: r > p
+        text:
+          en: '"abc" is not a number.'
+          bn: '"abc" কোনো সংখ্যা নয়।'
+      - path: p > x
+        text:
+          en: The answer is 422 with the exact place. Your function never ran.
+          bn: উত্তর 422, সাথে ঠিক কোথায় ভুল। আপনার function চলেইনি।

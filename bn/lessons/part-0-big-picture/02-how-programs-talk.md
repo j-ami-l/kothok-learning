@@ -12,6 +12,8 @@
 
 ## ছবি: একটা রেস্টুরেন্ট
 
+<!-- viz:02 -->
+
 ```
  Customer ──► Waiter ─────────► Store room        Kitchen
  (browser)    (API server)      (database)        (worker)

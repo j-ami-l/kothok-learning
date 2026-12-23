@@ -19,6 +19,8 @@ That is [ADR-0003](../../../kothok/docs/03-decisions/adr/0003-rag-not-fine-tunin
 
 ## Picture
 
+<!-- viz:23 -->
+
 ```
  question ─► search ─► good evidence? ── no ──► "I'm not sure" + human   (the model is never called)
                              │

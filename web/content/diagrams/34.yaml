@@ -1,0 +1,117 @@
+title:
+  en: The widget as a guest on a shop's page
+  bn: দোকানের পাতায় অতিথি widget
+boxes:
+  p:
+    label: shop.example
+    note:
+      en: a customer
+      bn: একজন কাস্টমার
+    kind: people
+    at: [0, 0]
+  s:
+    label: agent.js
+    note:
+      en: one script tag
+      bn: এক লাইন script
+    kind: program
+    at: [1, 0]
+  k:
+    label:
+      en: Key check
+      bn: Key যাচাই
+    note:
+      en: who is pk_x7?
+      bn: pk_x7 কে?
+    kind: program
+    at: [2, 0]
+  o:
+    label:
+      en: Origin allowed?
+      bn: Origin-এর অনুমতি?
+    kind: program
+    at: [3, 0]
+  r:
+    label: Rate limit
+    kind: program
+    at: [3, 1]
+  v:
+    label:
+      en: Live version
+      bn: চালু version
+    kind: ai
+    at: [2, 1]
+  w:
+    label:
+      en: Words
+      bn: শব্দ
+    note:
+      en: in a shadow root
+      bn: shadow root-এ
+    kind: people
+    at: [1, 1]
+  no:
+    label:
+      en: Refused
+      bn: মানা
+    kind: stop
+    at: [4, 0]
+lines:
+  - from: p
+    to: s
+  - from: s
+    to: k
+    label: WebSocket
+  - from: k
+    to: o
+  - from: o
+    to: no
+    label:
+      en: no
+      bn: না
+  - from: o
+    to: r
+    label:
+      en: yes
+      bn: হ্যাঁ
+  - from: r
+    to: v
+  - from: v
+    to: w
+stories:
+  - name:
+      en: On the right website
+      bn: ঠিক ওয়েবসাইটে
+    steps:
+      - path: p > s
+        text:
+          en: The shop put one line of HTML into its page.
+          bn: দোকান তার পাতায় এক লাইন HTML বসিয়েছে।
+      - path: s > k
+        text:
+          en: The widget opens a WebSocket with its public key. The key is not a secret.
+          bn: Widget তার public key দিয়ে একটা WebSocket খোলে। Key-টা গোপন নয়।
+      - path: k > o
+        text:
+          en: The browser says which website this is. The shop allowed shop.example.
+          bn: ব্রাউজার বলে এটা কোন ওয়েবসাইট। দোকান shop.example-কে অনুমতি দিয়েছে।
+      - path: o > r
+        text:
+          en: Not more than some questions per minute.
+          bn: মিনিটে নির্দিষ্ট কয়টার বেশি প্রশ্ন নয়।
+      - path: r > v > w
+        text:
+          en: The live agent answers. The box has its own styles, and the shop's CSS cannot break it.
+          bn: চালু agent উত্তর দেয়। বক্সের নিজের style আছে, দোকানের CSS সেটা নষ্ট করতে পারে না।
+  - name:
+      en: Copied to another website
+      bn: অন্য ওয়েবসাইটে কপি করা
+    steps:
+      - path: p > s > k > o
+        text:
+          en: Somebody copies the script to evil.example.
+          bn: কেউ script-টা evil.example-এ কপি করল।
+      - path: o > no
+        text:
+          en: The origin is not on the list. The door stays closed.
+          bn: Origin তালিকায় নেই। দরজা বন্ধই থাকে।

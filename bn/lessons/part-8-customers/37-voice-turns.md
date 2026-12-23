@@ -14,6 +14,8 @@
 
 *State machine* হলো অবস্থার একটা তালিকা, আর কোন অবস্থায় কোন ঘটনা কী করে।
 
+<!-- viz:37-states -->
+
 ```
                 user stopped talking
    LISTENING ─────────────────────────► THINKING
