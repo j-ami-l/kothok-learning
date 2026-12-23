@@ -32,6 +32,15 @@ Written on 2026-12-23. The history is also in Git: `git log --oneline`.
 | 8 | After Redis stopped for a moment, jobs hung | The laptop reload helper lived on while the worker inside was dead | `unhealthy` does not mean "restarted". See lesson 44 |
 | 9 | A safety drill passed although the code was broken on purpose | `arq --watch` says "reloading" but keeps the old code in memory. Kothok's laptop setup used it too | After a change, prove that the new code runs. mini-kothok and Kothok (`docker-compose.override.yml`) now use `watchfiles`, which starts a new process |
 
+## The website
+
+| Decision | Why | Price |
+|---|---|---|
+| Lessons stay Markdown, the website is made from them | One truth, no copy that gets old | Start `learn.py` again after a change |
+| Only Python itself, no Node, no Docker | Starts in a second and is light for the laptop | A small Markdown reader of our own in `site-src/build.py` |
+| Diagrams are written as text in `site-src/visuals.txt` | Git shows what changed, and the builder finds lines that run through a box | You must learn a few short commands (see the top of that file) |
+| Real numbers for speed and bundles | Measured on 2026-12-23 in temporary containers, which were removed | Your laptop will show other numbers |
+
 ## Checks that were run
 
 | Check | Result |
@@ -43,6 +52,7 @@ Written on 2026-12-23. The history is also in Git: `git log --oneline`.
 | Backup, restore, compare | Same counts |
 | `bench.py` | Model p50 about 430 ms (400 of it is a planned wait), cache about 4 ms |
 | Widget on another address with hostile CSS | Keeps its own style; a wrong origin gets 403 |
+| Website: every page, button and slider, at 1200 and 375 pixels | No errors, nothing wider than the screen |
 | Links | `python3 tools/check_links.py` |
 
 ## Not covered by a running example

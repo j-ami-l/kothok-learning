@@ -1,0 +1,177 @@
+// Menu, search, progress, word help, and the player for animated diagrams
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const UP = document.body.dataset.up, KEY = document.body.dataset.page;
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } }
+};
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+
+$("#theme").onclick = () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("theme", r.dataset.theme); } catch { /* private window */ }
+};
+$("#menu").onclick = e => e.target.setAttribute("aria-expanded", $("#route").classList.toggle("open"));
+
+// ---- progress ----
+function progress() {
+  const done = store.get("done", []);
+  $$("li[data-key]").forEach(li => li.classList.toggle("done", done.includes(li.dataset.key)));
+  $$("#route details").forEach(d => {
+    const n = $(".n", d), k = $$("li.done", d).length;
+    n.textContent = d === $("#route").lastElementChild ? "" : `${k} of ${n.dataset.count}`;
+  });
+  const b = $(".done[data-key]");
+  if (b?.tagName === "BUTTON") {
+    const is = done.includes(b.dataset.key);
+    b.classList.toggle("is", is);
+    b.textContent = is ? "✓ Finished (click to undo)" : "Mark this lesson as finished";
+  }
+  const next = $$("#route li[data-key]:not(.done):not([data-key^=r-]) a")[0];
+  if ($("#continue") && done.length && next) { $("#continue").href = next.href; $("#continue").textContent = "Continue: " + next.textContent; }
+}
+$("button.done")?.addEventListener("click", e => {
+  const k = e.target.dataset.key, d = store.get("done", []);
+  store.set("done", d.includes(k) ? d.filter(x => x !== k) : [...d, k]);
+  progress();
+});
+progress();
+$("#route .here")?.scrollIntoView({ block: "center" });
+
+// ---- search ----
+const dlg = $("#search"), box = $("input", dlg);
+const openSearch = () => { dlg.showModal(); box.select(); };
+$("#find").onclick = openSearch;
+addEventListener("keydown", e => {
+  if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !dlg.open) { e.preventDefault(); openSearch(); }
+});
+dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+box.oninput = () => {
+  const words = box.value.toLowerCase().split(/\s+/).filter(Boolean), ul = $("ul", dlg);
+  ul.replaceChildren();
+  if (!words.length) return;
+  const hits = INDEX.map(p => {
+    const t = p.t.toLowerCase(), h = p.h.join(" ").toLowerCase(), x = p.x.toLowerCase();
+    let s = 0;
+    for (const w of words) { const v = (t.includes(w) ? 30 : 0) + (h.includes(w) ? 8 : 0) + Math.min(6, x.split(w).length - 1); if (!v) return null; s += v; }
+    return { p, s, at: x.indexOf(words[0]) };
+  }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, 12);
+  for (const { p, at } of hits) {
+    const small = el("small"), cut = p.x.slice(Math.max(0, at - 50), at + 90), i = cut.toLowerCase().indexOf(words[0]);
+    small.append(p.g + (at < 0 ? "" : ": …"));
+    if (i >= 0) small.append(cut.slice(0, i), el("mark", { textContent: cut.slice(i, i + words[0].length) }), cut.slice(i + words[0].length) + "…");
+    ul.append(el("li", {}, el("a", { href: UP + encodeURI(p.u) }, p.t, small)));
+  }
+  if (!hits.length) ul.append(el("li", { textContent: "Nothing found. Try one shorter word, for example “cache”." }));
+};
+
+// ---- copy buttons ----
+$$(".code:not(.draw):not(.src)").forEach(c => {
+  const b = el("button", { className: "copy", textContent: "Copy" });
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText($("code", c).textContent); b.textContent = "Copied"; }
+    catch { getSelection().selectAllChildren($("code", c)); b.textContent = "Selected"; }
+    setTimeout(() => b.textContent = "Copy", 1500);
+  };
+  c.append(b);
+});
+
+// ---- word help: the first time a glossary word appears ----
+if (document.body.classList.contains("lesson")) {
+  const seen = new Set(), list = WORDS.filter(w => w.w.length > 2 && !w.u.includes("/" + KEY + "-")).sort((a, b) => b.w.length - a.w.length);
+  const nodes = $$("article > p:not(.where), article > ul > li, article > ol > li, article .table td");
+  for (const n of nodes) {
+    for (const t of [...n.childNodes].filter(c => c.nodeType === 3)) {
+      for (const w of list) {
+        if (seen.has(w.w)) continue;
+        const m = new RegExp(`(?<![\\w-])${w.w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`, /^[A-Z]{2}/.test(w.w) ? "" : "i").exec(t.data);
+        if (!m) continue;
+        seen.add(w.w);
+        const rest = t.splitText(m.index); rest.splitText(m[0].length);
+        const b = el("button", { className: "term", textContent: m[0], type: "button" });
+        b.onclick = () => help(b, w);
+        rest.replaceWith(b);
+        break;
+      }
+    }
+  }
+}
+function help(b, w) {
+  $(".pop")?.remove();
+  const p = el("div", { className: "pop", role: "status" }, el("b", { textContent: w.w }), document.createElement("br"), w.m + " ");
+  if (w.u) p.append(el("a", { href: UP + w.u, textContent: "Open its lesson" }));
+  document.body.append(p);
+  const r = b.getBoundingClientRect();
+  p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + "px";
+  p.style.top = r.bottom + scrollY + 6 + "px";
+}
+addEventListener("click", e => { if (!e.target.closest(".pop,.term")) $(".pop")?.remove(); });
+addEventListener("keydown", e => { if (e.key === "Escape") $(".pop")?.remove(); });
+
+// ---- player ----
+$$(".viz.flow").forEach(fig => {
+  const stories = JSON.parse($("script", fig).textContent), svg = $("svg", fig), dot = $(".packet", svg);
+  let st = 0, at = -1, playing = false, run = 0;
+  const cap = el("p", { ariaLive: "polite" });
+  const play = el("button", { className: "main", textContent: "Play" }), back = el("button", { textContent: "Back" }), next = el("button", { textContent: "Next" }), count = el("span", { className: "count" });
+  const say = el("div", { className: "say" }, cap, el("div", { className: "ctl" }, play, back, next, count));
+  $(".legend", fig).before(say);
+  let tabs;
+  if (stories.length > 1) {
+    tabs = el("div", { className: "tabs" }, ...stories.map((s, i) => { const b = el("button", { textContent: s.name }); b.onclick = () => { stop(); st = i; at = -1; show(); go(0); }; return b; }));
+    $(".scroll", fig).before(tabs);
+  }
+  const steps = () => stories[st].steps;
+  function show() {
+    const s = steps()[at];
+    svg.classList.toggle("on", !!s);
+    $$(".hot", svg).forEach(x => x.classList.remove("hot"));
+    s?.n.forEach(n => $(`[data-n="${n}"]`, svg).classList.add("hot"));
+    s?.e.forEach(([i]) => { const p = $(`[data-e="${i}"]`, svg); p.classList.add("hot"); if (p.nextElementSibling?.matches(".elabel")) p.nextElementSibling.classList.add("hot"); });
+    cap.textContent = s ? s.t : "Press Play to watch it, or Next to go step by step.";
+    count.textContent = s ? `Step ${at + 1} of ${steps().length}` : `${steps().length} step${steps().length > 1 ? "s" : ""}`;
+    back.disabled = at < 0; next.disabled = at >= steps().length - 1;
+    play.textContent = playing ? "Pause" : at >= steps().length - 1 ? "Play again" : "Play";
+    if (tabs) [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", i === st));
+  }
+  async function go(i) {
+    const mine = ++run;
+    at = i; dot.style.visibility = "hidden"; show();
+    const s = steps()[at];
+    if (!s) return;
+    focus(s);
+    if (!calm) for (const [e, dir] of s.e) {
+      const p = $(`[data-e="${e}"]`, svg), len = p.getTotalLength(), ms = Math.min(1100, 350 + len * 1.6), t0 = performance.now();
+      dot.style.visibility = "visible";
+      await new Promise(done => {
+        (function f(now) {
+          if (mine !== run) return done();
+          const k = Math.min(1, Math.max(0, (now - t0) / ms)), q = k * k * (3 - 2 * k), pt = p.getPointAtLength(len * (dir > 0 ? q : 1 - q));
+          dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
+          k < 1 ? requestAnimationFrame(f) : done();
+        })(t0);
+      });
+      if (mine !== run) return;
+    }
+    dot.style.visibility = "hidden";
+    if (!playing) return;
+    await new Promise(r => setTimeout(r, 900 + s.t.length * 38));
+    if (mine !== run || !playing) return;
+    if (at < steps().length - 1) go(at + 1); else { playing = false; show(); }
+  }
+  // on a small screen, bring the active boxes into view
+  function focus(s) {
+    const sc = $(".scroll", fig);
+    if (sc.scrollWidth <= sc.clientWidth + 4) return;
+    const r = $(`[data-n="${s.n.at(-1)}"]`, svg).getBoundingClientRect(), v = sc.getBoundingClientRect();
+    sc.scrollBy({ left: r.left - v.left - (v.width - r.width) / 2, behavior: calm ? "auto" : "smooth" });
+  }
+  function stop() { playing = false; run++; dot.style.visibility = "hidden"; }
+  play.onclick = () => { if (playing) { stop(); show(); } else { playing = true; go(at >= steps().length - 1 ? 0 : at + 1); } };
+  next.onclick = () => { stop(); go(at + 1); };
+  back.onclick = () => { stop(); at > 0 ? go(at - 1) : (at = -1, show()); };
+  show();
+});

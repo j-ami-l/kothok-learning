@@ -111,6 +111,19 @@ Practice levels: 🟢 basic (follow it) · 🟡 medium (change it) · 🔴 deep 
 | 44 | [Operations: backup, load test, incidents](lessons/part-9-ship/44-operations.md) | REL-2 to REL-4 | 📐 | backup drill |
 | 45 | [Final project](lessons/part-9-ship/45-final-project.md) | all | — | build a feature |
 
+### Deep dives
+
+Read them after the part they belong to.
+
+| Page | Read after |
+|---|---|
+| [How fast is the API?](deep-dives/d1-how-fast-is-the-api.md) | Part 3 |
+| [Many people at once (load)](deep-dives/d2-many-people-at-once.md) | Part 6 |
+| [How a web page loads](deep-dives/d3-how-a-page-loads.md) | Lesson 33 |
+| [How bundling works](deep-dives/d4-how-bundling-works.md) | Lesson 35 |
+| [How we keep the design documents](deep-dives/d5-how-we-keep-the-design-documents.md) | Part 1 |
+| [Every connection in Kothok](deep-dives/d6-every-connection.md) | Part 0, and again before Part 9 |
+
 ## 5. mini-kothok: the same product, small
 
 ```

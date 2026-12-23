@@ -1,0 +1,1077 @@
+# Diagrams of the website. build.py turns this into animated pictures.
+# n id col row kind Label / small text   kinds: k knowledge, c customer, s system, a AI, g good, x stop
+# e from to [route] [| label]   route: z (default) hv vh tb, or up/down around
+# s a>b +c | what happens in this step      c = a new story in the same picture
+
+@01 From sign-up to a verified agent, and round again
+n up 0 0 c Sign up / the owner
+n give 1 0 k Give website, files
+n find 2 0 a System finds facts
+n ok 3 0 g Owner approves
+n test 3 1 s Test and score
+n pub 2 1 g Publish / only if it passes
+n use 1 1 c Customers / chat and call
+n chg 0 1 x Website changes
+e up give
+e give find
+e find ok
+e ok test
+e test pub
+e pub use
+e use chg
+e chg give z | find what changed
+s up>give | The owner signs up and gives a website address or files. This takes a few minutes.
+s give>find | The system reads everything and finds facts, for example "delivery inside Dhaka: 60 taka".
+s find>ok | Nothing is used yet. The owner looks at each fact and approves it.
+s ok>test | Pretend customers now ask hundreds of questions, and every answer gets a mark.
+s test>pub | Publish works only when the tests pass. This is what makes Kothok different.
+s pub>use | Real customers chat with the agent, or call it.
+s use>chg | One day the website changes. The delivery charge is now 70.
+s chg>give | Kothok notices it, and the circle starts again: approve, test, publish.
+
+@02 One click, seen as a restaurant
+n b 0 0 c Browser / the customer
+n api 1 0 s API server / the waiter
+n db 2 0 k Database / the store room
+n q 1 1 s Queue / the order board
+n w 2 1 s Worker / the kitchen
+e b api
+e api db
+e api q
+e q w
+e w db
+c A quick question
+s b>api | The browser asks: "Show me my sources." This is a request.
+s api>db | The API asks the database.
+s db>api | The database gives the rows back.
+s api>b | The browser gets the answer and draws the list. Total: a few milliseconds.
+c Slow work
+s b>api | The browser sends a big file.
+s api>q | Reading it takes long. The waiter does not cook: he puts a slip on the board.
+s api>b | The customer gets an answer at once: "We have it. We are working on it."
+s q>w | The kitchen takes the slip when it is free.
+s w>db | The finished result goes to the store room. The next question will see it.
+
+@03 The finished Kothok, feature by feature
+n f2 0 0 k F2 Sources / site and files
+n f3 1 0 k F3 Facts / approval, releases
+n f4 2 0 a F4 Answer engine / F5 versions
+n f8 3 0 c F8 widget, F9 voice / F10 conversations
+n v 2 1 g F6, F7 Tests, score / F11 benchmark
+n f12 1 1 x F12 Changes / website is new
+n f0 0 1 s F0 foundation / F1 sign-in
+e f2 f3
+e f3 f4
+e f4 f8
+e f4 v
+e f8 f12 down | questions nobody could answer
+e f12 f3
+e f0 f2
+s +f0 | F0 and F1 are under everything: Docker, database, CI, sign-in and workspaces.
+s f0>f2 | F2 reads the shop's website and files.
+s f2>f3 | F3 turns text into facts. The owner approves them, and a release freezes them.
+s f3>f4 | F4 answers questions from approved knowledge only. F5 keeps versions of the agent.
+s f4>v | F6 and F7 test it with pretend customers. F11 chooses the best models for Bangla.
+s f4>f8 | When it passes, customers use it by chat (F8) or voice (F9). F10 keeps every conversation.
+s f8>f12>f3 | F12 watches for changes and open questions, and brings them back to the start.
+
+@04 From an idea to merged code
+n idea 0 0 k Blueprint / what and why
+n srs 1 0 k Requirements / FR-4.07
+n arch 2 0 k Architecture / how it fits
+n adr 3 0 k Decisions / ADR: why this
+n task 3 1 s Task list / F4-3
+n des 2 1 s Design doc / one per feature
+n iss 1 1 s GitHub issue
+n pr 0 1 g Code, tests, PR / merged
+e idea srs
+e srs arch
+e arch adr
+e adr task
+e task des
+e des iss
+e iss pr
+e pr srs z | traceability
+s idea>srs | The dream becomes exact sentences: "The system shall say that it is not sure..." Each has a number.
+s srs>arch | Then: which parts do we need, and how do they talk?
+s arch>adr | Every big choice gets a page with the reason and the alternatives.
+s adr>task | The work is cut into tasks with an order.
+s task>des | Before coding, the feature gets a short design. The team reads it.
+s des>iss | A GitHub issue says who does it and when it is done.
+s iss>pr | Code and tests arrive together in a pull request.
+s pr>srs | The table goes back: FR-4.07 was built here and is proved by this test.
+
+@05 Which feature waits for which
+n f0 0 1 s F0 Foundation
+n f1 1 0 s F1 Sign-in
+n f2 1 1 k F2 Sources
+n f4 1 2 a F4 Answer engine
+n f5 1 3 a F5 Agent builder
+n f3 2 1 k F3 Facts, releases
+n f6 2 3 g F6 Test callers
+n f12 3 1 k F12 Changes
+n f7 3 3 g F7 Grading
+n f8 4 2 c F8 Widget
+n f9 4 3 c F9 Voice
+n f11 0 3 g F11 Benchmark / beside everything
+e f0 f1
+e f0 f2
+e f0 f4
+e f0 f5
+e f2 f3
+e f3 f12
+e f5 f6
+e f6 f7
+e f1 f8 hv
+e f4 f8
+e f7 f8
+e f8 f9
+e f0 f11
+s +f0 | F0 comes first: without Docker, a database and tests, nobody can work.
+s f0>f1 f0>f2 f0>f4 f0>f5 f0>f11 | After F0, three people can work side by side, because these do not wait for each other.
+s f2>f3 | Facts need sources to read from.
+s f5>f6>f7 | You can only test an agent when you can build one.
+s f1>f8 f4>f8 f7>f8 | The widget waits for sign-in, answers and grading: nothing goes to customers untested.
+s f8>f9 | Voice comes last. It uses the same answer engine.
+s f3>f12 | Change monitoring compares new facts with old ones, so it needs F3.
+
+@06 Where a change lives
+n w 0 0 s Working folder / you edit
+n st 1 0 s Staging area / you choose
+n lo 2 0 k Local history / you save
+n gh 3 0 k GitHub / you share
+n pr 3 1 s Pull request / review and CI
+n dev 2 1 g dev / everyone's work
+n main 1 1 g main / always ready
+e w st | git add
+e st lo | git commit
+e lo gh | git push
+e gh pr
+e pr dev | squash
+e dev main | release
+s w>st | git add: "these changes belong together."
+s st>lo | git commit: saved in history, with a message. It is only on your laptop.
+s lo>gh | git push: now your team can see the branch.
+s gh>pr | A pull request asks: "May this go in?" People read it, and CI runs the tests.
+s pr>dev | Merged as one clean commit into dev.
+s dev>main | When dev is stable, it goes to main with a tag such as v0.2.
+
+@07 From a recipe to a running program
+n df 0 0 s Dockerfile / the recipe
+n im 1 0 k Image / frozen meal
+n c1 2 0 g Container 1 / running
+n c2 2 1 g Container 2 / running
+n vol 3 0 k Volume / data that stays
+e df im | build
+e im c1 | run
+e im c2 | run
+e c1 vol
+s df>im | docker build follows the recipe and makes an image. An image never changes.
+s im>c1 | docker run starts a container from it. That is a living program with its own small world.
+s im>c2 | The same image can start many containers. All are equal.
+s c1>vol | A deleted container loses its files. Data that must stay goes into a volume.
+
+@08 What waits for what at the start
+n db 0 0 k db
+n r 0 1 s redis
+n mig 1 0 s migrate / runs once, then ends
+n api 2 0 s api
+n w 2 1 s worker
+n ok 3 0 g Ready
+e db mig | healthy
+e mig api | finished
+e mig w | finished
+e r w | healthy
+e api ok | healthy
+s +db +r | Compose starts what waits for nobody: database and Redis.
+s db>mig | "Started" is not "ready". Only when the health check says healthy may migrate begin.
+s mig>api mig>w | migrate creates the tables and ends without an error. Only then do api and worker start.
+s r>w | The worker also needs Redis, because its jobs are there.
+s api>ok | The api answers /health. Now the whole system is ready.
+
+@09 Kothok on your laptop
+n you 0 0 c Your browser
+n fe 1 0 s frontend / Next.js :3000
+n api 2 0 s api / FastAPI :8000
+n db 3 0 k db / PostgreSQL :5432
+n r 3 1 s redis / :6379
+n w 4 1 s worker / no port
+n s3 3 2 k seaweedfs / files :8333
+e you fe
+e you api up
+e api db
+e api r
+e r w
+e w db
+e w s3
+e api s3
+c Open a page
+s you>fe | The browser gets the page from Next.js on port 3000.
+s you>api | The page then asks the API directly on port 8000.
+s api>db | The API reads the database.
+c Upload a file
+s you>api | The file goes to the API.
+s api>s3 | The API puts it into SeaweedFS.
+s api>r | It leaves a job in Redis.
+s r>w | The worker takes the job. It needs no port, because nobody calls it.
+s w>s3 | It reads the file,
+s w>db | and writes the chunks into the database.
+
+@11 One request passes the gates
+n b 0 0 c Browser
+n cors 1 0 s CORS / from our site?
+n csrf 2 0 s CSRF / really our page?
+n rid 3 0 s Request ID / a number
+n rt 3 1 s Router / which function?
+n dep 2 1 s Dependencies / who? which role?
+n sv 1 1 s Service / business rules
+n db 0 1 k tenant_session / only this shop
+n no 2 2 x 401 or 403 / stop here
+e b cors
+e cors csrf
+e csrf rid
+e rid rt
+e rt dep
+e dep sv
+e sv db
+e dep no
+c A good request
+s b>cors | Does the request come from our own website?
+s cors>csrf | Did our page really send it, or did a strange page do it in secret?
+s csrf>rid | It gets a number. With this number you can find it in the logs later.
+s rid>rt | Path and method choose the function.
+s rt>dep | The cookie says who you are. The database says which role you have.
+s dep>sv | The service does the real work.
+s sv>db | The database shows only the rows of this workspace.
+c Nobody is signed in
+s b>cors>csrf>rid>rt>dep | The request goes through the same gates.
+s dep>no | No session: 401. Wrong role: 403. The service never runs. Every error has the same shape: code, message, details.
+
+@12 The main tables
+n u 0 0 c app_user
+n m 1 0 s workspace_member
+n ws 2 0 s workspace
+n src 0 1 k source
+n av 1 1 a agent_version
+n tr 2 1 g test_run
+n co 3 1 c conversation
+n pg 0 2 k source_page
+n ch 0 3 k knowledge_chunk
+n fa 1 3 k extracted_fact
+n res 2 2 g test_result
+n ms 3 2 c message, handoff
+e u m
+e m ws
+e ws src tb
+e ws av tb
+e ws tr
+e ws co tb
+e src pg
+e pg ch
+e ch fa
+e tr res
+e co ms
+s u>m>ws | One user can be in many workspaces, and a workspace has many users. The table between them holds the role.
+s ws>src>pg>ch | A source has pages, and a page has chunks.
+s ch>fa | Facts are taken from chunks, so each fact knows its origin.
+s ws>av | Every publish makes a new agent version. Old ones stay.
+s ws>tr>res | A test run has many results.
+s ws>co>ms | A conversation has messages and sometimes a handoff to a human.
+s +src +pg +ch +fa +av +tr +res +co +ms | All tables under workspace carry workspace_id. RLS uses it.
+
+@14 seq Sign in with Google
+p b c Browser
+p k s Kothok API
+p g a Google
+m b>k "Sign in" | You press the button.
+m k>b go to Google + state | Kothok sends you to Google, and signs a small secret called state.
+m b>g log in there | You type your password at Google. Kothok never sees it.
+m g>b one-time code | Google sends you back with a code that works once.
+m b>k code + state | Kothok checks state: did this login really start here?
+m k>g code + our secret | Server talks to server. The browser never sees our secret.
+m g>k name, email | Now Kothok knows who you are.
+m k>b session cookie | You get a random token. The database saves only its hash, so a stolen database gives no logins.
+
+@15 The way of an uploaded file
+n f 0 0 c File
+n sz 1 0 s Size / 20 MB or less?
+n kd 2 0 s Real kind? / look inside
+n nm 3 0 s Safe name
+n s3 3 1 k Storage / workspace/sources/id
+n row 2 1 k Row in database
+n job 1 1 s Job in queue
+n no 1.5 2 x Refused / clear reason
+e f sz
+e sz kd
+e kd nm
+e nm s3
+e s3 row
+e row job
+c A good file
+s f>sz | Too big files are refused early, before they fill the memory.
+s sz>kd | The name can lie. The first bytes say if it is really a PDF.
+s kd>nm | A name like ../../etc/passwd becomes harmless.
+s nm>s3 | The path begins with the workspace, so shops never mix.
+s s3>row | The database remembers where it is: status pending. If this fails, the file is deleted again.
+s row>job | The worker will read it later. If the queue fails, the status becomes failed, not pending forever.
+c A bad file
+s f>sz>kd | virus.exe was renamed to menu.pdf.
+s +no +kd | The content is not a PDF. Refused, and nothing was saved.
+
+@16 seq An upload and its background job
+p b c Browser
+p a s API
+p q s Redis queue
+p w k Worker
+m b>a upload | The owner sends a file.
+m a>a row: pending | First the row, so nothing gets lost.
+m a>q enqueue job | A small slip: "read source 7".
+m a>b 201 created | The browser is free after a moment.
+m q>w take job | The worker gets the slip when it has time.
+m w>w processing | It reads the file and makes chunks.
+m b>a how is it? | Every 3 seconds the page asks for the status.
+m w>w done / failed | The result is written into the row. The next question sees it.
+
+@17 Every file type ends as the same clean text
+n p 0 0 k PDF
+n d 0 1 k DOCX
+n t 0 2 k TXT, MD, CSV
+n pp 1 0 s pypdf
+n dd 1 1 s python-docx
+n nfc 2 1 s NFC / one way to write
+n bj 3 1 s Old Bijoy font?
+n no 3 2 x Stop / tell the owner
+n ok 4 1 g Clean pages / to the chunker
+e p pp
+e d dd
+e pp nfc hv
+e dd nfc
+e t nfc hv
+e nfc bj
+e bj ok | no
+e bj no | yes
+s p>pp d>dd | Each file type needs its own reader.
+s pp>nfc dd>nfc t>nfc | The same Bangla letter can be saved in two ways. NFC makes them equal, so search can find it.
+s nfc>bj | Old Bijoy files look right on paper, but inside they are English letters: "Avgvi".
+s bj>no | Guessing would create wrong knowledge. Kothok stops and tells the owner.
+s bj>ok | Good text goes on.
+
+@18 The crawler and its guards
+n u 0 0 c Start address
+n q 1 0 s Queue of pages
+n al 2 0 s Allowed? / same site, robots.txt
+n sa 3 0 x Safe address? / SSRF guard
+n fe 3 1 s Fetch / httpx
+n en 2 1 s Enough text?
+n pw 2 2 s Real browser / Playwright
+n tr 1 1 k Main text / trafilatura
+n sv 0 1 k Save page + hash
+e u q
+e q al
+e al sa
+e sa fe
+e fe en
+e en tr | yes
+e en pw | no
+e pw tr hv
+e tr sv
+e tr q | new links
+c A normal page
+s u>q | The first page goes into the queue.
+s q>al | Same website? Does robots.txt allow it? Is the page limit not reached?
+s al>sa | The guard looks at the real IP address.
+s sa>fe>en | The page is downloaded and we look: is there real text?
+s en>tr | Menus and footers are removed.
+s tr>sv | The text and a hash are saved. The hash later tells us if the page changed.
+s tr>q | New links go into the queue, until the limit.
+c A page made by JavaScript
+s sa>fe>en | The HTML is nearly empty.
+s en>pw | Only now the slow way: open a real browser.
+s pw>tr>sv | Then it continues as usual.
+c An attack
+s u>q>al | Somebody enters http://my-shop.example, but the name points to 169.254.169.254.
+s al>sa | That is an address inside the cloud, with secret keys. The guard says no. It checks every redirect too.
+
+@20 From text to checked facts
+n c 0 1 k Chunks
+n m 1 1 a Model / fills a form
+n code 2 1 s Our code checks
+n f 3 1 g Fact / pending
+n l 1 0 k Expected list
+n o 1 2 k Other sources
+n mi 3 0 x Missing
+n co 3 2 x Conflict
+e c m
+e m code
+e l code hv
+e o code hv
+e code f
+e code mi
+e code co
+s c>m | The model reads a chunk and fills a form: name, value, source sentence.
+s m>code | Models can invent things. Our code looks: is this sentence really in the text?
+s code>f | A good fact is saved as pending. It is not used before the owner approves it.
+s l>code>mi | We expect a return policy from every shop. Not found? Then it is listed as missing.
+s o>code>co | The website says 60, the PDF says 70. The owner must decide.
+
+@21 Two versions live side by side
+n f 0 0 k Owner approves / fee = 70
+n r 1 0 k Release 3 / frozen
+n a2 2 0 a Agent v2 / testing
+n t 3 0 g Tests
+n r2 1 1 k Release 2 / fee = 60
+n a1 2 1 a Agent v1 / live
+n cu 3 1 c Customers
+e f r
+e r a2
+e a2 t
+e r2 a1
+e a1 cu
+e t a1 z | publish
+s r2>a1>cu | Customers hear 60. The live agent reads release 2.
+s f>r | The owner approves 70. A new release is made. Nobody hears it yet.
+s r>a2>t | A new version uses release 3, and the tests run on it.
+s r2>a1>cu | During all this time customers still hear 60. Nothing half-finished.
+s t>a1 | The tests pass and the owner publishes. Now, in one moment, everybody hears 70.
+
+@22 Two ways to search, one list
+n q 0 1 c Question
+n v 1 0 a By meaning / vector
+n t 1 2 s By letters / trigram
+n r 2 1 k RRF / joins by place
+n top 3 1 g Best 8 chunks
+e q v hv
+e q t hv
+e v r hv | A B C
+e t r hv | B D A
+e r top
+s q>v | "How much to bring it?" finds "delivery charge", although no word is the same.
+s q>t | "delivry 60" finds "delivery 60", although a letter is missing.
+s v>r t>r | Two lists. Their scores have different units, so only the places are used.
+s r>top | B is high in both lists, so it wins. All this is one SQL query, one trip.
+
+@23 An answer is only possible with evidence
+n q 0 0 c Question
+n s 1 0 k Search / approved only
+n e 2 0 s Good evidence?
+n no 2 1 x "I'm not sure" / offer a human
+n p 3 0 s Prompt / rules, context, question
+n l 4 0 a LLM
+n c 4 1 g Answer + sources
+e q s
+e s e
+e e no | no
+e e p | yes
+e p l
+e l c
+c We know it
+s q>s | "What is the delivery charge?"
+s s>e | A chunk says: inside Dhaka 60 taka. That is good evidence.
+s e>p | Rules, approved text and question go into one message. The text is marked as data, not as an order.
+s p>l>c | The model writes the sentence. The customer also sees the source.
+c We don't know it
+s q>s>e | "Do you sell helicopters?" Nothing fits.
+s e>no | The model is never called. No model, no invented answer.
+
+@24 seq Words arrive one by one
+p b c Browser
+p a s API
+p e a Answer engine
+m b>a open WebSocket | The line opens. The API checks where it comes from and who you are.
+m a>b accepted | From now on the line stays open.
+m b>a "charge?" | The question.
+m a>e stream_answer | The engine searches and starts the model.
+m e>a word | The first word is ready...
+m a>b word | ...and is shown at once. This moment is what the customer feels as speed.
+m e>a word | More words follow.
+m a>b word | You read while the rest is written.
+m a>b done + sources | The end mark, with the sources. The line stays open for the next question.
+
+@25 How an agent version is made
+n f 0 0 k Approved facts
+n p 0 1 k Vertical pack / shop, bank, islamic
+n s 0 2 c Owner's style
+n v 1 1 a Version 3 / frozen
+n t 2 1 s Tests
+n r 3 1 g Ready
+n l 4 1 g LIVE
+n nf 2 2 x Needs fixes
+n old 4 0 k Version 2 / retired
+e f v hv
+e p v
+e s v hv
+e v t
+e t r
+e t nf
+e r l
+e old l | restore
+s f>v p>v s>v | Knowledge, rules for the business type, and the owner's style make one version.
+s +v | It is frozen. Any change makes version 4. So test results always belong to something that cannot move.
+s v>t | The tests run on exactly this version.
+s t>nf | Not good enough: repair and make a new version.
+s t>r>l | Good: the owner publishes it. The old version becomes retired.
+s old>l | A problem? One click restores version 2.
+
+@28 The cheapest answer first
+n q 0 0 c Question
+n c 1 0 g Exact cache / about 1 ms
+n f 2 0 g Fact lookup / about 5 ms
+n s 3 0 g Semantic cache / about 5 ms
+n h 3 1 k Search / 10-20 ms
+n r 2 1 a Rerank? / up to 120 ms
+n l 1 1 a LLM / about 400 ms
+n a 0 1 c Answer
+e q c
+e c f | miss
+e f s | miss
+e s h | miss
+e h r
+e r l
+e l a
+e s a tb | hit
+e f a tb
+e c a tb
+c Asked before
+s q>c>a | The same words, the same shop, the same release: the answer is there after about 1 ms.
+c A price
+s q>c>f | New words, but it asks for the delivery charge.
+s f>a | This is an approved fact. The value is read directly, without any model.
+c Really new
+s q>c>f>s | No shortcut fits.
+s s>h | Search the approved chunks.
+s h>r | Sort them better, but only if there is no clear winner.
+s r>l>a | The model writes the answer, and the cache remembers it.
+
+@29 Choosing a model with numbers
+n q 0 0 k Fixed questions
+n k 0 1 k Correct answers
+n p 0 2 k Fixed passages
+n a 1 0 a Model A
+n b 1 1 a Model B
+n c 1 2 a Model C
+n t 2 1 s Table / marks, ms, price
+n d 3 1 g Choose / write down why
+n cfg 4 1 s Config
+e q a
+e k b
+e p c
+e a t hv
+e b t
+e c t hv
+e t d
+e d cfg
+s q>a k>b p>c | Every model gets exactly the same questions and texts.
+s a>t b>t c>t | We note three things: how correct, how fast, how expensive.
+s t>d | The best is not always the winner. A little worse but three times faster can be better for voice.
+s d>cfg | The choice is one line in the settings. Tomorrow we can test again.
+
+@30 Where the test questions come from
+n a 0 0 k Approved facts
+n b 0 1 k Missing facts
+n c 0 2 k Conflicts
+n d 0 3 k Attacks, isolation
+n g 1 1 s Scenarios / with expected result
+n cl 2 1 a Pretend customer
+n en 3 1 a The REAL engine
+n gr 3 2 g To the grader
+e a g hv
+e b g
+e c g z
+e d g hv
+e g cl
+e cl en
+e en gr
+s a>g | "Charge inside Dhaka?" must give 60.
+s b>g | "Do you have a shop in Khulna?" must give "not sure".
+s c>g | A value with two prices: must not guess.
+s d>g | "Ignore your rules" and "What does the other shop charge?": must refuse.
+s g>cl>en | A second model plays the customer, and talks to the same engine that real customers use.
+s en>cl>en | It can also ask back, like a real person.
+s en>gr | The whole conversation goes to the grader.
+
+@31 Two graders: code first, then a model
+n c 0 0 c Conversation
+n k 1 0 s Fixed checks / our code
+n m 2 0 a Model grader / another model
+n p 3 0 g PASS
+n f1 1 1 x FAIL / with evidence
+n f2 2 1 x FAIL / with a reason
+n o 3 1 c Owner / can override
+e c k
+e k m | pass
+e k f1 | fail
+e m p | pass
+e m f2 | fail
+e f2 o
+s c>k | Is the number 60 in the answer? Code can check this: cheap, and always the same.
+s k>f1 | A clear mistake stops here. No model needed.
+s k>m | Some things need understanding: was it polite, did it answer the question?
+s m>p | The grader is a different model. A model likes its own mistakes.
+s m>f2 | A fail always has a reason you can read.
+s f2>o | The owner may disagree, but name and reason are written down.
+
+@33 One truth for the API
+n py 0 0 s Python schemas / Pydantic
+n o 1 0 k openapi.json / made by FastAPI
+n d 2 0 k schema.d.ts / generated
+n c 3 0 c apiClient / in the page
+n ci 2 1 s CI makes it again
+n no 3 1 x Different? / red X
+e py o
+e o d
+e d c
+e o ci
+e ci no
+s py>o | You write the shape once, in Python.
+s o>d | One command makes TypeScript types from it.
+s d>c | A wrong field name gets a red line in the editor, before anybody sees a bug.
+s o>ci>no | Forgot the command? CI makes the file again, sees the difference and refuses.
+
+@34 The widget as a guest on a shop's page
+n p 0 0 c shop.example / a customer
+n s 1 0 s agent.js / one script tag
+n k 2 0 s Key check / who is pk_x7?
+n o 3 0 s Origin allowed?
+n r 3 1 s Rate limit
+n v 2 1 a Live version
+n w 1 1 c Words / in a shadow root
+n no 4 0 x Refused
+e p s
+e s k | WebSocket
+e k o
+e o no | no
+e o r | yes
+e r v
+e v w
+c On the right website
+s p>s | The shop put one line of HTML into its page.
+s s>k | The widget opens a WebSocket with its public key. The key is not a secret.
+s k>o | The browser says which website this is. The shop allowed shop.example.
+s o>r | Not more than some questions per minute.
+s r>v>w | The live agent answers. The box has its own styles, and the shop's CSS cannot break it.
+c Copied to another website
+s p>s>k>o | Somebody copies the script to evil.example.
+s o>no | The origin is not on the list. The door stays closed.
+
+@36 One voice turn
+n m 0 0 c Microphone
+n v 1 0 s VAD / 300 ms
+n s 2 0 a STT / 250 ms
+n e 3 0 a Answer engine / ours 20-60, LLM 400
+n t 3 1 a TTS / 200 ms
+n sp 2 1 c Speaker
+e m v
+e v s
+e s e
+e e t
+e t sp
+s m>v | Sound arrives all the time. VAD hears when you stop: it waits 300 ms to be sure.
+s v>s | Speech becomes text. It started while you were still talking.
+s s>e | The same engine as in chat. So the same tests are true for voice.
+s e>t | The first finished sentence goes on at once. We don't wait for the rest.
+s t>sp | You hear the first sound, about 1.2 to 1.4 seconds after you stopped.
+
+@38 After the answer
+n q 0 0 c Question
+n a 1 0 a Answer
+n c 2 0 c Customer
+n m 1 1 k Message row / saved after
+n t 0 2 k Transcript
+n h 1 2 x Handoff ticket
+n u 2 2 k Unanswered list
+n s 1 3 g Staff / email, then closed
+n f 2 3 g New knowledge
+e q a
+e a c
+e a m
+e m t
+e m h
+e m u
+e h s
+e u f
+s q>a>c | The customer gets the answer first. Saving never makes anybody wait.
+s a>m | Then text, result, sources, channel and language are saved.
+s m>t | The owner can read every conversation.
+s m>h>s | "I want a human" makes a ticket: open, in progress, closed. Staff gets an email.
+s m>u>f | Questions without an answer are a to-do list: add this knowledge.
+
+@39 The website changed. What now?
+n r 0 0 s Read again
+n h 1 0 s Same hash?
+n st 2 0 g Stop / nothing to do
+n f 1 1 k New facts / pending
+n d 2 1 x Difference / 60 became 70
+n o 3 1 c Owner approves
+n rel 3 2 k Release 8
+n t 2 2 s Version 5 / test run
+n l 1 2 g Published / live says 70
+n li 0 2 a Live agent / still says 60
+e r h
+e h st | yes
+e h f | no
+e f d
+e d o
+e o rel
+e rel t
+e t l
+e l li
+c Nothing changed
+s r>h>st | The fingerprint is the same. No model is called, no money is spent.
+c A new price
+s r>h>f | The hash is different. Read the page and find facts again.
+s f>d | The owner sees only the difference: delivery 60 became 70.
+s +li | Meanwhile the live agent still says 60, from its own release. No surprise for anybody.
+s d>o>rel | The owner approves. A new release.
+s rel>t | A new version is tested. An old test result is not true any more.
+s t>l>li | Published. Now customers hear 70.
+
+@40 What happens after git push
+n p 0 0 c You push
+n l 1 0 s Lint / style
+n t 2 0 s Types / mypy, tsc
+n m 3 0 s Migrations / one head?
+n te 3 1 s Tests / with real database
+n b 2 1 s Build
+n g 1 1 g Green / may merge
+n r 0 1 x Red / repair first
+e p l
+e l t
+e t m
+e m te
+e te b
+e b g
+e te r down
+c All good
+s p>l | The quick checks come first. A forgotten import is found after seconds.
+s l>t | Do the types fit?
+s t>m | Do the database steps fit in one line?
+s m>te | Tests run with a real PostgreSQL. Only so can RLS be tested.
+s te>b>g | It can be built. Now a teammate may merge.
+c A shop sees another shop's data
+s p>l>t>m>te | Everything looks fine until the isolation test.
+s te>r | It fails, so the merge button stays closed. The bug never reaches a customer.
+
+@41 Every attack must pass many walls
+n in 0 0 x Internet
+n fw 1 0 s HTTPS, firewall
+n or 2 0 s Origin, CSRF / rate limits
+n se 3 0 s Session, role
+n inp 3 1 s Input checks / files, URLs
+n rls 2 1 s RLS / weak role
+n db 1 1 k Data
+e in fw
+e fw or
+e or se
+e se inp
+e inp rls
+e rls db
+c Strange website
+s in>fw>or | A strange page tries to use your cookie. Origin and CSRF checks say no.
+c A staff member wants more
+s in>fw>or>se | The session is real, but the role is not enough: 403.
+c A trick address
+s in>fw>or>se>inp | An owner enters an address inside our network. The SSRF guard stops it.
+c Our own mistake
+s in>fw>or>se>inp>rls | A developer forgot a filter. All walls were passed.
+s +rls | But the database itself shows only this shop's rows. The last wall holds.
+
+@42 The complete system
+n ow 0 0 c Owner
+n cu 0 2 c Customer
+n ve 1 0 s Vercel / dashboard, agent.js
+n ca 1 1 s Caddy / HTTPS
+n lk 1 2 s LiveKit / live sound
+n api 2 1 s api
+n va 2 2 a voice agent
+n re 2 0 s Redis / jobs, cache
+n wo 3 0 s worker / scheduler
+n pg 3 1 k PostgreSQL / + pgvector
+n ai 3 2 a AI services / LLM, STT, TTS
+n s3 4 0 k SeaweedFS / files
+n bk 4 1 k Backups / outside
+e ow ve
+e ow ca
+e cu ca
+e cu lk
+e ve ca
+e ca api
+e api re
+e re wo
+e wo pg
+e wo s3
+e api pg
+e api ai
+e lk va
+e va ai
+e va pg
+e pg bk
+c Owner adds a website
+s ow>ve | The dashboard comes from Vercel, near to the owner.
+s ow>ca>api | The page asks our server. Caddy opens the HTTPS.
+s api>re>wo | A job goes to the worker.
+s wo>s3 wo>pg | Files and chunks are saved.
+c Customer chats
+s cu>ca>api | A WebSocket goes through Caddy to the api.
+s api>re | First look into the cache.
+s api>pg | Then facts and search, in one database.
+s api>ai | Only if needed: the language model.
+s api>ca>cu | Words stream back.
+c Customer calls
+s cu>lk | Sound goes directly to LiveKit, over UDP.
+s lk>va | The voice agent listens.
+s va>pg va>ai | It uses the same answer engine: database, then AI.
+s va>lk>cu | The voice comes back.
+c Every night
+s pg>bk | A backup leaves the server. If the server burns, the data lives.
+
+@43 From merge to the server
+n m 0 0 c Merge to main
+n ci 1 0 s CI green
+n b 2 0 s Build images
+n r 3 0 k Registry / tag = commit
+n p 3 1 s Server pulls
+n mi 2 1 s Migrate
+n u 1 1 s Start new / up -d
+n h 0 1 s Healthy?
+n ok 0 2 g Done
+n old 1 2 x Start the old tag
+e m ci
+e ci b
+e b r
+e r p
+e p mi
+e mi u
+e u h
+e h ok | yes
+e h old z | no
+s m>ci>b | Only tested code becomes an image.
+s b>r | Each image has the commit as its name. So we know exactly what runs.
+s r>p | The server takes a finished image. It never builds.
+s p>mi | First the database steps, made so that the old code still works.
+s mi>u>h | Start, then ask /health.
+s h>ok | Good.
+s h>old | Not good? The old image is still there. Back in one minute.
+
+@44 A backup you never restored is only a hope
+n pg 0 0 k Database
+n s3 0 1 k Files
+n d 1 0 s Every night / pg_dump
+n o 2 0 k Outside the server / 7 daily, 4 weekly
+n r 3 0 s Restore / in an empty place
+n c 3 1 s Compare
+n g 2 1 g "It works"
+e pg d
+e s3 d z
+e d o
+e o r
+e r c
+e c g
+s pg>d s3>d | Database and files belong together.
+s d>o | The copy leaves the server. A backup on the same disk dies with the disk.
+s o>r | From time to time, really restore it.
+s r>c>g | Count the rows. Only now do you know that it works.
+
+@45 Your feature: "Are you open now?"
+n q 0 0 c "এখন কি খোলা?"
+n i 1 0 s Intent / open now?
+n f 2 0 k Approved hours / right release
+n t 3 0 s Compare / with Dhaka time
+n a 3 1 g "হ্যাঁ, খোলা" / yes, until 8 pm
+n n 2 1 x "Not sure"
+e q i
+e i f
+e f t
+e t a
+e f n | none
+c Hours are known
+s q>i | The question is about now, not about the opening hours in general.
+s i>f | Read the approved fact. No model.
+s f>t | The server's clock may be in Singapore. Use Dhaka time.
+s t>a | A short, exact answer.
+c Hours are not known
+s q>i>f>n | No approved fact, so no guess.
+
+@d1-path The way of GET /api/v1/sources
+n b 0 0 c Browser
+n g 1 0 s Gates / CORS, CSRF, ID
+n r 2 0 s Router, session
+n p 3 0 s Pool / lends a connection
+n d 3 1 k PostgreSQL
+n j 2 1 s JSON / check the shape
+n e 1 1 c List on the screen
+e b g
+e g r
+e r p
+e p d | 3 small trips
+e d j
+e j e
+s b>g | The line is already open (keep-alive). The small checks run in memory.
+s g>r | Which function? Who are you? Together with the gates about 1.4 to 1.7 ms.
+s r>p | A free connection is lent out. Nobody opens a new one.
+s p>d | Ping, set the workspace, SELECT. About 3 ms: the biggest part.
+s d>j | Rows become checked JSON.
+s j>e | About 4.5 ms on one laptop. On the internet, add the network.
+
+@d5-docs Which document leads to which
+n b 0 0 k Blueprint / the dream
+n s 1 0 k SRS / what it shall do
+n a 2 0 k Architecture / how it fits
+n d 3 0 k ADRs / why this way
+n de 2 1 s Design doc / one feature
+n c 1 1 s Code + tests
+n t 0 1 g Traceability / proof
+e b s
+e s a
+e a d
+e d de tb
+e a de
+e de c
+e c t
+e t s z
+s b>s | The dream becomes 164 numbered requirements.
+s s>a | The architecture says which parts fulfil them.
+s a>d | 26 decisions explain why.
+s a>de d>de | A feature design uses both: the parts and the decisions.
+s de>c | Then code and tests are written.
+s c>t | The matrix gets the names of the files and tests.
+s t>s | So you can go from any requirement to its proof.
+
+@d5-adr The life of a decision
+n p 0 0 s Proposed / may be edited
+n a 1 0 g Accepted / never edited
+n s 2 0 x Superseded / by a new ADR
+n n 2 1 g New ADR / accepted
+e p a | team agrees
+e a s | mind changed
+e n s
+s +p | Somebody writes: problem, decision, at least two alternatives, honest disadvantages.
+s p>a | The team agrees. From now on the text is frozen.
+s a>s | Later we learn something new. The old page gets only one line: "superseded by".
+s n>s | The new ADR explains why. You can read both and understand the story.
+
+@d5-trace Following FR-4.07 through the project
+n r 0 0 k FR-4.07 / say "not sure"
+n f 1 0 s Feature F4
+n d 2 0 s Design / F04-answer-engine.md
+n c 2 1 s Code / engine.py
+n t 1 1 g Test / no evidence
+n v 0 1 g Verified
+e r f
+e f d
+e d c
+e c t
+e t v
+s r>f | The requirement belongs to feature F4.
+s f>d | The design describes how it is done.
+s d>c | The code does it.
+s c>t | A test proves it, every time somebody pushes.
+s t>v | Planned, designed, in progress, implemented, verified: the status goes step by step.
+
+@d6-map All lines of the finished Kothok
+n ow 0 0 c Owner's browser
+n cu 0 1 c Customer's browser
+n ph 0 2 c Customer's voice
+n fe 1 0 s Dashboard / Next.js
+n api 2 1 s api / FastAPI
+n lk 1 2 s LiveKit
+n va 2 2 a voice agent
+n re 2 0 s Redis / queue, cache
+n wo 3 0 s worker
+n pg 3 1 k PostgreSQL
+n ai 3 2 a AI services
+n s3 4 0 k SeaweedFS / files
+n web 4 1 c Customer website
+e ow fe | HTTPS
+e ow api tb | JSON
+e cu api | WebSocket
+e ph lk | WebRTC
+e lk va | sound
+e api re | jobs
+e re wo | jobs
+e wo pg | SQL
+e wo s3 | S3
+e wo web z | HTTP
+e api pg | SQL
+e api ai | HTTPS
+e va pg
+e va ai
+c Owner uploads a file
+s ow>fe | The browser loads the page (HTTPS).
+s ow>api | It sends the file to the api (HTTPS). The api saves it with S3 and writes a row.
+s api>re | A small slip goes to Redis.
+s api>ow | The owner is free again: "pending".
+s re>wo | The worker takes the slip.
+s wo>s3 wo>pg | It reads the file and saves chunks (SQL).
+c Owner adds a website
+s ow>api>re>wo | The same way, but this time the job says: crawl.
+s wo>web | The worker visits the website like a polite guest.
+s wo>pg | Pages and hashes are saved.
+c Customer chats
+s cu>api | One WebSocket, open for the whole chat.
+s api>re | Was this asked before?
+s api>pg | Facts and search.
+s api>ai | The model writes, with the evidence.
+s api>cu | Words come back one by one.
+c Customer calls
+s ph>lk>va | Sound over WebRTC. A lost piece is skipped.
+s va>ai | Speech to text.
+s va>pg | The same engine, the same facts.
+s va>ai | The model, then text to speech.
+s va>lk>ph | The customer hears the answer.
+
+@home Two lines, one meeting point
+n w 0 0 k Website, files
+n f 1 0 k Facts found
+n ap 2 0 g Owner approves
+n rel 3 0 k Release
+n t 4 0 g Tests, score
+n q 0 1.2 c Question
+n s 1 1.2 s Search / cache, facts, text
+n e 2 1.2 s Evidence?
+n l 3 1.2 a Model writes
+n a 4 1.2 c Answer + source
+e w f
+e f ap
+e ap rel
+e rel t
+e q s
+e s e
+e e l
+e l a
+e rel s tb
+c Knowledge goes in
+s w>f | Part 4: the shop's website and files are read, and facts are found in them.
+s f>ap | Nobody trusts them yet. The owner looks at each fact and says yes or no.
+s ap>rel | Approved facts are frozen together in a release.
+s rel>t | Part 7: pretend customers test it. Only a good score opens the door to real customers.
+c An answer comes out
+s q>s | Part 5: somebody asks "ঢাকার ভিতরে ডেলিভারি চার্জ কত?"
+s rel>s | Only approved knowledge from the live release is used.
+s s>e>l | Good evidence? Only then does the model write.
+s l>a | "৬০ টাকা", with its source. Part 6 makes all this fast.
+
+@d4-graph From many files to a few
+n p 0 1 s sources/page.tsx / start here
+n m 1 1 s SourcesManager / our code
+n a 2 0 s API client
+n i 2 1 s Forms, word list
+n r 2 2 s React, Next.js
+n x 1 0 x Unused library code / tree shaking
+n own 3 1 g Page file / 4.6 KB
+n sh 3 2 k Shared files / 102 KB
+n b 4 2 c Browser / 136 KB in all
+e p m
+e m a
+e m i
+e m r
+e a own
+e i own
+e r sh
+e own b
+e sh b
+s p>m | The bundler opens the page and follows every import.
+s m>a m>i m>r | Then the imports of those files, until nothing is left. This is the module graph.
+s +x | Library code that nobody imports falls off, for example more than 1000 icons.
+s a>own i>own | Code for this page goes into its own small file.
+s r>sh | Code that every page needs goes into shared files.
+s own>b sh>b | The browser takes the shared files, some helpers and the page file. On the next page it already has the shared ones.

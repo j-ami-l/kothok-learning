@@ -3,6 +3,16 @@
 Learn the **complete, finished Kothok**, from "what is a server?" to "why is the answer fast and safe?".
 Lessons link to the real code in [`../kothok`](../kothok/README.md), and use its design documents for parts that have no code yet. You can break anything in this folder. It never touches the real project.
 
+## Read it as a website
+
+This is the best way: animated diagrams, interactive pictures, search, and your progress. No Docker needed. Run this in this folder:
+
+```bash
+python3 learn.py
+```
+
+It opens http://localhost:8200. Only your laptop can see it. Stop it with `Ctrl+C`. After you change a lesson, start it again.
+
 ## How the folder works
 
 ```
@@ -15,9 +25,11 @@ Lessons link to the real code in [`../kothok`](../kothok/README.md), and use its
 | [SYLLABUS.md](SYLLABUS.md) | The full plan: 45 lessons in 10 parts, and why they are in this order |
 | [PROGRESS.md](PROGRESS.md) | Your checklist. Tick a box when you can *explain* the lesson |
 | `lessons/` | The lessons, simple to deep |
+| `deep-dives/` | Six pages with real measurements: [API speed](deep-dives/d1-how-fast-is-the-api.md) · [many people at once](deep-dives/d2-many-people-at-once.md) · [how a page loads](deep-dives/d3-how-a-page-loads.md) · [bundling](deep-dives/d4-how-bundling-works.md) · [the design documents](deep-dives/d5-how-we-keep-the-design-documents.md) · [every connection](deep-dives/d6-every-connection.md) |
 | `practice/` | Small coding exercises that check themselves |
 | [mini-kothok/](mini-kothok/README.md) | A small working copy of Kothok's ideas, built in 9 steps with Docker |
 | `reference/` | [Words](reference/glossary.md) · [commands](reference/commands.md) · [every dependency and why](reference/dependencies.md) · [every decision and why](reference/decisions.md) · [when things break](reference/troubleshooting.md) |
+| `learn.py`, `site-src/` | The website: how to start it, and how it is made |
 | [BUILD-LOG.md](BUILD-LOG.md) | What was done in this folder, why, and what went wrong |
 
 ## Start now (5 minutes)
