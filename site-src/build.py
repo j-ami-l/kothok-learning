@@ -710,7 +710,7 @@ def main():
     LANG = "en"
     GROUPS = plans["en"][1]
     for out, (name, body) in CODE.items():
-        files[out] = shell(out, name, f'<article class="wide"><p class="where">A file of the project, copied when this website was built</p><h1 class="path">{esc(name)}</h1>{body}</article>', "ref codepage")
+        files[out] = shell(out, name, f'<div class="goback"><a href="@@UP@@index.html">← All lessons</a></div><article class="wide"><p class="where">A file of the project, copied when this website was built</p><h1 class="path">{esc(name)}</h1>{body}</article>', "ref codepage")
     js = lambda x: unicodedata.normalize("NFC", json.dumps(x, ensure_ascii=False).replace("</", "<\\/"))
     for out, (index, words) in scripts.items():
         files[out] = f"window.INDEX={js(index)};window.WORDS={js(words)};"

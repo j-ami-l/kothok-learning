@@ -1,8 +1,8 @@
 // Code walks: a map of the files, and the code of one or two files side by side
-$$(".viz.walk").forEach(fig => {
+$$(".viz.walk").forEach((fig, nth) => {
   const { files, steps } = JSON.parse($("script", fig).textContent), stage = $(".stage", fig), map = $(".map", fig);
   const pane = id => $(`.pane[data-f="${id}"]`, stage), order = files.map(f => f[0]);
-  let at = 0, only = null, timer = 0;
+  let at = Math.min(window.WALK_AT?.[nth] ?? 0, steps.length - 1), only = null, timer = 0;
 
   // ---- the map: every file is a box, every call is an arrow
   const w = Math.max(132, ...files.map(f => Math.max(f[1].length * 8.1, wide(f[2]) * 6.9) + 22)), gap = 34, h = 50;
@@ -37,6 +37,7 @@ $$(".viz.walk").forEach(fig => {
   wire.append(line, end); stage.append(wire);
 
   function show() {
+    fig.dataset.at = at;
     const s = steps[at], ids = only ? [only] : [...new Set(s.at.map(x => x[0]))];
     $$(".hot,.far,.cut,.fold,.tall", fig).forEach(x => x.classList.remove("hot", "from", "to", "far", "cut", "fold", "tall"));
     svg.classList.add("on");

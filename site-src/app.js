@@ -32,6 +32,36 @@ $("#theme").onclick = () => {
 };
 $("#menu").onclick = e => e.target.setAttribute("aria-expanded", $("#route").classList.toggle("open"));
 
+// ---- a full file: remember the page it was opened from, and go back to the same place and walk step
+const tab = {
+  get(k) { try { return JSON.parse(sessionStorage.getItem(k) ?? localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { for (const s of [sessionStorage, localStorage]) try { s.setItem(k, JSON.stringify(v)); } catch { /* private window */ } },
+  drop(k) { for (const s of [sessionStorage, localStorage]) try { s.removeItem(k); } catch { /* private window */ } }
+};
+const cameFrom = tab.get("from"), goback = $(".goback a");
+if (goback) {
+  if (cameFrom) {
+    goback.href = cameFrom.url;
+    goback.lang = cameFrom.lang;
+    goback.textContent = (cameFrom.lang === "bn" ? "← ফিরে যান: " : "← Back to: ") + cameFrom.title;
+    goback.onclick = () => tab.set("return", cameFrom.url);
+  }
+} else {
+  const remember = e => {
+    const a = e.target.closest?.("a[href]");
+    if (!a || !new URL(a.href).pathname.includes("/code/")) return;
+    tab.set("from", { url: location.pathname, title: ($("main h1") ?? $(".brand")).textContent.trim(), lang: document.documentElement.lang, y: scrollY, steps: $$(".viz.walk").map(f => +f.dataset.at || 0) });
+  };
+  addEventListener("click", remember, true);
+  addEventListener("auxclick", remember, true);
+  const pressed = tab.get("return") === location.pathname, back = performance.getEntriesByType("navigation")[0]?.type === "back_forward";
+  if (cameFrom?.url === location.pathname && (pressed || back)) {
+    window.WALK_AT = cameFrom.steps;
+    if (pressed) addEventListener("load", () => document.fonts.ready.then(() => scrollTo({ top: cameFrom.y, behavior: "instant" })));
+  }
+  tab.drop("return");
+}
+
 // ---- progress ----
 function progress() {
   const done = store.get("done", []);
