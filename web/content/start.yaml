@@ -51,8 +51,28 @@ need:
       bn: "পড়তে, ছবি দেখতে আর প্রশ্নের উত্তর দিতে: শুধু এই সাইট। কিছু install করতে হবে না।"
     - en: "To build the small app in stage 2: a computer with Docker. Guide 18 starts there."
       bn: "পর্ব 2-এর ছোট অ্যাপটা বানাতে: Docker আছে এমন কম্পিউটার। গাইড 18 সেখান থেকে শুরু করে।"
-    - en: "Where a page says \"lab\", it means exercises in the course folder. Without that folder, skip the lab and answer the questions."
-      bn: "যেখানে \"lab\" লেখা, সেটা কোর্সের ফোল্ডারের অনুশীলন। ফোল্ডার না থাকলে lab বাদ দিন, প্রশ্নগুলোর উত্তর দিন।"
+    - en: "To do the labs: Python 3.12 or newer, Git, and the course folder. The next part shows how to get it."
+      bn: "Lab করতে: Python 3.12 বা নতুন, Git, আর কোর্সের ফোল্ডার। নিচের অংশে দেখুন কীভাবে পাবেন।"
+labs:
+  title: { en: Get the course folder and do the labs, bn: কোর্সের ফোল্ডার নিন আর lab করুন }
+  text:
+    en: "A lab is a small exercise that checks itself. Everything is free and public. You need no account to copy it."
+    bn: "Lab হলো ছোট অনুশীলন, যা নিজেই নিজেকে যাচাই করে। সব বিনামূল্যে আর সবার জন্য খোলা। কপি করতে account লাগে না।"
+  link: { en: Open the course folder on GitHub, bn: GitHub-এ কোর্সের ফোল্ডার দেখুন }
+  steps:
+    - say: { en: "Copy the folder to your computer, and go into it:", bn: "ফোল্ডারটা আপনার কম্পিউটারে কপি করুন, আর তার ভেতরে যান:" }
+      code: |-
+        git clone https://github.com/j-ami-l/kothok-learning.git
+        cd kothok-learning
+    - say: { en: "See all labs. A dot means \"not started\":", bn: "সব lab দেখুন। ফোঁটা মানে \"এখনো শুরু হয়নি\":" }
+      code: python3 practice/check.py
+    - say: { en: "Open practice/chunking/exercise.py, write your answer, and check only this lab:", bn: "practice/chunking/exercise.py খুলুন, নিজের উত্তর লিখুন, আর শুধু এই lab যাচাই করুন:" }
+      code: python3 practice/check.py chunking
+    - say: { en: "Want a small working Kothok to break and repair? You need Docker for this:", bn: "ভাঙা আর ঠিক করার জন্য ছোট একটা চালু Kothok চান? এর জন্য Docker লাগবে:" }
+      code: |-
+        cd mini-kothok
+        cp .env.example .env
+        docker compose up -d --build --wait api worker demo-site
 stuck:
   title: { en: When you are stuck, bn: আটকে গেলে }
   list:

@@ -18,7 +18,7 @@ export default async function SiteLayout({ children, params }: Props) {
       <head><ThemeScript /></head>
       <body>
         <a className="skip" href="#main">{x.skip}</a>
-        <Shell lang={lang} x={x} groups={menu} startHref={`/${lang}/start/`} />
+        <Shell lang={lang} x={x} labsHref={`/${lang}/start/#labs`} groups={menu} startHref={`/${lang}/start/`} />
         <main id="main">{children}</main>
         <KeepLanguage lang={lang} />
       </body>

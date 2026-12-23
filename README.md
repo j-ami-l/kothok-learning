@@ -1,7 +1,23 @@
 # Kothok Learning Project
 
 Learn the **complete, finished Kothok**, from "what is a server?" to "why is the answer fast and safe?".
-Lessons link to the real code in [`../kothok`](../kothok/README.md), and use its design documents for parts that have no code yet. You can break anything in this folder. It never touches the real project.
+Lessons link to the real code of [Kothok](https://github.com/DeadlineDodgers/Kothok), and use its design documents for parts that have no code yet. You can break anything in this folder. It never touches the real project.
+
+## Get this folder
+
+```bash
+git clone https://github.com/j-ami-l/kothok-learning.git
+cd kothok-learning
+python3 practice/check.py
+```
+
+That is all you need for the labs. **Read the lessons on the website**, there every link and picture works: https://j-ami-l.github.io/learn-kothok/
+
+Links to `../kothok` in the Markdown files need the Kothok project **next to** this folder. You need it also to build the website yourself:
+
+```bash
+git clone https://github.com/DeadlineDodgers/Kothok.git ../kothok
+```
 
 ## Read it as a website
 
@@ -57,7 +73,7 @@ python3 practice/check.py
 git commit -am "docs: finish lesson 01"
 ```
 
-You need `python3`, `git`, `docker`, and for the website Node.js with `pnpm`. You already have all of them.
+You need `python3`, `git`, `docker`, and for the website Node.js with `pnpm`. 
 
 ## Three rules for learning well
 

@@ -208,3 +208,4 @@ li.ticked::after{content:"";position:absolute;left:-1.12em;top:.55em;width:.28em
 .paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px 36px}.paths>div{border-top:3px solid var(--line)}.paths h3{margin:.7em 0 .2em;line-height:1.35}.paths p{margin:0 0 .5em}.paths ol{margin:0 0 1em;padding-left:1.3em}.paths li{margin:.2em 0}
 .start .links li{padding:9px 0}.start .links h2{font-size:24px}.start .lead{max-width:1240px}
 @media(max-width:600px){.roadmap>li{padding-left:46px}.roadmap>li::before{width:34px;height:34px}.roadmap>li:not(:last-child)::after{left:15.5px;top:38px}.roadmap summary{grid-template-columns:1fr auto}.roadmap summary .n{grid-column:2}.youhere{grid-column:1;grid-row:2}}
+.labs ol{padding-left:1.4em;max-width:860px}.labs li{margin:1em 0}.labs .code{margin:.5em 0}

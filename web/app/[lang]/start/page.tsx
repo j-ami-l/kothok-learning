@@ -1,9 +1,11 @@
+import { CodeBlock } from "@/components/CodeBlock";
 import { Picture } from "@/components/Picture";
 import { NextPage, RoadMap } from "@/components/RoadMap";
 import { SiteLink } from "@/components/SiteLink";
 import { fullTitle, pageByKey, stages } from "@/lib/course";
+import { highlight } from "@/lib/highlight";
 import { pick, TEXT, type Lang, type Two } from "@/lib/i18n";
-import { meta } from "@/lib/site";
+import { COURSE_URL, meta } from "@/lib/site";
 import { startTexts } from "@/lib/start";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -16,6 +18,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function StartHere({ params }: Props) {
   const lang = (await params).lang as Lang, s = startTexts(), t = (two: Two) => pick(two, lang);
   const way = stages(lang).map((g) => ({ no: g.no, title: g.title, can: g.can, stops: g.stops.map(({ page, how }) => ({ key: page.key, title: fullTitle(lang, page), href: page.href, how })) }));
+  const labs = await Promise.all(s.labs.steps.map(async (step) => ({ say: t(step.say), lines: await highlight(step.code, "bash") })));
   return (
     <div className="home start">
       <h1>{t(s.title)}</h1>
@@ -40,6 +43,10 @@ export default async function StartHere({ params }: Props) {
         <div><h2>{t(s.need.title)}</h2><ul>{s.need.list.map((l, i) => <li key={i}>{t(l)}</li>)}</ul></div>
         <div><h2>{t(s.stuck.title)}</h2><ul>{s.stuck.list.map((l, i) => <li key={i}>{t(l)}</li>)}</ul></div>
       </section>
+
+      <h2 id="labs">{t(s.labs.title)}</h2>
+      <p className="lead">{t(s.labs.text)} <a href={COURSE_URL} target="_blank" rel="noopener">{t(s.labs.link)}</a></p>
+      <section className="labs"><ol>{labs.map((l) => <li key={l.say}>{l.say}<CodeBlock lines={l.lines} drawing={false} lang={lang} /></li>)}</ol></section>
     </div>
   );
 }

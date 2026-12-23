@@ -40,6 +40,8 @@ def fingerprint():
 
 
 def build():
+    if not (HERE.parent / "kothok/backend").exists():
+        sys.exit("The website shows files of the real Kothok. Put it next to this folder first:\n  git clone https://github.com/DeadlineDodgers/Kothok.git ../kothok\nOr read online: https://j-ami-l.github.io/learn-kothok/")
     if not shutil.which("pnpm"):
         sys.exit("The website needs Node.js 22+ and pnpm. Kothok's frontend uses the same two tools.")
     if not (WEB / "node_modules").exists():
