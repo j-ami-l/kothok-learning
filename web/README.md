@@ -43,11 +43,18 @@ React 19 + Next.js 16 + TypeScript. When it is built, it is **only files**: no s
 
 ## Put it on the internet
 
-Build it with the real address, then upload the folder `out/` to any host for static files.
-`SITE_BASE_PATH` is only needed when the site lives in a sub-folder.
+The site is public at https://j-ami-l.github.io/learn-kothok/ (GitHub Pages). To send a new version:
+
+```bash
+python3 ../learn.py --publish
+```
+
+It runs all checks, builds for the public address, stops if a page contains a folder path of this computer, and replaces the pages in the repository `j-ami-l/learn-kothok`. The account and repository are at the top of `learn.py`. The site also shows code from `../kothok` **as it is on your laptop now**, also changes that you have not committed.
+
+For another host, build with its address and upload the folder `out/`. `SITE_BASE_PATH` is only needed when the site lives in a sub-folder:
 
 ```bash
 SITE_URL=https://example.com SITE_BASE_PATH= pnpm build
 ```
 
-The site shows code files from `../kothok`, so build it on a computer that has both folders. Files with secrets (`.env`) are never shown; a test checks it.
+Files with secrets (`.env`) are never shown; a test checks it.

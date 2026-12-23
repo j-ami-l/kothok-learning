@@ -37,7 +37,7 @@ export default async function Home({ params }: Props) {
         ? <>পথটা তথ্যের সাথে চলে: আগে কীভাবে বানাই, তারপর জ্ঞান ভেতরে যায়, উত্তর বের হয়, দ্রুত হয়, ঠিক বলে প্রমাণিত হয়, আর কাস্টমারের কাছে পৌঁছায়। FastAPI, database, Redis বা Docker নতুন লাগে? <SiteLink href={link("g00")}>নতুনদের পথ</SiteLink> ধরে চলুন: সেখানে টুলের গাইডগুলো পাঠের মাঝে মাঝে, ঠিক ক্রমে বসানো।</>
         : <>It follows the data: first how we build, then knowledge goes in, an answer comes out, it gets fast, it is proved right, and it reaches customers. New to FastAPI, databases, Redis or Docker? Follow <SiteLink href={link("g00")}>the beginner&apos;s road</SiteLink>: it puts the tool guides between the lessons, in the right order.</>}</p>
       <div className="parts">{groups(lang).filter((g) => g.kind !== "reference").map((g) => (
-        <section key={g.title} className="part"><h3>{g.title}</h3><p>{g.question}</p><Stops pages={g.pages} /></section>
+        <section key={g.title} className="part"><h3>{g.title}</h3><p>{g.question}</p><Stops pages={g.pages.map(({ key, title, href }) => ({ key, title, href }))} /></section>
       ))}</div>
     </div>
   );

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build the learning website (only when something changed) and open it: python3 learn.py"""
+"""The learning website.
+
+python3 learn.py            build it (only when something changed) and open it on this laptop
+python3 learn.py --publish  put the newest version on the internet (GitHub Pages)
+"""
 
 import functools
 import hashlib
@@ -9,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import webbrowser
 from pathlib import Path
 
@@ -16,7 +21,8 @@ HERE = Path(__file__).resolve().parent
 WEB, SITE = HERE / "web", HERE / "web/out"
 STAMP = WEB / ".next/built-from"
 PORT = 8200
-SKIP = {"node_modules", ".next", "out", ".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"}
+PUBLIC = ("j-ami-l", "learn-kothok")  # GitHub account and repository of the public website
+SKIP = {"node_modules", ".local-out", ".next", "out", ".git", ".venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".mypy_cache"}
 
 
 def fingerprint():
@@ -49,6 +55,48 @@ def build():
         print(done.stdout[-5000:])
         sys.exit("The website has a problem. The lines above say where.")
     STAMP.write_text(now)
+
+
+README = """# Learn Kothok
+
+The built pages of the Kothok course, in English and Bangla: https://{0}.github.io/{1}/
+
+This repository is made by a program (`learn.py --publish`). Do not change files here: the next version replaces them.
+"""
+
+
+def publish():
+    """Build for the public address and send only the finished pages, never the working folder."""
+    owner, repo = PUBLIC
+    run = functools.partial(subprocess.run, check=True)
+    build()  # all checks, and a good local version to come back to
+    stamp, local = STAMP.read_text(), WEB / ".local-out"
+    SITE.rename(local)
+    with tempfile.TemporaryDirectory() as temp:
+        pages = Path(temp) / "pages"
+        try:
+            print("Building for the public address...")
+            env = {**os.environ, "SITE_URL": f"https://{owner}.github.io", "SITE_BASE_PATH": f"/{repo}"}
+            run("pnpm --silent exec next build", shell=True, cwd=WEB, env=env, stdout=subprocess.DEVNULL)
+            shutil.move(SITE, pages)
+        finally:
+            shutil.rmtree(SITE, ignore_errors=True)
+            local.rename(SITE)
+            STAMP.write_text(stamp)
+        private = [str(Path.home()).encode(), str(HERE.parent).encode()]
+        for f in pages.rglob("*"):
+            if f.is_file() and any(p in f.read_bytes() for p in private):
+                sys.exit(f"Not published: {f.relative_to(pages)} contains a folder path of this computer.")
+        (pages / ".nojekyll").touch()  # without it GitHub hides the folder _next
+        (pages / "README.md").write_text(README.format(owner, repo))
+        user = subprocess.run(["gh", "api", f"users/{owner}", "-q", ".id"], capture_output=True, text=True, check=True).stdout.strip()
+        git = ["git", "-c", f"user.name={owner}", "-c", f"user.email={user}+{owner}@users.noreply.github.com"]
+        run([*git, "init", "-q", "-b", "main"], cwd=pages)
+        run([*git, "add", "-A"], cwd=pages)
+        run([*git, "commit", "-q", "-m", "Publish the website"], cwd=pages)
+        # This repository holds only made pages, so every version replaces the last one
+        run([*git, "push", "-q", "--force", f"https://github.com/{owner}/{repo}.git", "main"], cwd=pages)
+    print(f"Sent. In one or two minutes it is here: https://{owner}.github.io/{repo}/")
 
 
 def new_address(path):
@@ -93,6 +141,8 @@ class Pages(http.server.SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if "--publish" in sys.argv:
+        sys.exit(publish())
     build()
     if "--build" in sys.argv:
         sys.exit()

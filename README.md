@@ -5,6 +5,8 @@ Lessons link to the real code in [`../kothok`](../kothok/README.md), and use its
 
 ## Read it as a website
 
+**On the internet:** https://j-ami-l.github.io/learn-kothok/
+
 This is the best way: animated diagrams, code walks (real files side by side, with a line from the calling code to the called code), interactive pictures, a map of how the files are connected, search, and your progress. It is made with React. No login, no Docker. Run this in this folder:
 
 ```bash
@@ -12,6 +14,8 @@ python3 learn.py
 ```
 
 It opens http://localhost:8200. Only your laptop can see it. Stop it with `Ctrl+C`. After you change a lesson, start it again: it builds only when something changed (about 25 seconds).
+
+To put your newest version on the internet, run `python3 learn.py --publish`. It sends only the finished pages.
 
 **বাংলা:** press the **বাংলা** button at the top. The same lesson opens in Bangla. Press **English** to go back. Your progress is shared.
 

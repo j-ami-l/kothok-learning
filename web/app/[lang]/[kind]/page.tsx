@@ -18,7 +18,7 @@ export default async function KindPage(props: Props) {
   return (
     <div className="home"><h1>{TEXT[lang][kind]}</h1>
       {all.length === 1 && <p className="lead">{all[0]!.question}</p>}
-      <div className="parts">{all.map((g) => <section key={g.title} className="part">{all.length > 1 && <><h2>{g.title}</h2><p>{g.question}</p></>}<Stops pages={g.pages} /></section>)}</div>
+      <div className="parts">{all.map((g) => <section key={g.title} className="part">{all.length > 1 && <><h2>{g.title}</h2><p>{g.question}</p></>}<Stops pages={g.pages.map(({ key, title, href }) => ({ key, title, href }))} /></section>)}</div>
     </div>
   );
 }
