@@ -16,6 +16,14 @@ One page, no Docker and no internet. It opens in your browser:
 xdg-open react/index.html
 ```
 
+## Sound and turns ([guide 20](../guides/g20-voice.md))
+
+Only Python, no microphone and no internet. It makes its own sound and needs about 2 seconds:
+
+```bash
+python3 voice/turn.py
+```
+
 ## FastAPI ([guides 02 to 04](../guides/g02-fastapi-zero.md))
 
 Terminal 1 starts the lab. `Ctrl+C` stops and removes it:

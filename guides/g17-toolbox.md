@@ -80,7 +80,7 @@ A project has many names that nobody explains: uv, ruff, ONNX, structlog. You do
 | React, state, effects | [Lesson 33](../lessons/part-8-customers/33-dashboard.md) | [Guide 14](g14-typescript-react.md) |
 | Next.js, languages, hydration | [Lesson 33](../lessons/part-8-customers/33-dashboard.md) | [Guide 15](g15-nextjs.md) |
 | Page loading, bundles | [Lesson 35](../lessons/part-8-customers/35-bundle-size.md) | [Deep dive 4](../deep-dives/d4-how-bundling-works.md) |
-| Voice, WebRTC, turns | [Lesson 36](../lessons/part-8-customers/36-voice-pipeline.md) | [Lesson 37](../lessons/part-8-customers/37-voice-turns.md) |
+| Voice, WebRTC, turns | [Lesson 36](../lessons/part-8-customers/36-voice-pipeline.md) | [Lesson 37](../lessons/part-8-customers/37-voice-turns.md), [Guide 20](g20-voice.md) |
 | Tests and CI | [Lesson 40](../lessons/part-9-ship/40-tests-ci.md) | [Guide 16](g16-testing.md) |
 | Docker and Compose | [Lesson 07](../lessons/part-2-docker/07-docker-basics.md) | [Guide 18](g18-docker.md) |
 | API, database, cache and worker together | [Guide 19](g19-first-app.md) | [Lesson 42](../lessons/part-9-ship/42-system-design.md) |

@@ -109,6 +109,8 @@ A late sound is a broken sound. A slow test run is only slow.
 
 Sound becomes text, the same verified engine answers, and text becomes sound. Every stage starts before the one in front of it has finished.
 
+**Go deeper, from zero:** [Guide 20: Voice, from sound to a phone-like talk](../../guides/g20-voice.md)
+
 ---
 
 ← [35 Bundle size and Shadow DOM](../part-8-customers/35-bundle-size.md) · [Syllabus](../../SYLLABUS.md) · [37 Voice turns, interruptions, tokens](../part-8-customers/37-voice-turns.md) →

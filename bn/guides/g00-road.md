@@ -178,6 +178,7 @@ Docker ল্যাপটপকে খাটায়। এখন যা লা
 | [গভীরে 4: Bundling কীভাবে কাজ করে](../deep-dives/d4-how-bundling-works.md) | পড়ুন আর অনুশীলন করুন |
 | [পাঠ 36: Voice: শব্দ থেকে উত্তর, উত্তর থেকে শব্দ](../lessons/part-8-customers/36-voice-pipeline.md) | lab `voice` |
 | [পাঠ 37: Voice-এর পালা, মাঝখানে কথা, token](../lessons/part-8-customers/37-voice-turns.md) | পড়ুন আর অনুশীলন করুন |
+| [গাইড 20: Voice, শব্দ থেকে ফোনের মতো কথা](g20-voice.md) | পড়ুন আর অনুশীলন করুন |
 | [পাঠ 38: Conversation আর মানুষের কাছে পাঠানো](../lessons/part-8-customers/38-conversations-handoff.md) | lab `handoff` |
 | [পাঠ 39: বদলের নজরদারি আর আবার পরীক্ষা](../lessons/part-8-customers/39-change-monitoring.md) | lab `changes` |
 

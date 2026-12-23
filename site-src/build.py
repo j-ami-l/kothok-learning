@@ -878,14 +878,14 @@ def home():
     if b:
         return f"""<div class="hero"><p class="ask-bn">ঢাকার ভিতরে ডেলিভারি চার্জ কত?</p>
 <h1>একটা প্রশ্নের পিছু নিয়ে পুরো Kothok ঘুরে দেখুন</h1>
-<p>কাস্টমার জানতে চায় ঢাকার ভেতরে ডেলিভারির খরচ কত। প্রায় এক সেকেন্ডে সে সত্যি উত্তর পায়, সাথে উৎস। মাঝখানে যা যা ঘটে, এই কোর্স তার সবটা বোঝায়: 45টা পাঠ, টুলের 19টা গাইড (শূন্য থেকে গভীর), 6টা গভীর পাতা, আর ছোট একটা Kothok, যেটা আপনি ভাঙতে আর ঠিক করতে পারেন।</p>
+<p>কাস্টমার জানতে চায় ঢাকার ভেতরে ডেলিভারির খরচ কত। প্রায় এক সেকেন্ডে সে সত্যি উত্তর পায়, সাথে উৎস। মাঝখানে যা যা ঘটে, এই কোর্স তার সবটা বোঝায়: 45টা পাঠ, টুলের 20টা গাইড (শূন্য থেকে গভীর), 6টা গভীর পাতা, আর ছোট একটা Kothok, যেটা আপনি ভাঙতে আর ঠিক করতে পারেন।</p>
 <p class="go"><a class="btn" id="continue" href="{first}">পাঠ 1 দিয়ে শুরু করুন</a> <a href="{way}">নতুনদের পথ</a> <a href="{app}">নিজের প্রথম backend বানান</a> <a href="{lines_}">সব সংযোগ দেখুন</a></p></div>
 {viz("home")}
 <h2>পথটা</h2><p class="lead">পথটা তথ্যের সাথে চলে: আগে কীভাবে বানাই, তারপর জ্ঞান ভেতরে যায়, উত্তর বের হয়, দ্রুত হয়, ঠিক বলে প্রমাণিত হয়, আর কাস্টমারের কাছে পৌঁছায়। FastAPI, database, Redis বা Docker নতুন লাগে? <a href="{way}">নতুনদের পথ</a> ধরে চলুন: সেখানে টুলের গাইডগুলো পাঠের মাঝে মাঝে, ঠিক ক্রমে বসানো।</p>
 <div class="parts">{lines}</div>"""
     return f"""<div class="hero"><p class="ask-bn" lang="bn">ঢাকার ভিতরে ডেলিভারি চার্জ কত?</p>
 <h1>Follow one question through the whole of Kothok</h1>
-<p>A customer asks what delivery inside Dhaka costs. In about a second they get a true answer with its source. This course explains everything that happens in between: 45 lessons, 19 tool guides from zero to deep, 6 deep dives, and a small Kothok you can break and repair.</p>
+<p>A customer asks what delivery inside Dhaka costs. In about a second they get a true answer with its source. This course explains everything that happens in between: 45 lessons, 20 tool guides from zero to deep, 6 deep dives, and a small Kothok you can break and repair.</p>
 <p class="go"><a class="btn" id="continue" href="{first}">Start with lesson 1</a> <a href="{way}">The beginner's road</a> <a href="{app}">Build your first backend</a> <a href="{lines_}">See every connection</a></p></div>
 {viz("home")}
 <h2>The route</h2><p class="lead">It follows the data: first how we build, then knowledge goes in, an answer comes out, it gets fast, it is proved right, and it reaches customers. New to FastAPI, databases, Redis or Docker? Follow <a href="{way}">the beginner's road</a>: it puts the tool guides between the lessons, in the right order.</p>

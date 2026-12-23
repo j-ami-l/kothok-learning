@@ -17,6 +17,7 @@ The number shows the lesson that explains it.
 | Branch | A separate line of work in Git | 06 |
 | Bundle | All JavaScript a page must download | 35 |
 | Cache | A saved answer, used again | 28 |
+| Cascade (voice) | Ears, thinking and mouth are separate steps, with text in between | 36 |
 | Chunk | A small piece of text about one thing | 19 |
 | CI | A computer that runs all checks for each pull request | 40 |
 | Client | The program that asks: a browser, a phone | 02 |
@@ -33,6 +34,7 @@ The number shows the lesson that explains it.
 | Event loop | The to-do list that decides who runs next | 10 |
 | Fact | One exact, checked value with its source | 20 |
 | Fail closed | If something is missing, refuse | 13 |
+| Frame (sound) | A small piece of sound, about 20 ms | 36 |
 | Framework | A big library that gives your program its shape | 33 |
 | Gate | A hard rule that must pass before publishing | 32 |
 | Grounded | Stands on approved text | 23 |
@@ -44,6 +46,7 @@ The number shows the lesson that explains it.
 | Image | A frozen package of a program | 07 |
 | Immutable | Can never be changed | 25 |
 | Index | A sorted helper list that makes search quick | 12 |
+| Jitter | Packets do not arrive evenly | 36 |
 | JSON | Data written as text, like {"title": "Menu"} | 02 |
 | Knowledge release | A numbered set of approved knowledge | 21 |
 | Latency | How long a person waits | 26 |
@@ -96,6 +99,7 @@ The number shows the lesson that explains it.
 | VPS | A rented computer in a data centre | 43 |
 | WebRTC | The browser's way to send live sound | 36 |
 | WebSocket | A line that stays open for both sides | 24 |
+| Word error rate | How many of the spoken words STT got wrong | 29 |
 | Worker | A program that does slow jobs | 16 |
 | Workspace | One business's private area | 01 |
 

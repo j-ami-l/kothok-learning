@@ -99,6 +99,8 @@ The model planned: "60 taka inside, 120 outside". The customer interrupted after
 
 Turn-taking is a small state machine. Interrupting must stop both sound and model. A call opens with a short-lived token, and the big voice code loads only when somebody calls.
 
+**Go deeper, from zero:** [Guide 20: Voice, from sound to a phone-like talk](../../guides/g20-voice.md)
+
 ---
 
 ← [36 Voice: from sound to answer to sound](../part-8-customers/36-voice-pipeline.md) · [Syllabus](../../SYLLABUS.md) · [38 Conversations and human handoff](../part-8-customers/38-conversations-handoff.md) →

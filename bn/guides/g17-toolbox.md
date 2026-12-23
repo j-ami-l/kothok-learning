@@ -80,7 +80,7 @@ Kothok-এর ছোট টুলগুলো, প্রতিটা কয়�
 | React, state, effect | [পাঠ 33](../lessons/part-8-customers/33-dashboard.md) | [গাইড 14](g14-typescript-react.md) |
 | Next.js, ভাষা, hydration | [পাঠ 33](../lessons/part-8-customers/33-dashboard.md) | [গাইড 15](g15-nextjs.md) |
 | পাতা load, bundle | [পাঠ 35](../lessons/part-8-customers/35-bundle-size.md) | [গভীরে 4](../deep-dives/d4-how-bundling-works.md) |
-| Voice, WebRTC, পালা | [পাঠ 36](../lessons/part-8-customers/36-voice-pipeline.md) | [পাঠ 37](../lessons/part-8-customers/37-voice-turns.md) |
+| Voice, WebRTC, পালা | [পাঠ 36](../lessons/part-8-customers/36-voice-pipeline.md) | [পাঠ 37](../lessons/part-8-customers/37-voice-turns.md), [গাইড 20](g20-voice.md) |
 | Test আর CI | [পাঠ 40](../lessons/part-9-ship/40-tests-ci.md) | [গাইড 16](g16-testing.md) |
 | Docker আর Compose | [পাঠ 07](../lessons/part-2-docker/07-docker-basics.md) | [গাইড 18](g18-docker.md) |
 | API, database, cache আর worker একসাথে | [গাইড 19](g19-first-app.md) | [পাঠ 42](../lessons/part-9-ship/42-system-design.md) |

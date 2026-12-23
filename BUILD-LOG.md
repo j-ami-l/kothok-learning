@@ -68,6 +68,7 @@ The whole course was read again as somebody who knows none of the tools.
 | AI search, React and voice pages, second reading: practice tasks that could not work on the toy model, a rate limit whose minute never ends, code 4401 that no browser ever sees, search times without an explanation | Corrected after measuring or running each one |
 | The React guide used JavaScript that nobody had explained, and had nothing to run | Six pieces of JavaScript next to Python, and `experiments/react/` |
 | Voice lessons spoke of frames without saying what sound is | "Sound as numbers" in lesson 36 |
+| Voice was the only big topic without a zero-to-deep guide | [Guide 20](guides/g20-voice.md) and `experiments/voice/`: sound is made by the program, so no microphone, no key and no network are needed. The network delays and model times in it are invented, and the guide says so |
 
 Price: guide 0 must be changed when a page is added, and `first-app/` repeats some code in each step on purpose.
 

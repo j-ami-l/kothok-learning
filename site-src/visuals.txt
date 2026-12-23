@@ -1351,3 +1351,27 @@ c Step 4: someone for the slow work
 s you>api>red | You send a whole page. The API puts a job into the list and answers after 3 milliseconds.
 s red>wk | The worker takes the job when it is free.
 s wk>db | It reads for 3 seconds and saves the facts. You did not wait.
+
+@g20-call One call, with one interruption
+n you 0 0 c You / microphone, speaker
+n lk 1 0 s LiveKit / the room
+n ag 2 0 s Voice agent / turns
+n stt 3 0 a STT / the ears
+n eng 3 1.2 s Answer engine / the same as in chat
+n tts 2 1.2 a TTS / the mouth
+e you lk
+e lk ag
+e ag stt
+e stt eng
+e eng tts
+e tts lk
+c 1. The question
+s you>lk>ag | You speak. Your sound travels in small packets of about 20 milliseconds.
+s ag>stt | While you speak, STT is already writing. You are silent for 300 milliseconds: the turn is over.
+s stt>eng | The text goes to the engine that chat uses too: approved facts, or "not sure".
+c 2. The answer
+s eng>tts | The first sentence is ready. It goes on at once, the rest is still being written.
+s tts>lk>you | You hear the first sound about 1.2 to 1.4 seconds after your last word.
+c 3. You interrupt
+s you>lk>ag | "No, outside Dhaka!" The agent hears you while it is speaking itself.
+s ag | It stops the sound, cancels the answer, and notes only what you have really heard. Then it listens.

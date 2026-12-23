@@ -141,6 +141,7 @@ Each guide starts at zero with one tool or idea, and ends with how Kothok uses i
 | 17 | [The rest of the toolbox, and the map of everything](guides/g17-toolbox.md) | Any time |
 | 18 | [Docker, zero to deep](guides/g18-docker.md) | Before lesson 07 |
 | 19 | [Build your first backend in four steps](guides/g19-first-app.md) | Before Part 3 |
+| 20 | [Voice, from sound to a phone-like talk](guides/g20-voice.md) | After lesson 37 |
 
 ### Deep dives
 

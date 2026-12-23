@@ -99,3 +99,4 @@ Tick a box when you can **explain** the lesson in easy words, not only when you 
 - [ ] 17 [The rest of the toolbox, and the map of everything](guides/g17-toolbox.md)
 - [ ] 18 [Docker, zero to deep](guides/g18-docker.md)
 - [ ] 19 [Build your first backend in four steps](guides/g19-first-app.md)
+- [ ] 20 [Voice, from sound to a phone-like talk](guides/g20-voice.md)

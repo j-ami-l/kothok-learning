@@ -178,6 +178,7 @@ Docker makes the laptop work. Start only what you need now, and stop it afterwar
 | [Deep dive 4: How bundling works](../deep-dives/d4-how-bundling-works.md) | read and practise |
 | [Lesson 36: Voice: from sound to answer to sound](../lessons/part-8-customers/36-voice-pipeline.md) | lab `voice` |
 | [Lesson 37: Voice turns, interruptions, tokens](../lessons/part-8-customers/37-voice-turns.md) | read and practise |
+| [Guide 20: Voice, from sound to a phone-like talk](g20-voice.md) | read and practise |
 | [Lesson 38: Conversations and human handoff](../lessons/part-8-customers/38-conversations-handoff.md) | lab `handoff` |
 | [Lesson 39: Change monitoring and retesting](../lessons/part-8-customers/39-change-monitoring.md) | lab `changes` |
 
