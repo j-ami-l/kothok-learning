@@ -10,7 +10,7 @@ import { Wayback } from "./wayback";
 export type MenuGroup = { title: string; countable: boolean; pages: { key: string; title: string; href: string }[] };
 
 /** Header and menu. They stay while you move between pages; only the page itself changes. */
-export function Shell({ lang, x, groups, roadHref }: { lang: Lang; x: Texts; groups: MenuGroup[]; roadHref: string }) {
+export function Shell({ lang, x, groups, startHref }: { lang: Lang; x: Texts; groups: MenuGroup[]; startHref: string }) {
   const path = usePathname(), [open, setOpen] = useState(false), [find, setFind] = useState(false);
   const other: Lang = lang === "en" ? "bn" : "en";
   useEffect(() => {
@@ -35,16 +35,16 @@ export function Shell({ lang, x, groups, roadHref }: { lang: Lang; x: Texts; gro
         <button type="button" onClick={() => setFind(true)}>{x.search} <kbd>/</kbd></button>
         <button type="button" aria-label={x.themeLabel} onClick={theme}>{x.theme}</button>
       </header>
-      <Menu key={lang} {...{ lang, x, groups, path, open, roadHref }} close={() => setOpen(false)} />
+      <Menu key={lang} {...{ lang, x, groups, path, open, startHref }} close={() => setOpen(false)} />
       <Search lang={lang} x={x} open={find} close={() => setFind(false)} />
       <Wayback />
     </>
   );
 }
 
-function Menu({ lang, x, groups, path, open, roadHref, close }: { lang: Lang; x: Texts; groups: MenuGroup[]; path: string; open: boolean; roadHref: string; close: () => void }) {
+function Menu({ lang, x, groups, path, open, startHref, close }: { lang: Lang; x: Texts; groups: MenuGroup[]; path: string; open: boolean; startHref: string; close: () => void }) {
   const { list } = useDone(), nav = useRef<HTMLElement>(null);
-  const tops = [[roadHref, x.road], [`/${lang}/pictures/`, x.pictures], [`/${lang}/files/`, x.files]] as const;
+  const tops = [[startHref, x.startHere], [`/${lang}/pictures/`, x.pictures], [`/${lang}/files/`, x.files]] as const;
   // open the part of this page and show its stop
   useEffect(() => {
     const here = nav.current?.querySelector<HTMLElement>("li.here"), box = nav.current;

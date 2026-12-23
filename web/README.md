@@ -24,6 +24,7 @@ React 19 + Next.js 16 + TypeScript. When it is built, it is **only files**: no s
 |---|---|
 | `/` | Goes to your language |
 | `/en/` and `/bn/` | First page |
+| `/en/start/` | "Start here": the guide for a new visitor. Its texts are in `content/start.yaml`, the stages come from `guides/g00-road.md` |
 | `/en/lessons/23-grounded-answers/` | A lesson (the same way: `guides`, `deep-dives`, `reference`) |
 | `/en/pictures/` | All diagrams, code walks and interactive pictures |
 | `/en/files/` | The map of the files |

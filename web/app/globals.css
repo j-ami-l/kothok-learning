@@ -192,3 +192,19 @@ li.box{list-style:none;position:relative}li.box::before{content:"";position:abso
 .goback~.reading .onpage{top:140px}
 .doc li>:is(.code,.table,.viz),.doc blockquote>*{max-width:100%}.doc a{overflow-wrap:anywhere}.doc>:is(h1,h2,h3,h4){max-width:900px}
 li.ticked::after{content:"";position:absolute;left:-1.12em;top:.55em;width:.28em;height:.55em;border:solid var(--panel);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+/* the road for beginners */
+.nextpage{display:inline-block;font-size:18px;padding:13px 22px;line-height:1.35}.nextpage small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.road p{margin:0 0 .5em}.road .nextpage{margin:0 12px 10px 0}.topic{margin:2.2em 0 0}.topic+.pager{margin-top:.6em}
+.roadmap,.roadmap ol{list-style:none;margin:0;padding:0}.roadmap{max-width:860px;counter-reset:stage}
+.roadmap>li{counter-increment:stage;position:relative;margin:0;padding:0 0 14px 62px}
+.roadmap>li::before{content:counter(stage);position:absolute;left:0;top:4px;width:40px;height:40px;box-sizing:border-box;display:grid;place-items:center;border:3px solid var(--line);border-radius:50%;background:var(--panel);font-weight:800;z-index:1}
+.roadmap>li:not(:last-child)::after{content:"";position:absolute;left:18.5px;top:44px;bottom:-4px;width:3px;background:var(--line)}
+.roadmap>.done::before{content:"✓";background:var(--good);border-color:var(--good);color:var(--panel)}.roadmap>.done::after{background:var(--good)!important}.roadmap>.now::before{border-color:var(--knowledge);box-shadow:0 0 0 5px color-mix(in srgb,var(--knowledge) 22%,transparent)}
+.roadmap details{border:1px solid var(--line);border-radius:12px;background:var(--panel)}.roadmap .now details{border-color:var(--knowledge)}
+.roadmap summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:baseline;padding:12px 16px}.roadmap summary::-webkit-details-marker{display:none}.roadmap summary b{font-size:19px;line-height:1.35}.roadmap summary .n{grid-column:3;color:var(--mut);font-size:15px;white-space:nowrap}.roadmap summary small{grid-column:1/-1;color:var(--mut);font-size:15.5px;line-height:1.5}
+.youhere{justify-self:start;background:var(--knowledge);color:#fff;border-radius:20px;padding:1px 11px;font-size:14px;font-weight:700}:root[data-theme=dark] .youhere{color:#0b1716}
+.roadmap details ol{border-top:1px solid var(--line);padding:6px 16px 12px}.roadmap details li{position:relative;margin:0;padding:7px 0 7px 26px;line-height:1.45}.roadmap details li small{color:var(--mut)}
+.roadmap details li::before{content:"";position:absolute;left:0;top:11px;width:13px;height:13px;box-sizing:border-box;border:2px solid var(--program);border-radius:50%}.roadmap details li.done::before{background:var(--good);border-color:var(--good)}.roadmap details li.upnext::before{border-color:var(--knowledge);background:var(--knowledge)}.roadmap details li.upnext a{font-weight:700}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px 36px}.paths>div{border-top:3px solid var(--line)}.paths h3{margin:.7em 0 .2em;line-height:1.35}.paths p{margin:0 0 .5em}.paths ol{margin:0 0 1em;padding-left:1.3em}.paths li{margin:.2em 0}
+.start .links li{padding:9px 0}.start .links h2{font-size:24px}.start .lead{max-width:1240px}
+@media(max-width:600px){.roadmap>li{padding-left:46px}.roadmap>li::before{width:34px;height:34px}.roadmap>li:not(:last-child)::after{left:15.5px;top:38px}.roadmap summary{grid-template-columns:1fr auto}.roadmap summary .n{grid-column:2}.youhere{grid-column:1;grid-row:2}}

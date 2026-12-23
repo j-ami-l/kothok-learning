@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { KeepLanguage } from "@/components/GoToLanguage";
 import { Shell } from "@/components/Shell";
 import { ThemeScript } from "@/components/ThemeScript";
-import { groups, pageByKey } from "@/lib/course";
+import { groups } from "@/lib/course";
 import { LANGS, TEXT, type Lang } from "@/lib/i18n";
 import "../globals.css";
 
@@ -18,7 +18,7 @@ export default async function SiteLayout({ children, params }: Props) {
       <head><ThemeScript /></head>
       <body>
         <a className="skip" href="#main">{x.skip}</a>
-        <Shell lang={lang} x={x} groups={menu} roadHref={pageByKey(lang, "g00")!.href} />
+        <Shell lang={lang} x={x} groups={menu} startHref={`/${lang}/start/`} />
         <main id="main">{children}</main>
         <KeepLanguage lang={lang} />
       </body>

@@ -1,7 +1,7 @@
 import { OnThisPage } from "@/components/OnThisPage";
 import { DoneButton } from "@/components/Progress";
 import { SiteLink } from "@/components/SiteLink";
-import { numbered, pageByKey, pageBySlug, pages, road, where, type Page } from "@/lib/course";
+import { fullTitle, pageBySlug, pages, road, where, type Page } from "@/lib/course";
 import { fill, LANGS, TEXT, type Lang } from "@/lib/i18n";
 import { plainPage, renderPage } from "@/lib/markdown";
 import { absolute, meta } from "@/lib/site";
@@ -33,6 +33,7 @@ export default async function LessonPage(props: Props) {
         {body}
         {study && <p className="finish"><DoneButton id={page.key} no={x.done} yes={x.doneYes} /></p>}
         {study && <Road lang={lang} page={page} />}
+        {study && <p className="note topic">{x.sameTopic}:</p>}
         <nav className="pager" aria-label={x.pager}>
           {before ? <SiteLink href={before.href}>← {before.title}</SiteLink> : <span />}
           {after && <SiteLink className="next" href={after.href}>{after.title} →</SiteLink>}
@@ -47,7 +48,12 @@ export default async function LessonPage(props: Props) {
 /** Where the beginner's road goes from this page. */
 function Road({ lang, page }: { lang: Lang; page: Page }) {
   const way = road(lang), x = TEXT[lang];
-  const next = way.flatMap((s, i) => (s.page.key === page.key && way[i + 1] ? [{ stage: s.stage, page: way[i + 1]!.page }] : []));
+  const next = way.flatMap((s, i) => (s.page.key === page.key && way[i + 1] ? [way[i + 1]!] : []));
   if (!next.length) return null;
-  return <p className="road"><SiteLink href={pageByKey(lang, "g00")!.href}>{x.road}</SiteLink>: {next.map((n, i) => <span key={i}>{i > 0 && " · "}{fill(x.stage, { n: n.stage })} <SiteLink href={n.page.href}>{numbered(n.page)}</SiteLink></span>)}</p>;
+  return (
+    <div className="road">
+      <p><SiteLink href={`/${lang}/start/#road`}>{x.nextOnRoad}</SiteLink></p>
+      {next.map((n, i) => <SiteLink key={i} className="btn nextpage" href={n.page.href}><small>{fill(x.stageNo, { n: n.stage })}</small> {fullTitle(lang, n.page)} →</SiteLink>)}
+    </div>
+  );
 }

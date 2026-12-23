@@ -1,0 +1,63 @@
+title:
+  en: "One page, five small steps"
+  bn: "একটা পাতা, পাঁচটা ছোট ধাপ"
+boxes:
+  a:
+    label: 1 Read
+    note: What and Why
+    kind: people
+    at: [0, 0]
+  b:
+    label: 2 Watch
+    note: press Play
+    kind: ai
+    at: [1, 0]
+  c:
+    label: 3 Follow
+    note: the real code
+    kind: program
+    at: [2, 0]
+  d:
+    label: 4 Answer
+    note: Check yourself
+    kind: knowledge
+    at: [3, 0]
+  e:
+    label: 5 Tick
+    note: then next page
+    kind: good
+    at: [4, 0]
+lines:
+  - from: a
+    to: b
+  - from: b
+    to: c
+  - from: c
+    to: d
+  - from: d
+    to: e
+stories:
+  - name:
+      en: One page
+      bn: একটা পাতা
+    steps:
+      - path: +a
+        text:
+          en: "Read \"What\" and \"Why\" first. They are short, and tell you what problem this page solves."
+          bn: "আগে \"কী\" আর \"কেন\" পড়ুন। এগুলো ছোট, আর বলে দেয় এই পাতা কোন সমস্যার সমাধান।"
+      - path: a > b
+        text:
+          en: Press Play on the picture, and say aloud what moves where. Then read the steps below it.
+          bn: ছবিতে "চালান" চাপুন, আর কী কোথায় যাচ্ছে মুখে বলুন। তারপর নিচের ধাপগুলো পড়ুন।
+      - path: b > c
+        text:
+          en: In "Follow the code", press Next. You do not have to understand every word, only who calls whom.
+          bn: '"কোড ধরে হাঁটুন" অংশে "পরের" চাপুন। প্রতিটা শব্দ বুঝতে হবে না, শুধু কে কাকে ডাকে।'
+      - path: c > d
+        text:
+          en: Answer the questions yourself before you open the answer. A wrong answer shows you what to read again.
+          bn: উত্তর খোলার আগে নিজে বলুন। ভুল হলে বুঝবেন কোন অংশটা আবার পড়তে হবে।
+      - path: d > e
+        text:
+          en: You can explain it in easy words? Tick the page. The green button shows the next stop.
+          bn: সহজ কথায় বোঝাতে পারেন? পাতায় টিক দিন। সবুজ বোতাম পরের পাতা দেখাবে।

@@ -25,17 +25,17 @@ export default async function Home({ params }: Props) {
           ? `কাস্টমার জানতে চায় ঢাকার ভেতরে ডেলিভারির খরচ কত। প্রায় এক সেকেন্ডে সে সত্যি উত্তর পায়, সাথে উৎস। মাঝখানে যা যা ঘটে, এই কোর্স তার সবটা বোঝায়: ${lessons}টা পাঠ, টুলের ${guides}টা গাইড (শূন্য থেকে গভীর), ${dives}টা গভীর পাতা, আর ছোট একটা Kothok, যেটা আপনি ভাঙতে আর ঠিক করতে পারেন।`
           : `A customer asks what delivery inside Dhaka costs. In about a second they get a true answer with its source. This course explains everything that happens in between: ${lessons} lessons, ${guides} tool guides from zero to deep, ${dives} deep dives, and a small Kothok you can break and repair.`}</p>
         <p className="go">
-          <ContinueLink way={way} label={x.continue} first={{ href: link("01"), title: bn ? "পাঠ 1 দিয়ে শুরু করুন" : "Start with lesson 1" }} />{" "}
-          <SiteLink href={link("g00")}>{x.road}</SiteLink>{" "}
+          <ContinueLink way={way} label={x.continue} first={{ href: `/${lang}/start/`, title: bn ? "নতুন? এখান থেকে শুরু করুন" : "New? Start here" }} />{" "}
+          <SiteLink href={`/${lang}/start/`}>{bn ? "কী পড়বেন, তারপর কী" : "What to read, and what comes next"}</SiteLink>{" "}
           <SiteLink href={link("g19")}>{bn ? "নিজের প্রথম backend বানান" : "Build your first backend"}</SiteLink>{" "}
           <SiteLink href={link("d6")}>{bn ? "সব সংযোগ দেখুন" : "See every connection"}</SiteLink>
         </p>
       </div>
       <Picture id="home" lang={lang} />
-      <h2>{bn ? "পথটা" : "The route"}</h2>
+      <h2>{bn ? "সব পাতা, বিষয় ধরে" : "All pages, by topic"}</h2>
       <p className="lead">{bn
-        ? <>পথটা তথ্যের সাথে চলে: আগে কীভাবে বানাই, তারপর জ্ঞান ভেতরে যায়, উত্তর বের হয়, দ্রুত হয়, ঠিক বলে প্রমাণিত হয়, আর কাস্টমারের কাছে পৌঁছায়। FastAPI, database, Redis বা Docker নতুন লাগে? <SiteLink href={link("g00")}>নতুনদের পথ</SiteLink> ধরে চলুন: সেখানে টুলের গাইডগুলো পাঠের মাঝে মাঝে, ঠিক ক্রমে বসানো।</>
-        : <>It follows the data: first how we build, then knowledge goes in, an answer comes out, it gets fast, it is proved right, and it reaches customers. New to FastAPI, databases, Redis or Docker? Follow <SiteLink href={link("g00")}>the beginner&apos;s road</SiteLink>: it puts the tool guides between the lessons, in the right order.</>}</p>
+        ? <>কিছু খুঁজতে এই তালিকা ভালো। প্রথমবার পড়লে <SiteLink href={`/${lang}/start/`}>এখান থেকে শুরু করুন</SiteLink>: সেখানে পাঠ আর টুলের গাইড ঠিক ক্রমে সাজানো।</>
+        : <>This list is good for finding something. Reading for the first time? Use <SiteLink href={`/${lang}/start/`}>Start here</SiteLink>: it puts the lessons and the tool guides in the right order.</>}</p>
       <div className="parts">{groups(lang).filter((g) => g.kind !== "reference").map((g) => (
         <section key={g.title} className="part"><h3>{g.title}</h3><p>{g.question}</p><Stops pages={g.pages.map(({ key, title, href }) => ({ key, title, href }))} /></section>
       ))}</div>

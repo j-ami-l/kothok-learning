@@ -55,6 +55,9 @@ export const pageByFile = (lang: Lang, file: string) => {
   return hit && pageBySlug(lang, hit.kind, hit.slug);
 };
 export const numbered = (p: Page) => (/^\d/.test(p.key) ? `${Number(p.key)}. ${p.title}` : p.title);
+const KIND = { en: { lessons: "Lesson", guides: "Guide", "deep-dives": "Deep dive" }, bn: { lessons: "পাঠ", guides: "গাইড", "deep-dives": "গভীরে" } };
+/** The title with its kind and number: "Guide 18: Docker, zero to deep". */
+export const fullTitle = (lang: Lang, p: Page) => (p.kind === "reference" ? p.title : `${KIND[lang][p.kind]} ${Number(p.key.replace(/\D/g, ""))}: ${p.title}`);
 export const where = (lang: Lang, p: Page) =>
   p.kind === "lessons" ? fill(TEXT[lang].lessonOf, { n: Number(p.key), all: pages(lang).filter((x) => x.kind === "lessons").length, group: p.group }) : p.group;
 
@@ -64,23 +67,27 @@ export const bodyOf = (p: Page) => {
   return p.kind === "reference" ? text : (text.split(/\n---\n+(?=←|\[Syllabus\])/)[0] ?? "");
 };
 
+export type Stage = { no: number; title: string; can: string; stops: { page: Page; how: string }[] };
 /** The beginner's road: guide 0 puts every page in order, in stages. A page may come twice. */
-export const road = memo((lang: Lang): { stage: number; page: Page }[] => {
+export const stages = memo((lang: Lang): Stage[] => {
   const g0 = pageByKey(lang, "g00");
   if (!g0) return [];
-  const out: { stage: number; page: Page }[] = [];
-  const stages = read(g0.file).split(/\n### /).slice(1).filter((s) => /^\| \[/m.test(s));
-  stages.forEach((text, i) => {
-    for (const m of text.split("\n## ")[0]!.matchAll(/^\| \[[^\]]+\]\(([^)]+)\)/gm)) {
-      const hit = pageByFile(lang, path.resolve(path.dirname(g0.file), m[1]!));
-      if (hit) out.push({ stage: i + 1, page: hit });
-    }
+  const plain = (t: string) => t.replace(/\*\*|`/g, "").trim();
+  const out = read(g0.file).split(/\n### /).slice(1).filter((s) => /^\| \[/m.test(s)).map((part, i): Stage => {
+    const text = part.split("\n## ")[0]!;
+    const stops = [...text.matchAll(/^\| \[[^\]]+\]\(([^)]+)\) \|(.*)\|$/gm)].flatMap((m) => {
+      const page = pageByFile(lang, path.resolve(path.dirname(g0.file), m[1]!));
+      return page ? [{ page, how: plain(m[2]!) }] : [];
+    });
+    return { no: i + 1, title: text.split("\n", 1)[0]!.replace(/^[^:]*: /, ""), can: /^\*\*[^*]+\*\* (.+)$/m.exec(text)?.[1]?.replace(/\*\*|`/g, "") ?? "", stops };
   });
-  const on = new Set(out.map((x) => x.page.key));
+  for (const s of out) if (!s.can || !s.stops.length) problem(`The beginner's road (${lang}): stage ${s.no} has no pages or does not say what you can do after it`);
+  const on = new Set(out.flatMap((s) => s.stops.map((x) => x.page.key)));
   const missing = pages(lang).filter((p) => p.kind !== "reference" && p.key !== "g00" && !on.has(p.key));
   if (missing.length) problem(`The beginner's road (${lang}) forgets: ${missing.map((p) => p.slug).join(", ")}`);
   return out;
 });
+export const road = memo((lang: Lang) => stages(lang).flatMap((s) => s.stops.map(({ page }) => ({ stage: s.no, page }))));
 
 export type Word = { word: string; meaning: string; href: string; key: string };
 export const glossary = memo((lang: Lang): Word[] => {

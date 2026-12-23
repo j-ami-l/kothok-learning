@@ -5,13 +5,14 @@ import { renderToString } from "react-dom/server";
 import { expect, test } from "vitest";
 import { Interactive } from "@/components/interactive/Interactive";
 import { INTERACTIVE } from "@/components/interactive/names";
-import { bodyOf, glossary, pages, road } from "@/lib/course";
+import { bodyOf, glossary, pageByKey, pages, road, stages } from "@/lib/course";
 import { diagram, diagramIds } from "@/lib/diagram";
 import { graph, picturesOn, projectFiles } from "@/lib/files";
 import { LANGS, TEXT } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/interactive";
 import { isMarkdown, plainPage, renderDocument, renderPage } from "@/lib/markdown";
 import { allProblems, readYaml } from "@/lib/source";
+import { startTexts } from "@/lib/start";
 import { walk, walkIds } from "@/lib/walk";
 
 /** Names and measures that stay the same in Bangla. */
@@ -45,7 +46,7 @@ test("every page, diagram and code walk can be drawn, without a problem", async 
 });
 
 test("every picture is used on a page", () => {
-  const used = new Set(["home", ...pages("en").flatMap(picturesOn)]);
+  const used = new Set(["home", "start-page", ...pages("en").flatMap(picturesOn)]);
   expect([...diagramIds(), ...walkIds(), ...INTERACTIVE].filter((id) => !used.has(id))).toEqual([]);
 });
 
@@ -76,4 +77,11 @@ test("Markdown files of the project are drawn as documents, not as raw text", as
     expect(doc.heads.length, f.path).toBeGreaterThan(0);
     expect(new Set(doc.heads.map((h) => h.id)).size, `${f.path}: two headings with one address`).toBe(doc.heads.length);
   }
+});
+
+test("the guide for beginners names real pages, and both languages have the same road", () => {
+  for (const p of startTexts().paths.list) for (const key of p.pages) for (const lang of LANGS) expect(pageByKey(lang, key), key).toBeDefined();
+  const way = (lang: (typeof LANGS)[number]) => stages(lang).map((s) => s.stops.map((x) => x.page.key));
+  expect(way("en")).toHaveLength(10);
+  expect(way("bn")).toEqual(way("en"));
 });

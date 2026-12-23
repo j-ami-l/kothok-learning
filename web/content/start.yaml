@@ -1,0 +1,66 @@
+title: { en: Start here, bn: এখান থেকে শুরু করুন }
+lead:
+  en: You need no experience. Follow the ten stages below from top to bottom. Always do only the next page.
+  bn: আগে থেকে কিছু জানা লাগবে না। নিচের দশটা পর্ব ওপর থেকে নিচে ধরে যান। সবসময় শুধু পরের পাতাটা করুন।
+next: { en: "Your next page:", bn: "আপনার পরের পাতা:" }
+finished: { en: You finished the whole road. Now build something of your own., bn: পুরো পথ শেষ। এবার নিজের কিছু বানান। }
+page:
+  title: { en: How to use one page, bn: একটা পাতা কীভাবে পড়বেন }
+  text:
+    en: Every lesson has the same shape, so you learn it only once.
+    bn: সব পাঠের গড়ন একই, তাই একবার শিখলেই হয়।
+road:
+  title: { en: "What to read, and what comes next", bn: "কী পড়বেন, তারপর কী" }
+  text:
+    en: Your ticks are saved in this browser. The stage you are in is open.
+    bn: আপনার টিক এই ব্রাউজারে জমা থাকে। আপনি যে পর্বে আছেন সেটা খোলা থাকে।
+  can: { en: "After this you can", bn: "এরপর আপনি" }
+  here: { en: You are here, bn: আপনি এখানে }
+paths:
+  title: { en: Is the full road right for you?, bn: পুরো পথটা কি আপনার জন্য? }
+  list:
+    - who: { en: I am new to programming, bn: প্রোগ্রামিং-এ আমি নতুন }
+      do:
+        en: Walk the full road. Read lesson 1, then the first part of guide 0 about the terminal and the first words.
+        bn: পুরো পথ ধরে চলুন। পাঠ 1 পড়ুন, তারপর গাইড 0-এর প্রথম অংশ, যেখানে terminal আর শুরুর শব্দগুলো আছে।
+      pages: ["01", g00]
+    - who: { en: "I know some Python, but no backend", bn: "একটু Python জানি, কিন্তু backend না" }
+      do:
+        en: Read stage 1 quickly, skip guide 1, and spend your time in stage 2. Build the small app there.
+        bn: পর্ব 1 তাড়াতাড়ি পড়ুন, গাইড 1 বাদ দিন, আর পর্ব 2-তে সময় দিন। সেখানে ছোট অ্যাপটা বানান।
+      pages: ["01", g02, g19]
+    - who: { en: "I know FastAPI, databases and Docker", bn: "FastAPI, database আর Docker জানি" }
+      do:
+        en: Read stage 1, try guide 19 as a test, then go on with stage 4.
+        bn: পর্ব 1 পড়ুন, গাইড 19 দিয়ে নিজেকে যাচাই করুন, তারপর পর্ব 4 থেকে চলুন।
+      pages: ["01", g19, "09"]
+    - who: { en: I only want to understand AI search (RAG), bn: আমি শুধু AI search (RAG) বুঝতে চাই }
+      do:
+        en: Read these in this order. Come back to the road when a word is new.
+        bn: এগুলো এই ক্রমে পড়ুন। কোনো শব্দ নতুন লাগলে পথে ফিরে আসুন।
+      pages: ["01", g09, "19", g10, g11, "23"]
+    - who: { en: "I do not write code, I want the idea", bn: "আমি কোড লিখি না, ভাবনাটা বুঝতে চাই" }
+      do:
+        en: These pages explain the product in easy words. You can skip the code parts.
+        bn: এই পাতাগুলো প্রোডাক্টটা সহজ কথায় বোঝায়। কোডের অংশ বাদ দিতে পারেন।
+      pages: ["01", "03", "20", "23", "32"]
+need:
+  title: { en: What do you need?, bn: কী কী লাগবে? }
+  list:
+    - en: "To read, watch and answer the questions: only this website. Nothing to install."
+      bn: "পড়তে, ছবি দেখতে আর প্রশ্নের উত্তর দিতে: শুধু এই সাইট। কিছু install করতে হবে না।"
+    - en: "To build the small app in stage 2: a computer with Docker. Guide 18 starts there."
+      bn: "পর্ব 2-এর ছোট অ্যাপটা বানাতে: Docker আছে এমন কম্পিউটার। গাইড 18 সেখান থেকে শুরু করে।"
+    - en: "Where a page says \"lab\", it means exercises in the course folder. Without that folder, skip the lab and answer the questions."
+      bn: "যেখানে \"lab\" লেখা, সেটা কোর্সের ফোল্ডারের অনুশীলন। ফোল্ডার না থাকলে lab বাদ দিন, প্রশ্নগুলোর উত্তর দিন।"
+stuck:
+  title: { en: When you are stuck, bn: আটকে গেলে }
+  list:
+    - en: Press a word with dots under it. Its meaning appears.
+      bn: ফোঁটা দেওয়া শব্দে চাপ দিন। মানে দেখা যাবে।
+    - en: Press the / key and search for the word. Another page may explain it in a different way.
+      bn: / চাপুন আর শব্দটা খুঁজুন। অন্য পাতায় হয়তো অন্যভাবে বোঝানো আছে।
+    - en: Go on after 20 minutes. Many things become clear one page later.
+      bn: 20 মিনিট পরেও না বুঝলে এগিয়ে যান। অনেক কিছু এক পাতা পরেই পরিষ্কার হয়।
+    - en: Every guide has three levels. The first time, levels 1 and 2 are enough.
+      bn: প্রতিটা গাইডে তিনটা ধাপ। প্রথমবার ধাপ 1 আর 2 যথেষ্ট।

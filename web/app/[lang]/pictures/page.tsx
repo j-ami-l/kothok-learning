@@ -31,7 +31,8 @@ function Thumb({ d }: { d: Diagram }) {
 export default async function Pictures({ params }: Props) {
   const lang = (await params).lang as Lang, say = SAY[lang], t = translator(lang === "bn" ? readYaml<Dictionary>("interactive-bn.yaml") : null);
   const home = new Map(pages(lang).flatMap((p) => picturesOn(p).map((id) => [id, p] as const)));
-  const place = (id: string) => { const p = home.get(id); return { href: `${p?.href ?? `/${lang}/`}#pic-${id}`, from: p?.title ?? TEXT[lang].start }; };
+  const place = (id: string) => { const p = home.get(id); const other = id === "start-page" ? { href: `/${lang}/start/`, title: TEXT[lang].startHere } : { href: `/${lang}/`, title: TEXT[lang].start };
+    return { href: `${(p ?? other).href}#pic-${id}`, from: (p ?? other).title }; };
   const walks = await Promise.all(walkIds().map((id) => walk(id, lang)));
   return (
     <div className="home">

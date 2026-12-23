@@ -44,7 +44,7 @@ To put your newest version on the internet, run `python3 learn.py --publish`. It
 
 ## Start now (5 minutes)
 
-1. Open [the beginner's road](guides/g00-road.md). Its first stop is [Lesson 01](lessons/part-0-big-picture/01-what-is-kothok.md).
+1. On the website, press **Start here**: it shows what to read, what comes next, and where you are. Without the website, open [the beginner's road](guides/g00-road.md). Its first stop is [Lesson 01](lessons/part-0-big-picture/01-what-is-kothok.md).
 2. See your exercises:
 
 ```bash
