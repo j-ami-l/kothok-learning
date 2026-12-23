@@ -10,7 +10,7 @@ import { diagram, diagramIds } from "@/lib/diagram";
 import { graph, picturesOn, projectFiles } from "@/lib/files";
 import { LANGS, TEXT } from "@/lib/i18n";
 import type { Dictionary } from "@/lib/interactive";
-import { plainPage, renderPage } from "@/lib/markdown";
+import { isMarkdown, plainPage, renderDocument, renderPage } from "@/lib/markdown";
 import { allProblems, readYaml } from "@/lib/source";
 import { walk, walkIds } from "@/lib/walk";
 
@@ -66,4 +66,14 @@ test("no page shows a file with secrets", () => {
   const names = [...projectFiles().values()].map((f) => path.basename(f.path));
   expect(names.filter((n) => /^\.env(?!\.example$)|\.pem$|\.key$|credentials/.test(n))).toEqual([]);
   expect(readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8")).toContain('output: "export"');
+});
+
+test("Markdown files of the project are drawn as documents, not as raw text", async () => {
+  const docs = [...projectFiles().values()].filter(isMarkdown);
+  expect(docs.length).toBeGreaterThan(40);
+  for (const f of docs) {
+    const doc = await renderDocument(f, "en");
+    expect(doc.heads.length, f.path).toBeGreaterThan(0);
+    expect(new Set(doc.heads.map((h) => h.id)).size, `${f.path}: two headings with one address`).toBe(doc.heads.length);
+  }
 });

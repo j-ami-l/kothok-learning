@@ -7,17 +7,20 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { CodeBlock } from "@/components/CodeBlock";
 import { CourseLink } from "@/components/CourseLink";
+import { Mermaid } from "@/components/Mermaid";
 import { Picture } from "@/components/Picture";
 import { Term } from "@/components/Term";
 import { bodyOf, glossary, pageByFile, type Page, type Word } from "./course";
-import { fileHref, projectFiles } from "./files";
+import { fileHref, projectFiles, type ProjectFile } from "./files";
 import { highlight } from "./highlight";
 import { TEXT, type Lang } from "./i18n";
-import { COURSE, memo, problem } from "./source";
+import { COURSE, memo, problem, read } from "./source";
 
 const parser = unified().use(remarkParse).use(remarkGfm);
 const parse = (text: string) => parser.parse(text).children;
 export const slug = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}_\u0980-\u09ff]+/gu, "-").replace(/^-|-$/g, "");
+/** The same #names as GitHub makes, because links inside the project documents use them. */
+const githubSlug = (t: string) => t.toLowerCase().trim().replace(/[^\p{L}\p{M}\p{N}_\- ]/gu, "").replace(/ /g, "-");
 export const textOf = (n: Nodes): string => ("value" in n ? (n.type === "html" ? "" : n.value) : "children" in n ? n.children.map((c) => textOf(c as Nodes)).join("") : "");
 
 type Part = { ask: string; text: string } | { ask: null; text: string };
@@ -44,12 +47,21 @@ class Reader {
   heads: Heading[] = [];
   private seen = new Set<string>();
   private words: (Word & { rx: RegExp })[];
-  constructor(private page: Page, private lang: Lang) {
+  private names = new Map<string, number>();
+  /** `doc`: a document of the project itself. It is shown as it is: no word help, no lesson marks. */
+  constructor(private page: Page, private lang: Lang, private doc = false) {
     // Word help: the first time a word of the glossary appears, but not in its own lesson
     this.words = page.kind === "reference" ? [] : glossary(lang)
       .filter((w) => w.word.length > 2 && w.key !== page.key)
       .sort((a, b) => b.word.length - a.word.length)
       .map((w) => ({ ...w, rx: new RegExp(`(?<!\\w|\\w-)${w.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\w|-\\w)`, /^[A-Z]{2}/.test(w.word) ? "" : "i") }));
+  }
+
+  private anchor(text: string) {
+    if (!this.doc) return slug(text);
+    const name = githubSlug(text), n = this.names.get(name) ?? 0;
+    this.names.set(name, n + 1);
+    return n ? `${name}-${n}` : name;
   }
 
   private withHelp(text: string): ReactNode {
@@ -73,8 +85,13 @@ class Reader {
         case "inlineCode": return <code key={i}>{n.value}</code>;
         case "break": return <br key={i} />;
         case "link": return <Fragment key={i}>{this.link(n.url, this.inline(n.children))}</Fragment>;
-        default: problem(`${path.relative(COURSE, this.page.file)}: cannot show "${n.type}" in a text`); return null;
+        case "html":
+          if (/^<br\s*\/?>$/i.test(n.value)) return <br key={i} />;
+          if (this.doc) return n.value.startsWith("<!--") ? null : <Fragment key={i}>{n.value}</Fragment>; // <a place to fill in> in a template
       }
+      if (this.doc) return <Fragment key={i}>{textOf(n)}</Fragment>;
+      problem(`${path.relative(COURSE, this.page.file)}: cannot show "${n.type}" in a text`);
+      return null;
     });
   }
 
@@ -88,6 +105,7 @@ class Reader {
     if (target === path.join(COURSE, "README.md")) return <CourseLink href={`/${this.lang}/`}>{label}</CourseLink>;
     const f = projectFiles().get(target);
     if (f) return <CourseLink href={fileHref(this.lang, f) + end}>{label}</CourseLink>;
+    if (this.doc) return label;
     problem(`${path.relative(COURSE, this.page.file)}: link to ${file} not found`);
     return label;
   }
@@ -98,7 +116,7 @@ class Reader {
       let level: "basic" | "medium" | "deep" | undefined, head: ReactNode = null;
       if (first?.type === "paragraph") {
         const start = first.children[0];
-        if (start?.type === "text") {
+        if (start?.type === "text" && !this.doc) {
           const sign = [...start.value][0] ?? "";
           level = LEVEL[sign];
           if (level) start.value = start.value.slice(sign.length).trimStart();
@@ -137,7 +155,7 @@ class Reader {
     switch (n.type) {
       case "paragraph": return <p>{this.inline(n.children, top)}</p>;
       case "heading": {
-        const text = textOf(n), id = slug(text), H = `h${n.depth}` as "h2" | "h3" | "h4";
+        const text = textOf(n), id = this.anchor(text), H = `h${n.depth}` as "h1" | "h2" | "h3" | "h4";
         this.heads.push({ id, text, depth: n.depth });
         return <H id={id}>{this.inline(n.children)}</H>;
       }
@@ -145,16 +163,22 @@ class Reader {
       case "table": return this.table(n);
       case "blockquote": return <blockquote>{await this.blocks(n.children as RootContent[], false)}</blockquote>;
       case "thematicBreak": return <hr />;
-      case "code": return <CodeBlock lines={await highlight(n.value, n.lang ?? "")} drawing={!n.lang} lang={this.lang} />;
+      case "code":
+        if (n.lang === "mermaid") return <Mermaid source={n.value} x={TEXT[this.lang]} />;
+        return <CodeBlock lines={await highlight(n.value, n.lang ?? "")} drawing={!n.lang} lang={this.lang} />;
       case "html": {
         const id = /^<!-- viz:([\w-]+) -->/.exec(n.value)?.[1];
+        if (!id && this.doc) return n.value.startsWith("<!--") ? null : <p>{n.value}</p>;
         if (!id) { if (!n.value.startsWith("<!--")) problem(`${path.relative(COURSE, this.page.file)}: HTML is not shown: ${n.value.slice(0, 40)}`); return null; }
         // A drawing made of letters right after a picture is its text version
         const plain = next?.type === "code" && !next.lang ? next.value : undefined;
         if (plain) skip();
         return <Picture id={id} lang={this.lang} plain={plain} />;
       }
-      default: problem(`${path.relative(COURSE, this.page.file)}: cannot show "${n.type}"`); return null;
+      default:
+        if (this.doc) return <p>{textOf(n)}</p>;
+        problem(`${path.relative(COURSE, this.page.file)}: cannot show "${n.type}"`);
+        return null;
     }
   }
 
@@ -173,6 +197,15 @@ export async function renderPage(page: Page, lang: Lang) {
   const reader = new Reader(page, lang);
   const body = await reader.read(bodyOf(page));
   return { body, heads: reader.heads };
+}
+
+export const isMarkdown = (file: { path: string; folder: boolean }) => !file.folder && file.path.endsWith(".md");
+/** A Markdown file of the project, drawn as a document. */
+export async function renderDocument(file: ProjectFile, lang: Lang) {
+  const text = read(file.full).replace(/\r\n/g, "\n"), front = /^---\n([\s\S]*?)\n---\n/.exec(text), title = path.basename(file.path);
+  const reader = new Reader({ key: "", kind: "reference", slug: "", title, group: "", file: file.full, href: "" }, lang, true);
+  const body = await reader.read(front ? text.slice(front[0].length) : text);
+  return { body, heads: reader.heads, front: front?.[1], title: reader.heads.find((h) => h.depth === 1)?.text };
 }
 
 /** Plain text for the search and for the description of a page. */

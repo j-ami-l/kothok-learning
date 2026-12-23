@@ -3,7 +3,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import { pageByFile, pageByKey, pages, bodyOf, type Page } from "./course";
 import type { Lang } from "./i18n";
-import { COURSE, isFile, isFolder, memo, problem, WORKSPACE } from "./source";
+import { COURSE, isFile, isFolder, memo, problem, read, WORKSPACE } from "./source";
 import { locate, walkIds } from "./walk";
 
 export type ProjectFile = { path: string; full: string; slug: string[]; folder: boolean };
@@ -32,6 +32,14 @@ export const projectFiles = memo((): Map<string, ProjectFile> => {
   for (const p of [...pages("en"), ...pages("bn")])
     for (const url of linksIn(bodyOf(p)).filter(isLocal)) add(path.resolve(path.dirname(p.file), decodeURI(url.split("#")[0]!)));
   for (const id of walkIds()) for (const f of locate(id).files) if (f.path) add(path.join(WORKSPACE, f.path));
+  // A document may link to more documents: take those too, so that you can go on reading
+  for (const f of out.values()) {
+    if (f.folder || !f.path.endsWith(".md")) continue;
+    for (const url of linksIn(read(f.full)).filter(isLocal)) {
+      const full = path.resolve(path.dirname(f.full), decodeURI(url.split("#")[0]!));
+      if (!isSecret(full)) add(full);
+    }
+  }
   return new Map([...out].sort((a, b) => (a[1].path < b[1].path ? -1 : 1)));
 });
 export const fileByPath = (rel: string) => projectFiles().get(path.join(WORKSPACE, rel));

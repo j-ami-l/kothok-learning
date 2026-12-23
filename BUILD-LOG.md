@@ -91,6 +91,7 @@ Measured on 2026-12-23: 100 people who each wait 100 ms need 118 ms with `await`
 | Tool guides: all 147 pages of both languages again, at 1200 and 375 pixels | No script errors, nothing wider than the screen. Fixed: two labels on the map of meaning covered each other |
 | React website against the old one: the text of 153 pages | 137 the same, letter by letter. 16 differ only in better links, boxes to tick, one `\|`, and one heading |
 | React website: 167 addresses at 1200 and 375 pixels, all 3196 steps of diagrams and walks | No errors, every lit line is visible. Found and fixed: the file map was wider than a phone |
+| Project documents (54 `.md` files) at 1200 pixels in light and 375 pixels in dark | All diagrams are drawn and their text has enough contrast. Found and fixed: the site's own styles filled the boxes of the diagrams, so the text was hidden. A diagram now lives in its own shadow root |
 | Links | `python3 tools/check_links.py` |
 
 ## Not covered by a running example

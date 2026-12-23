@@ -183,3 +183,12 @@ dialog small{display:block;color:var(--mut)}mark{background:var(--mark);color:in
 li.box{list-style:none;position:relative}li.box::before{content:"";position:absolute;left:-1.5em;top:.42em;width:.95em;height:.95em;border:2px solid var(--program);border-radius:4px}li.ticked::before{background:var(--good);border-color:var(--good)}
 .home>:is(h1,h2,.lead,.hero,.viz,.parts,.cards,section){max-width:1240px;margin-left:auto;margin-right:auto}
 .home>:is(section,.cards) :is(h2,b,code),.home h2{overflow-wrap:anywhere;white-space:normal}.home .cards>li{min-width:0}
+/* project documents (.md files) */
+.where.path{font-family:JB,monospace;overflow-wrap:anywhere}.src .goal{background:var(--mark)}
+.doc h1{font-size:clamp(28px,3.6vw,40px);line-height:1.2;margin:.5em 0 .6em}.doc h2{margin-top:1.9em;padding-bottom:.25em;border-bottom:1px solid var(--line)}.doc h3{margin-top:1.5em}.doc :is(h1,h2,h3,h4){overflow-wrap:anywhere}
+.doc>:is(p,ul,ol,blockquote){max-width:760px}.doc li{margin:.3em 0}.doc :not(pre)>code{overflow-wrap:anywhere}
+.doc blockquote{margin:1.2em 0;padding:.2em 1.1em;border-left:4px solid var(--program);background:var(--panel)}.doc hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.toc{margin:1em 0;padding:10px 16px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.toc summary{cursor:pointer;font-weight:700}@media(min-width:1500px){.toc{display:none}}
+.goback~.reading .onpage{top:140px}
+.doc li>:is(.code,.table,.viz),.doc blockquote>*{max-width:100%}.doc a{overflow-wrap:anywhere}.doc>:is(h1,h2,h3,h4){max-width:900px}
+li.ticked::after{content:"";position:absolute;left:-1.12em;top:.55em;width:.28em;height:.55em;border:solid var(--panel);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}

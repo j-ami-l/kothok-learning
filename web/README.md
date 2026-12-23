@@ -28,6 +28,7 @@ React 19 + Next.js 16 + TypeScript. When it is built, it is **only files**: no s
 | `/en/pictures/` | All diagrams, code walks and interactive pictures |
 | `/en/files/` | The map of the files |
 | `/en/files/kothok/.../engine-py/#L148` | One file, with line 148 marked, and the files it works with |
+| `/en/files/kothok/docs/.../blueprint-md/` | A `.md` file, drawn as a document with its Mermaid diagrams. **Raw text** shows the original lines |
 
 ## Change something
 
