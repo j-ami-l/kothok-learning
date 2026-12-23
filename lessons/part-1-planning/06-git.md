@@ -76,6 +76,12 @@ Two branches each added a database migration after the same one. Git saw **no co
 - PRs into `dev` are **squash-merged**: ten small commits become one clean one.
 - Never commit secrets. A deleted secret is still in the history.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-06 -->
+
 ## Practice: the playground
 
 From the `kothok-learning` folder:

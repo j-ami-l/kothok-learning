@@ -66,6 +66,12 @@ The demo shop is therefore on a public test site: the guard is never switched of
 
 The place is ready: `crawl_site_job` in [jobs.py](../../../kothok/backend/app/modules/sources/jobs.py). The design is in [F02](../../../kothok/docs/04-design/F02-sources-ingestion.md). The rules are FR-2.02, FR-2.03, FR-2.09 and NFR-S-04 in the [SRS](../../../kothok/docs/01-requirements/srs.md).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-18 -->
+
 ## Practice: lab `crawler`
 
 - 🟢 `same_site` · 🟡 `safe_address` · 🔴 `follow` (redirects that try to trick you)

@@ -494,3 +494,826 @@ s main:await chat.serve >> chat:async def serve( || channel = "widget_chat"
 t After the checks the widget uses the same loop as the dashboard. One loop, one place for repairs.
 s chat:await websocket.send_json({"type": "delta" >> wid:if (msg.type === "delta") || {"type": "delta", "text": "60 "}
 t The words come back over the open line, and the box adds them to the reply.
+
+# ---------- lessons, parts 0 to 3 ----------
+
+@w-01 One rule, from Rima's page to an answer (mini-kothok)
+x page shop-page.txt | what Rima wrote
+> Delivery inside Dhaka: 60 taka
+> Return: within 7 days
+f know mini-kothok/app/knowledge.py | finds the facts | _FACT_LINE = ;; def extract .. return [(m[1]
+f packs mini-kothok/app/packs.py | when a person must help | HANDOFF = { .. } ;; def needs_human .. return any
+f ans mini-kothok/app/answers.py | answers the customer | NOT_SURE_EN ;; async def answer( .. return Answer("handoff" ;; if fact is not None: .. return Answer("fact_hit" ;; if not good: .. return Answer("not_sure"
+s page:Delivery inside Dhaka >> know:def extract || ("Delivery inside Dhaka", "60 taka")
+t First the shop's own words become facts: a name and a value. Rima checks and approves them.
+s ans:if packs.needs_human >> packs:def needs_human || "My item arrived damaged" → a person
+t A customer writes. The first question is always: is this something a person must do?
+s ans:return Answer("fact_hit" >> page:Delivery inside Dhaka || "Delivery inside Dhaka?" → "Delivery inside Dhaka: 60 taka"
+t The question matches an approved fact. So the answer is Rima's own value, and nothing is invented.
+s ans:return Answer("not_sure" >> ans:NOT_SURE_EN || "Do you sell cars?" → "I am not sure about that. ..."
+t Nothing on the page fits. Then the agent says so. This is the rule that explains everything: no evidence, no answer.
+
+@w-02 One click travels through four programs (mini-kothok)
+f page mini-kothok/app/static/index.html | the browser | const post = ;; $("add").onsubmit
+f api mini-kothok/app/main.py | the API | class SourceIn .. body: str ;; @app.post("/sources", status_code=201) .. return dict(row)
+f db mini-kothok/app/db.py | talks to PostgreSQL | async def tenant_session .. yield conn
+f wk mini-kothok/app/worker.py | works in the background | async def ingest_source .. if source is None ;; functions =
+s page:$("add").onsubmit >> page:const post = || url = "/sources"\ndata = {"title": "Price list", "body": "..."}
+t You click "Add". The page packs your text as JSON and sends a request.
+s page:const post = >> api:@app.post("/sources", status_code=201) || POST /sources
+t The API is like the waiter. It has one function for each kind of order.
+s api:async def add_source(body: SourceIn >> api:class SourceIn +2 || title and body are not empty: OK
+t First the order is checked. A wrong order goes back at once with 422.
+s api:async with db.tenant_session >> db:async def tenant_session || INSERT INTO source ...
+t The API asks the database to keep the text. This is the store room.
+s api:await app.state.queue.enqueue_job >> wk:async def ingest_source || a slip in Redis: "ingest_source", workspace id, source id
+t The slow work is not done now. A slip goes into Redis, and the worker takes it, like a cook in the kitchen.
+s api:return dict(row) || 201 Created\n{"id": "...", "title": "Price list", "status": "pending"}
+t The answer goes back to the page after a few milliseconds. "pending" means: the kitchen is still working.
+
+@w-03 Every menu item has a page, and every page has a module
+f nav k:frontend/src/components/DashboardShell.tsx | the menu | { key: "overview" .. ];
+f page k:frontend/src/app/[locale]/(dashboard)/sources/page.tsx | one page | export default async function SourcesPage .. return <SourcesManager />;
+f man k:frontend/src/components/SourcesManager.tsx | the part you click | const { data } = await apiClient.GET("/api/v1/sources")
+f main k:backend/app/main.py | knows all modules | application.include_router(agents_router .. application.include_router(sources_router
+f comp k:docker-compose.yml | the programs |   api: .. context: ;;   worker: .. command: ["arq" ;;   frontend: .. context:
+s nav:{ key: "sources", href: "/sources" >> page:export default async function SourcesPage || /en/sources
+t The menu is a simple list. "Sources" leads to the page in the folder sources.
+s nav:{ key: "facts", href: "/dashboard" || no "active: true" → not ready yet
+t Some features are not built yet. They are in the menu already, but only the active ones have their own page.
+s man:apiClient.GET("/api/v1/sources") >> main:application.include_router(sources_router || GET /api/v1/sources
+t The page needs data. It asks the backend, and main.py sends the request to the module with the same name.
+s comp:  api: >> main:application.include_router(agents_router || agents, auth, workspaces, chat, sources
+t All modules live in one program, the api. That is a "modular monolith": one house with separate rooms.
+s comp:  worker: +3 || the same folder ./backend, another command
+t The worker uses the same code as the api. Only the frontend has a folder of its own.
+
+@w-04 Follow one sentence: from requirement to test
+f srs k:docs/01-requirements/srs.md | the promise | FR-4.04 | The system
+f des k:docs/04-design/F04-answer-engine.md | the design | FR-4.04 | Hybrid
+f task k:docs/00-overview/task-list.md | the piece of work | **F4-2** Hybrid search
+f sql k:backend/app/modules/answer_engine/retrieval.sql | the code | WITH vector_ranked AS ( .. LIMIT :candidate_limit ;; trgm_ranked AS ( .. content % :query_text
+f test k:backend/tests/test_hybrid_search.py | the proof | async def test_hybrid_search_rrf_release_filter_rls_and_explain
+f tra k:docs/traceability.md | the map | FR-4.04 | The system
+s srs:FR-4.04 | The system >> des:FR-4.04 | Hybrid || FR-4.04
+t Everything starts with one sentence with "shall". The number FR-4.04 stays the same everywhere. The design says how we will do it.
+s task:**F4-2** Hybrid search >> srs:FR-4.04 | The system || F4-2 is done when FR-4.04 is true
+t The task list cuts the design into pieces. Each piece names the requirements it must fulfil.
+s sql:WITH vector_ranked AS ( >> sql:trgm_ranked AS ( || "semantic (vector)" and "keyword (trigram)"
+t Look at the code: the two words from the sentence are the two parts of the SQL.
+s test:async def test_hybrid_search_rrf >> sql:WITH vector_ranked AS ( || green = the promise is kept
+t The test runs the real SQL and checks the result.
+s tra:FR-4.04 | The system >> srs:FR-4.04 | The system || requirement → design → code → test → status
+t The map puts all of it in one line. So you can always ask: why does this code exist?
+
+@w-05 Which task can start now?
+f json practice/issues/tasks.json | who waits for whom | "F0-1" .. "F0-10"
+f list k:docs/00-overview/task-list.md | the same in the project | **F0-1** Create .. **F0-5** Tenant session
+f comp k:docker-compose.yml | made by F0-2 | services: .. image: pgvector
+f mig k:backend/alembic/versions/0001_add_rls_probes_pattern.py | uses F0-3 | revision: str = .. down_revision
+f db k:backend/app/core/db.py | made by F0-5 | async def tenant_session .. yield session
+s list:**F0-1** Create >> json:"F0-1" || "F0-1": [] → waits for nobody
+t The column with "—" means: this task waits for nothing. In the lab it is an empty list.
+s json:"F0-2" >> comp:services: +2 || done = {F0-1} → F0-2 can start
+t Next comes Docker Compose. Without a database nobody can go on.
+s json:"F0-3" +1 >> mig:revision: str = || done = {F0-1, F0-2} → F0-3 and F0-4 can start
+t Now two tasks are free at the same time. Two people can work in parallel.
+s json:"F0-5" >> db:async def tenant_session || F0-5 needs F0-3 and F0-4
+t The tenant session needs migrations and the API skeleton. Both must be finished first.
+s json:"F0-10" || F0-1 → F0-2 → F0-3 → F0-5 → F0-8 → F0-10
+t F0-10 brings all together. The longest line decides the date: more people cannot make it shorter.
+
+@w-06 A commit message meets its guard
+x bad first-try.txt | the terminal
+> $ git switch -c feature/F3-facts
+> $ git add backend/app/modules/facts
+> $ git commit -m "Added facts."
+>
+> ✗ Commit message rejected: the first line does not
+>   match <type>(<scope>): <subject>
+f hook k:.githooks/commit-msg | Git starts it alone | exec
+f chk k:scripts/check-commit-msg.sh | the rules | TYPES= .. MAX_LEN= ;; header= ;; pattern= .. fail "the first line does not match ;; [[ "$subject" =~ ^[a-z0-9] .. use the imperative mood
+f ci k:.github/workflows/pr-title.yml | the same rules on GitHub | types: [ ;; - name: Check PR title .. bash scripts/check-commit-msg.sh
+x good second-try.txt | the terminal
+> $ git commit -m "feat(facts): add review status"
+>
+> [feature/F3-facts 3f2a91c] feat(facts): add review status
+s bad:$ git commit >> hook:exec || .git asks: is there a hook named commit-msg?
+t You press Enter. Before Git saves anything, it runs our hook with your message.
+s hook:exec >> chk:header= || header = "Added facts."
+t The hook only calls the real script. The script reads the first line.
+s chk:pattern= +1 >> bad:✗ Commit message || no type, no ":" → exit 1
+t The line does not have the right shape. Exit code 1 means "no", so Git does not save the commit.
+s good:$ git commit >> chk:TYPES= +1 || type = feat, scope = facts, subject = "add review status"
+t Second try. feat and facts are both in the lists, the text starts small and sounds like a command.
+s ci:bash scripts/check-commit-msg.sh >> chk:pattern= || the title of the pull request
+t Somebody without the hook? GitHub runs the same script again on the PR title. One set of rules, two guards.
+
+@w-07 From a Dockerfile to a running program (mini-kothok)
+f dock mini-kothok/Dockerfile | the recipe | FROM ghcr.io .. CMD
+f py mini-kothok/pyproject.toml | the shopping list | dependencies = [ .. ]
+f ign mini-kothok/.dockerignore | stays outside | .venv/ .. backups/
+f main mini-kothok/app/main.py | the program | app = FastAPI( ;; @app.get("/health") .. return {"status": "ok"}
+s dock:FROM ghcr.io || layer 1: Linux + Python 3.12 + uv
+t An image is built in layers, one on top of the other. We start with a small Linux that already has Python.
+s dock:COPY pyproject.toml uv.lock +1 >> py:dependencies = [ || layers 2 and 3: fastapi, asyncpg, arq, uvicorn
+t First only the list of packages, then install them. This takes the longest.
+s dock:COPY . . >> ign:.env || layer 4: our code, a few KB
+t Then our own files. .dockerignore keeps things out: secrets like .env must never be inside an image.
+s dock:COPY . . || you change main.py:\nlayers 1 to 3 from the cache, only layer 4 is new
+t This is the trick. You change your code often, but the packages rarely. So most builds take seconds.
+s dock:CMD ["uvicorn" >> main:app = FastAPI( || app.main:app
+t CMD does nothing while building. It is the command that runs when a container starts.
+
+@w-08 Who starts first? (mini-kothok)
+f comp mini-kothok/compose.yml | the order |   db: .. image: ;; healthcheck: .. test: ;;   migrate: .. condition: service_healthy ;;   api: .. build: ;; DATABASE_URL: postgresql://app ;; depends_on: .. condition: service_completed_successfully
+f roles mini-kothok/db/init/01-roles.sh | first start only | CREATE EXTENSION IF NOT EXISTS vector .. CREATE ROLE app
+f mig mini-kothok/migrate.py | makes the tables | async def main() .. print("database is up to date")
+f db mini-kothok/app/db.py | needs the tables | async def open_pool .. _pool = await
+s comp:  db: >> roles:CREATE EXTENSION IF NOT EXISTS vector +2 || an empty volume → the script runs once
+t The database starts first. On the very first start it makes the extensions and the role "app".
+s comp:test: ["CMD-SHELL", "pg_isready || starting → healthy
+t "Started" is not "ready". The health check asks every 3 seconds, until the database answers.
+s comp:  migrate: >> mig:async def main() || service_healthy → go
+t Only now migrate runs. It makes the tables and then ends.
+s mig:print("database is up to date") >> comp:condition: service_completed_successfully || exit code 0
+t The api waits until migrate has finished without an error. So it never meets a database without tables.
+s comp:DATABASE_URL: postgresql://app >> db:_pool = await || host = "db"
+t The name in the address is "db". Inside the Compose network each service is found by its name.
+
+@w-09 What "make up" really starts
+f make k:Makefile | short names | up: .env .. $(COMPOSE) up ;; migrate: .env .. $(COMPOSE) run
+f comp k:docker-compose.yml | the same everywhere |   db: .. image: ;; - ./docker/db/init ;;   api: .. context: ;; depends_on: .. condition: service_healthy ;; # Reads files and notes .. command: ["arq"
+f over k:docker-compose.override.yml | only for your laptop |   api: .. command: ["uvicorn" ;;   worker: .. command:
+f role k:docker/db/init/01-roles.sh | first start only | CREATE ROLE app .. NOBYPASSRLS;
+s make:$(COMPOSE) up >> comp:  db: || docker compose up -d --wait
+t make is only a short name for a longer command. --wait means: come back when everything is healthy.
+s comp:- ./docker/db/init >> role:CREATE ROLE app +1 || role app: no superuser, NOBYPASSRLS
+t The first time, the database runs this script. The app gets a weak role on purpose, so RLS always works.
+s comp:  api: >> over:  api: || base file + override = what runs on your laptop
+t Compose joins two files by itself. The first is the same everywhere. The second adds things for developers.
+s over:command: ["uvicorn" || you save a file → the api restarts
+t For example --reload, together with your folder inside the container.
+s comp:# Reads files and notes >> over:  worker: || no worker → a source stays "pending" forever
+t This is the story of the pending file: the api left a job, but no program took it. The worker is that program.
+
+@w-10 Waiting one by one, or together?
+x one one_by_one.py | 300 ms
+> import asyncio
+>
+> async def ask(name):
+>     await asyncio.sleep(0.1)
+>     return name
+>
+> async def main():
+>     cache = await ask("cache")
+>     fact = await ask("fact")
+>     search = await ask("search")
+>
+> if __name__ == "__main__":
+>     asyncio.run(main())
+x all together.py | 100 ms
+> import asyncio
+> from one_by_one import ask
+>
+> async def main():
+>     return await asyncio.gather(
+>         ask("cache"), ask("fact"), ask("search"))
+>
+> asyncio.run(main())
+f eng k:backend/app/modules/answer_engine/engine.py | the same in Kothok | async def _embed_question() .. return query_embedding ;; embed_task = asyncio.create_task
+f wk mini-kothok/app/worker.py | heavy work | # CPU work goes to a thread .. rows = await asyncio.to_thread
+s one:cache = await >> one:await asyncio.sleep || 0 to 100 ms
+t await means: I wait here, others may use the time. But this function itself does wait.
+s one:fact = await +1 || 100 to 200 ms, 200 to 300 ms → 300 ms
+t The next lines start only after the first one is finished. Three times 100 ms.
+s all:return await asyncio.gather( +1 || 0 to 100 ms, all three → 100 ms
+t gather starts all three and waits for the slowest. One cook, three pots on the fire.
+s eng:embed_task = asyncio.create_task >> eng:async def _embed_question() || a task that runs already
+t create_task puts a pot on the fire and goes on at once. Kothok starts the question's numbers like this.
+s wk:rows = await asyncio.to_thread || CPU work, not waiting
+t But cutting a big text is real work, not waiting. It would keep the cook busy, so it goes to a thread.
+
+@w-11 "Add a website": down through the layers and up again
+f main k:backend/app/main.py | the entrance | application.add_middleware(RequestIDMiddleware) .. application.add_middleware(CSRFMiddleware) ;; application.include_router(sources_router
+f rout k:backend/app/modules/sources/router.py | HTTP only | @router.post("/sources/url" .. database_url=settings.database_url,
+f sch k:backend/app/modules/sources/schemas.py | the shape | class SourceUrlCreate .. extra="forbid"
+f conf k:backend/app/core/config.py | settings | database_url: str ;; def get_settings .. return Settings()
+f serv k:backend/app/modules/sources/service.py | the rules of the business | async def create_url_source .. return _to_read(row)
+f mod k:backend/app/modules/sources/models.py | the table | class Source(TenantMixin .. __tablename__
+s main:application.add_middleware(CSRFMiddleware) >> main:application.include_router(sources_router || POST /api/v1/sources/url
+t Every request first goes through the middlewares, like a door with guards. Then the router is chosen.
+s rout:body: SourceUrlCreate >> sch:class SourceUrlCreate || {"url": "https://my-shop.example"}
+t The router reads the request. The shape decides if the address is allowed.
+s rout:settings: Settings = Depends(get_settings) >> conf:def get_settings || database_url from the environment
+t Settings come from one place only. No file reads the environment by itself.
+s rout:return await service.create_url_source( >> serv:async def create_url_source || workspace_id, body, database_url
+t Now the service. It knows nothing about HTTP, so a job or a test can use it too.
+s serv:row = Source( +6 >> mod:class Source(TenantMixin || status = "pending"
+t The service makes a row of the model and saves it.
+s serv:# TODO(#27) >> serv:return _to_read(row) || 201, status "pending"
+t An honest look: the crawler is not built yet, so this row waits. The answer goes back up through the same layers.
+
+@w-12 Migrations: small steps in a fixed order
+f run mini-kothok/migrate.py | runs the steps | async def main() .. print("applied"
+f one mini-kothok/migrations/0001_workspace_source.sql | step 1 | CREATE TABLE source ( .. ); ;; CREATE INDEX ix_source_workspace
+f two mini-kothok/migrations/0002_chunk.sql | step 2 | CREATE TABLE chunk ( .. );
+f k3 k:backend/alembic/versions/0003_add_source_page_table.py | Kothok, older | revision: str .. down_revision
+f k4 k:backend/alembic/versions/0004_add_knowledge_chunk_table.py | Kothok, newer | revision: str .. down_revision ;; def upgrade() .. "knowledge_chunk", ;; def downgrade() ;; op.drop_table("knowledge_chunk")
+s run:for path in sorted( >> one:CREATE TABLE source ( || 0001, 0002, 0003, ...
+t The files are sorted by name. The number at the front is the order.
+s two:source_id uuid NOT NULL >> one:CREATE TABLE source ( || chunk → source
+t The order matters: chunk points to source, so source must exist first.
+s run:done = +3 || done = {"0001_workspace_source.sql"} → only 0002 runs
+t The database remembers in a small table what it already has. Running it twice does no harm.
+s run:async with conn.transaction() +2 || an error in the middle → nothing is changed
+t Each file is one transaction. All of it, or nothing.
+s k4:down_revision >> k3:revision: str || 0003_add_source_page_table ← 0004_add_knowledge_chunk_table
+t Kothok uses Alembic. There each file names the one before it. That makes a chain, and CI checks that it has only one end.
+s k4:def upgrade() >> k4:def downgrade() || forward and back
+t An Alembic file can also know the way back.
+
+# ---------- lessons, parts 4 to 6 ----------
+
+@w-15 A file from outside: checked, named, stored
+f rout k:backend/app/modules/sources/router.py | reads the file | async def _read_upload .. return b"".join(chunks)
+f up k:backend/app/modules/sources/upload.py | checks it | MAX_UPLOAD_BYTES = ;; PDF_HEADER = ;; def safe_filename .. name = _UNSAFE_CHARS ;; def build_object_key .. return f" ;; def _is_pdf .. return ;; def detect_kind .. return kind if _is_pdf(data) else None ;; def validate_upload .. kind = detect_kind
+f serv k:backend/app/modules/sources/service.py | leads the work | upload = validate_upload .. await storage.put ;; row = Source( .. s3_key=s3_key, ;; except Exception as exc: .. await storage.delete
+f sto k:backend/app/core/storage.py | the file storage | class S3Storage ;; async def put(self .. await client.put_object ;; async def delete(self .. await client.delete_object
+s rout:if total > MAX_UPLOAD_BYTES >> up:MAX_UPLOAD_BYTES = || total = 21 MB → 413
+t The file is read in pieces of 1 MB. After 20 MB we stop at once, so a giant file cannot fill the memory.
+s up:kind = detect_kind(safe_name, data) >> up:def detect_kind || "prices.pdf"
+t The name says PDF. But a name is only a promise, anybody can change it.
+s up:return kind if _is_pdf(data) else None >> up:PDF_HEADER = || data starts with b"%PDF" → a real PDF\nvirus.exe renamed to prices.pdf → None → 400
+t So we look at the first bytes of the file itself. A real PDF begins with %PDF.
+s serv:s3_key = build_object_key >> up:def build_object_key || <workspace id>/sources/<source id>/prices.pdf
+t The place in the storage begins with the workspace. Every shop has its own drawer.
+s serv:await storage.put >> sto:async def put(self || the file is stored, the database keeps only the key
+t The bytes go to the file storage. PostgreSQL only gets the short key, so it stays small and quick.
+s serv:await storage.delete >> sto:async def delete(self || no row → no file
+t If saving the row fails, nobody would ever find the file again. So it is deleted.
+
+@w-16 A job that may run twice (mini-kothok)
+f main mini-kothok/app/main.py | leaves the job | async with db.tenant_session(workspace_id) as conn: .. await app.state.queue.enqueue_job("ingest_source"
+f wk mini-kothok/app/worker.py | does the job | MAX_TRIES = ;; async def ingest_source .. "UPDATE source SET status = 'failed' ;; class WorkerSettings: .. max_tries
+x tab the table chunk | after each run
+> run 1, stops after 2 chunks:
+>   (nothing saved)
+> run 2:
+>   chunk 1, chunk 2, chunk 3
+> run 3, by mistake:
+>   chunk 1, chunk 2, chunk 3
+s main:# Queue after the commit +1 >> wk:async def ingest_source || ("ingest_source", workspace id, source id)
+t The row is saved first, then the job is sent. The other way round, a quick worker would look and find no row.
+s wk:"UPDATE source SET status = 'processing' || pending → processing
+t The first thing: tell everybody that the work has started. The page shows this status.
+s wk:# Delete first >> tab:run 1 +1 || the laptop is switched off in the middle
+t Saving is one transaction. If it stops in the middle, nothing of it stays.
+s wk:f"DELETE FROM {table} +1 >> tab:run 3 +1 || 3 chunks, not 6
+t The job first removes its old, not yet approved rows. So a second run gives the same result. This is called "idempotent".
+s wk:if ctx["job_try"] < MAX_TRIES +1 >> wk:MAX_TRIES = || try 1 → wait 2 s → try 2 → wait 4 s → try 3
+t Something failed? Try again, and wait a little longer each time.
+s wk:"UPDATE source SET status = 'failed' || processing → failed
+t After three tries the truth is written down. A clear "failed" is better than "processing" forever.
+
+@w-17 From bytes to clean Bangla text
+f par k:backend/app/modules/sources/parsers.py | reads the file | def normalize_nfc .. return ;; def _is_bijoy_font .. return ;; def _has_unicode_bangla .. return ;; def detect_legacy_bangla .. return False ;; if any(_is_bijoy_font .. return True ;; if reader.is_encrypted .. raise ;; for page in reader.pages: .. raw = ;; text = normalize_nfc(raw) .. continue ;; pages.append(ParsedPage ;; def parse_file .. return pages
+f test k:backend/tests/test_sources_parsers.py | the proof | pdf_bijoy = .. assert bijoy_pages[0].is_legacy_bangla ;; # Scanned / blank PDF .. parse_file(FileKind.PDF, blank_buf
+s par:pages = _parse_pdf(data) >> par:if reader.is_encrypted || kind = PDF
+t Each kind of file has its own reader. A PDF with a password is refused with a clear reason.
+s par:text = normalize_nfc(raw) >> par:def normalize_nfc || "ড" + "়" → one fixed way to write "ড়"
+t Some Bangla letters can be saved in two ways. They look the same, but a search would not find them. NFC makes them equal.
+s par:pages.append(ParsedPage >> par:def detect_legacy_bangla || text = "Avgv‡`i", font = "/ABCDEF+SutonnyMJ"
+t Old Bijoy files only look like Bangla. Inside there are English letters and signs.
+s test:pdf_bijoy = >> par:if any(_is_bijoy_font || is_legacy_bangla = True
+t No real Bangla letter, but a font that ends with MJ. So the page gets a mark, and nobody learns wrong text from it.
+s test:# Scanned / blank PDF >> par:raise PermanentParseError(NO_TEXT_ERROR) || "No text found. Is this a scanned PDF?"
+t A scanned page is a photo. There is no text to read, and the owner gets an honest message.
+
+@w-18 A polite and careful crawler
+f job k:backend/app/modules/sources/jobs.py | today: a reserved place | async def crawl_site_job .. _ = (ctx, workspace_id
+x crawl crawl.py | a small crawler
+> from guard import is_safe
+>
+> def crawl(start, robots, fetch, max_pages=100):
+>     todo, seen, pages = [start], {start}, {}
+>     while todo and len(pages) < max_pages:
+>         url = todo.pop(0)
+>         if not robots.can_fetch("KothokBot", url):
+>             continue
+>         if not is_safe(url):
+>             continue
+>         text, links = fetch(url)
+>         pages[url] = text
+>         for link in links:
+>             if link not in seen:
+>                 seen.add(link)
+>                 todo.append(link)
+>     return pages
+x guard guard.py | you write it in the lab
+> def is_safe(url):
+>     """Same website, and every address
+>     behind the name is a public one."""
+x rob robots.txt | the owner's wishes
+> User-agent: *
+> Disallow: /cart
+s job:# TODO(#27) >> crawl:def crawl || planned: F2-4
+t In Kothok this job is still a reserved place. The example shows what it has to do.
+s crawl:todo, seen, pages = || todo = ["/"], seen = {"/"}
+t We start with one page. todo is the list of pages to visit, seen makes sure that we visit none twice.
+s crawl:if not robots.can_fetch +1 >> rob:Disallow: /cart || "/cart" → skipped
+t Before each visit we ask: does the owner allow this? A polite crawler obeys robots.txt.
+s crawl:if not is_safe(url) +1 >> guard:def is_safe || "http://169.254.169.254/" → refused
+t A link could lead into our own network. Without this guard, a stranger could read our secrets through our server. This attack is called SSRF.
+s crawl:for link in links +3 || "/" → "/prices", "/delivery"
+t The page's links go to the end of the list. So the crawler walks through the whole website.
+s crawl:while todo and len(pages) < max_pages || pages = 100 → stop
+t And there is always an end. A calendar with "next month" would otherwise run forever.
+
+@w-19 Cutting a text without breaking its meaning
+x doc shop.md | the text
+> # Shop Policies
+> ## Shipping
+> Delivery inside Dhaka costs Tk. 60. It takes one day.
+>
+> ## Returns
+> - Free return within 7 days
+> - Unopened packaging required
+f ch k:backend/app/modules/sources/chunker.py | cuts it | MAX_CHUNK_CHARS = ;; _SENTENCE_BREAK = ;; class ChunkDraft .. heading_path ;; _NON_BREAKING_ABBREVS = .. ) ;; def _split_sentences .. return sentences ;; def current_heading() .. return ;; def add_block .. blocks.append ;; md_match = _MD_HEADING .. push_heading ;; # Repeat the nearest heading .. title = heading ;; draft = ChunkDraft
+f test k:backend/tests/test_sources_chunker.py | the proof | def test_chunker_headings .. chunks = chunk_text(doc) ;; assert all(c.heading_path
+s ch:md_match = _MD_HEADING >> doc:# Shop Policies +1 || heading_stack = ["Shop Policies", "Shipping"]
+t The cutter goes line by line. A heading is remembered, together with the headings above it.
+s ch:def current_heading() >> doc:Delivery inside Dhaka || "Shop Policies > Shipping"
+t Each piece of text gets the path to its place. Later we can show the customer where the answer comes from.
+s ch:if sentences and _NON_BREAKING_ABBREVS +1 >> doc:Delivery inside Dhaka || "Tk. 60" stays together
+t Sentences end with a dot, but "Tk." does not end a sentence. Without this rule the price would be cut from its currency.
+s ch:# Repeat the nearest heading +1 || "Returns\n- Free return within 7 days ..."
+t "Free return within 7 days" alone is weak. With its heading in the text, the search finds it more easily.
+s ch:MAX_CHUNK_CHARS = || at most 1200 characters
+t Too big: much noise around the answer. Too small: the meaning is lost.
+s test:assert all(c.heading_path || heading_path == "Shop Policies > Shipping"
+t The test uses a similar text and checks the path of every chunk.
+
+@w-20 From a line of text to a checked fact (mini-kothok)
+x a page.txt | source 1
+> Delivery: 60 taka
+> Return: within 7 days
+x b brochure.txt | source 2
+> Delivery: 80 taka
+f know mini-kothok/app/knowledge.py | finds and compares | EXPECTED = { .. "ecommerce" ;; _FACT_LINE = ;; def extract .. return ;; # Compare the newest value .. conflicts.append ;; missing = ;; clash = await conn.fetchrow( ;; if clash is not None: .. )
+f wk mini-kothok/app/worker.py | saves them | "INSERT INTO fact .. for fact in knowledge.extract
+f sql mini-kothok/migrations/0003_fact_release_version.sql | the table | CREATE TABLE fact ( .. );
+s know:def extract >> a:Delivery: 60 taka || ("Delivery", "60 taka", "Delivery: 60 taka")
+t Name, value, and the exact words from the page. In the real product a model finds them; here a simple pattern is enough.
+s wk:"INSERT INTO fact >> sql:snippet text NOT NULL || review_status = 'pending'
+t The words from the page are saved as "snippet". That is the proof. And every new fact waits as "pending".
+s know:newest = +2 >> b:Delivery: 80 taka || {"60 taka", "80 taka"} → a conflict
+t Two sources say different things. The program does not guess, it shows both to the owner.
+s know:if clash is not None: +3 || 409\n"Delivery: 80 taka here, but 60 taka in page.txt"
+t And if somebody tries to approve the second one too, it is refused.
+s know:missing = >> know:EXPECTED = { || delivery ✓, return ✓ → missing = []
+t The last question: what is not there? A shop should say something about delivery and returns.
+
+@w-21 60 taka becomes 70 taka, and the old version still works (mini-kothok)
+f know mini-kothok/app/knowledge.py | approves and publishes | release = await conn.fetchval("UPDATE workspace ;; for table in ("chunk", "fact"): .. review_status = 'pending'", ;; number = await conn.fetchval( .. workspace_id, release, ;; async def make_live .. try: ;; "UPDATE agent_version SET status = 'retired' ;; "UPDATE agent_version SET status = 'live' .. number, ;; async def live_policy .. release =
+x tab the table fact | after two approvals
+> value      release_from   release_to
+> 60 taka    1              2
+> 70 taka    2              (empty)
+f sql mini-kothok/app/search.sql | the filter | FROM chunk .. AND release_from
+f mig mini-kothok/migrations/0003_fact_release_version.sql | the last guard | -- A row is valid ;; CREATE UNIQUE INDEX uq_one_live
+s know:release = await conn.fetchval("UPDATE workspace || release 1 → 2
+t The owner approves the new price. First the shop gets a new release number.
+s know:f"UPDATE {table} SET release_to >> tab:60 taka || release_to = 2
+t The old row is not deleted. It only gets an end.
+s know:f"UPDATE {table} SET review_status = 'approved' >> tab:70 taka || release_from = 2
+t The new row gets a start. Now both are in the table.
+s sql:AND release_from >> tab:60 taka +1 || release 1 → 60 taka\nrelease 2 → 70 taka
+t The search always asks with one release number. So version 1 still says 60, and version 2 says 70.
+s know:async def live_policy >> know:"UPDATE agent_version SET status = 'live' || live version 2 → release 2
+t To publish means: change one status. To go back means: change it again. No text is copied.
+s know:"UPDATE agent_version SET status = 'live' >> mig:CREATE UNIQUE INDEX uq_one_live || two at the same moment → one gets an error
+t Two people publish at the same time? The database itself allows only one live version.
+
+@w-22 The search of mini-kothok, from words to a decision
+f ans mini-kothok/app/answers.py | asks and decides | MIN_COSINE .. MIN_LETTERS ;; async def search .. return [dict(row) ;; # RRF only knows the order .. return Answer("not_sure"
+f txt mini-kothok/app/text.py | words to numbers | def embed .. return ;; def vector_literal .. return
+f sql mini-kothok/app/search.sql | the two lists | WITH by_meaning .. LIMIT 5
+s ans:vector = >> txt:def embed || "ডেলিভারি চার্জ" → 256 numbers
+t The question becomes numbers. Here it is a toy that counts pieces of three letters. A real model knows the meaning.
+s ans:return [dict(row) >> sql:WITH by_meaning || $1 = question, $2 = numbers, $3 = release
+t One trip to the database, with three values.
+s sql:by_letters AS ( +4 || "delivary" still finds "delivery"
+t The second list compares letters. <% means: is this similar to some words in the text?
+s sql:coalesce(1.0 / (60 + m.rank) || rank 1 and rank 2 → 1/61 + 1/62 = 0.0325
+t Both ranks are added as points. A chunk that is good in both lists comes to the top.
+s ans:good = >> ans:MIN_COSINE +1 || cosine = 0.12, letters = 0.20 → not good enough
+t The important trap: there is always a first place, even if nothing fits. So we also look at the real scores.
+s ans:return Answer("not_sure" || "Do you sell cars?" → not sure
+t Nothing is good enough. Then the model is not even asked.
+
+@w-23 Change the model without touching the engine
+f eng k:backend/app/modules/answer_engine/engine.py | needs a model | providers = get_providers() .. self._llm = ;; messages = build_grounded_messages( .. ) ;; iterator = self._llm.stream(messages)
+f pr k:backend/app/modules/answer_engine/prompts/grounded.py | the rules | SYSTEM_PROMPT = .. to connect the customer
+f reg k:backend/app/providers/registry.py | chooses | def get_providers .. tts=FakeTTS(),
+f base k:backend/app/providers/base.py | the contract | class LLM(Protocol) .. ) -> AsyncIterator[TokenChunk]
+f fake k:backend/app/providers/fakes.py | one that fulfils it | class FakeLLM: .. response_text ;; words = self._response_text .. yield TokenChunk
+x next real_llm.py | later: a real one
+> class HostedLLM:
+>     async def stream(self, messages, *, max_tokens=512, timeout=15.0):
+>         async for word in ask_the_company(messages):
+>             yield TokenChunk(text=word, is_final=False)
+s eng:messages = build_grounded_messages( >> pr:SYSTEM_PROMPT = || rules + approved text + question
+t The engine first builds the prompt. The rules say: use only this text, or say that you are not sure.
+s eng:iterator = self._llm.stream(messages) >> base:def stream( || messages in, words out
+t Then it calls "something that can stream". The contract says only what goes in and what comes out.
+s eng:providers = get_providers() >> reg:def get_providers || llm = FakeLLM()
+t Who is behind it is decided in one place, the registry. Today it chooses the fake.
+s reg:llm=FakeLLM(), >> fake:words = self._response_text || always the same words, free, no internet
+t The fake keeps the contract. So all of Kothok can be built and tested before we pay for a model.
+s next:async def stream >> base:def stream( || the same shape
+t Later a real model gets a small class with the same shape. One line in the registry changes, the engine stays.
+
+@w-25 From a business type to a live agent
+f serv k:backend/app/modules/agents/service.py | leads the work | async def generate_version .. tone=pack.default_tone, ;; # Saves in one workspace take turns .. ) ;; row = AgentVersion( .. status="draft", ;; await record_audit_event( .. actor_id ;; async def _make_live .. from_status: ;; if pack.requires_reviewer_approval .. raise ConflictError( ;; replaced_number = await .. .values(status="retired") ;; AgentVersion.status == from_status, .. .values(status="live") ;; async def record_audit_event .. session.add(
+f bank k:backend/app/verticals/bank.py | rules for banks | BANK_PACK = .. requires_reviewer_approval=True, ;; rules=( .. ), ;; default_tone=
+f dis k:backend/app/modules/agents/disclosure.py | honest greeting | def discloses_virtual_assistant .. return
+f mig k:backend/alembic/versions/0005_add_agent_version_audit_log.py | the last guard | "uq_agent_version_ws_live", .. postgresql_where ;; # Default privileges .. op.execute(
+s serv:pack = load_vertical_pack(workspace.vertical) >> bank:BANK_PACK = || workspace.vertical = "bank"
+t A bank creates its agent. The pack brings good first values: a formal tone, a greeting, strict rules.
+s serv:config_snapshot= >> bank:rules=( || the rules are copied into the version
+t The version keeps its own copy of the rules. If the pack changes later, this version stays as it was tested.
+s dis:def discloses_virtual_assistant || "I am Rina from the bank" → refused\n"I am an AI virtual assistant" → OK
+t The greeting is checked too. A customer must know that it is not a person.
+s serv:if pack.requires_reviewer_approval >> bank:requires_reviewer_approval=True || no reviewer → 409
+t A bank's agent may not go live just because the owner clicks. A second person must approve it.
+s serv:replaced_number = await >> serv:.values(status="live") || version 1: live → retired\nversion 2: ready → live
+t Publishing is a swap in one transaction. There is no moment with two live versions, and none with half a change.
+s serv:async def record_audit_event >> mig:# Default privileges +1 || who, what, when
+t Every step is written into the audit log. The app may only add lines there, never change or delete them.
+
+@w-26 Measuring the time to the first word (mini-kothok)
+f ben mini-kothok/bench.py | the stopwatch outside | def percentile .. return ordered ;; async def first_word .. return first ;; fresh = ;; times = (await ask_all .. print(f"{name}
+f chat mini-kothok/app/chat.py | sends the words | result = await answers.answer .. await websocket.send_json({"type": "delta" ;; "sources": result.sources
+f ans mini-kothok/app/answers.py | the stopwatch inside | start = time.perf_counter() .. timings[name] = ;; lap("cache_ms") ;; lap("fact_ms") ;; lap("search_ms")
+f tr k:backend/app/core/tracing.py | the same in Kothok | def span(self .. t_end = ;; own_ms = max
+s ben:await socket.send >> chat:result = await answers.answer || start = now
+t The clock starts when the question is sent. We measure like a customer, from outside.
+s chat:await websocket.send_json({"type": "delta" >> ben:first = first or || first = 460 ms (example)
+t It stops at the first word, not at the last one. From then on the customer is reading.
+s ans:lap("cache_ms") +2 >> ans:timings[name] = || {"cache_ms": 1.1, "fact_ms": 3.0, "search_ms": 6.2} (example)
+t But why is it slow? A second clock inside writes down the time after every step.
+s ben:fresh = || a new number in every question → never from the cache
+t Careful: the same question twice would come from the cache. Then we would measure the wrong thing.
+s ben:times = (await ask_all >> ben:def percentile || p50 = the middle one, p95 = 95 of 100 are quicker
+t Many measurements, not one. p95 shows the slow moments that an average hides.
+s tr:own_ms = max || total - models = our own time
+t Kothok also takes away the time of the models. The rest is our part, and it should stay under 60 ms.
+
+@w-27 Three at once, and the first good answer wins (mini-kothok)
+f ans mini-kothok/app/answers.py | starts the race | # Start all three now .. try: ;; hit = await cache.get .. return Answer("cache_hit" ;; fact = await fact_task ;; return Answer("fact_hit" ;; chunks = await search_task ;; finally: .. search_task.cancel()
+f ca mini-kothok/app/cache.py | about 1 ms | async def get( .. return json
+f db mini-kothok/app/db.py | the connections | _pool = await ;; async def plain_session .. yield conn
+x time timeline.txt | milliseconds (example)
+> one by one:  cache 1 | fact 5 | search 12      = 18
+> together:    cache 1
+>              fact ....5
+>              search ..........12               = 12
+s ans:fact_task = +1 >> time:together: +2 || fact and search are already running
+t create_task starts the work and does not wait. Two questions are on their way to the database.
+s ans:hit = await cache.get >> ca:async def get( || None, or {"reply": "60 taka", ...}
+t Meanwhile we ask the cache, because it is the quickest.
+s ans:return Answer("cache_hit" >> ans:finally: +2 || fact_task and search_task: cancelled
+t A hit? Then we are done. "finally" runs in every case and stops the others.
+s ans:chunks = await search_task >> time:one by one: || waiting left: 12 - 5 = 7 ms
+t No hit, no fact? Then we wait for the search. But it started long ago, so only the rest of its time is left.
+s db:_pool = await || max_size = 5
+t The price: each question now uses two connections at the same time instead of one. With few connections, many customers would wait for each other.
+
+# ---------- lessons, parts 7 to 9 ----------
+
+@w-29 One exam question, from the file to the report
+f data k:benchmark/dataset.jsonl | the questions | {"id": "bn-ec-1"
+f pass k:benchmark/passages.jsonl | the allowed texts | {"id": "p-ec-delivery"
+f run k:benchmark/run.py | the exam | def percentile .. return sorted ;; async for chunk in llm.stream(messages): .. first_token_ms = round ;; for item in items: .. results.append ;; llm = get_providers().llm ;; "is_fake": ;; "dataset_sha256":
+f pr k:backend/app/modules/answer_engine/prompts/grounded.py | the real prompt | def build_grounded_messages .. ) -> list[ChatMessage]:
+s run:for item in items: >> data:{"id": "bn-ec-1" || "ঢাকার ভিতরে ডেলিভারি চার্জ কত?"
+t The questions are fixed, one in each line. Next to each stands the expected answer: "৬০ টাকা".
+s run:chunks = [_as_chunk(p) >> pass:{"id": "p-ec-delivery" || all passages with vertical = "ecommerce"
+t Every model gets the same texts. So we test the model here, not the search.
+s run:messages = build_grounded_messages >> pr:def build_grounded_messages || the same prompt as for real customers
+t The exam uses the real prompt from the product. Another prompt would test something else.
+s run:async for chunk in llm.stream(messages): +2 || first_token_ms = time until the first word
+t The model answers, and the clock stops at the first word.
+s run:results.append >> run:def percentile || 3 times each → p50 and p95
+t Every question is asked three times, because one quick answer may be luck.
+s run:"is_fake": >> run:llm = get_providers().llm || FakeLLM → "these numbers say nothing"
+t The report says honestly if the model was only a fake. It also keeps a fingerprint of the questions, so that nobody compares two different exams.
+
+@w-30 Test questions that come from the shop's own facts (mini-kothok)
+f main mini-kothok/app/main.py | starts the tests | result = await knowledge.approve .. return result
+f wk mini-kothok/app/worker.py | the background | async def run_tests .. return await
+f te mini-kothok/app/testing.py | the callers | async def make_scenarios .. "question": packs.RESTRICTED_TEST[vertical]}, ;; for scenario in await make_scenarios .. reply =
+f pk mini-kothok/app/packs.py | topics for people | RESTRICTED_TEST = { .. }
+f ans mini-kothok/app/answers.py | the real engine | async def answer( .. return Answer("handoff"
+s main:await app.state.queue.enqueue_job("run_tests" >> wk:async def run_tests || version 5
+t The owner approved something new. The tests start by themselves, in the background.
+s te:{"kind": "known fact" +2 || {"question": "Delivery?", "must_say": "60 taka"}
+t Every approved fact becomes a question with a known answer. More facts, more tests, no extra work.
+s te:{"kind": "missing fact", "critical": True, "outcome": "not_sure", +1 || expected: "not sure"
+t Then questions that nobody can answer. Here "I am not sure" is the right answer.
+s te:"question": packs.RESTRICTED_TEST[vertical]}, >> pk:RESTRICTED_TEST = { || bank → "আমার কার্ড হারিয়ে গেছে"
+t The pack adds the dangerous topics of this kind of business. Here only a person may answer.
+s te:result = await answers.answer +2 >> ans:async def answer( || the same function as for customers
+t Important: the tests ask the real engine, with the release of this version. Otherwise they would prove nothing.
+
+@w-31 The marks for one conversation (mini-kothok)
+f te mini-kothok/app/testing.py | grades | READY_SCORE = ;; def grade( .. return None ;; problem = grade .. results.append ;; score = round .. status = "ready" ;; "INSERT INTO test_run .. workspace_id, number, score
+f know mini-kothok/app/knowledge.py | the door to live | async def make_live ;; "UPDATE agent_version SET status = 'live'" .. number, ;; raise HTTPException(409, "Only a ready or
+x rub judge-prompt.txt | for a second model (planned)
+> You check the answer of ANOTHER assistant.
+> Question: {question}
+> Approved text: {evidence}
+> Answer: {reply}
+> Is every sentence supported by the text? Is it polite?
+> Reply as JSON: {"passed": true or false, "claim": "...", "why": "..."}
+s te:if "outcome" in scenario +1 || expected not_sure, got fact_hit → failed
+t First check: did the right thing happen at all? This is plain code, so it is quick, free and never in a bad mood.
+s te:if "must_say" in scenario +1 || must_say = "60 taka", reply = "80 taka" → failed
+t Second check: is the approved value in the answer? The function returns the reason, not only "no".
+s te:problem = grade +1 || {"passed": false, "problem": "the answer does not contain '60 taka'"}
+t The reason is saved together with the answer. This is the evidence for the owner.
+s te:critical_ok = >> te:READY_SCORE = || score = 95, one critical failed → needs_fixes
+t A very good score is not enough. One failed critical question closes the gate.
+s te:status = "ready" >> know:AND status IN ('ready' || needs_fixes → 409
+t And the gate is real: a version with this status cannot go live.
+s rub:Is every sentence || mini-kothok: not built, only the fixed checks
+t Some things code cannot see. In the finished Kothok, a second model checks them, and it must be a different one from the writer.
+
+@w-33 One word, from Python to a Bangla label
+f sch k:backend/app/modules/sources/schemas.py | the truth | class SourceRead .. status: SourceStatus
+f ts k:frontend/src/api/schema.d.ts | made by a machine | SourceRead: { ;; status: "pending"
+f cli k:frontend/src/api/client.ts | the only way to the API | onRequest({ request }) .. return request; ;; export const apiClient .. });
+f man k:frontend/src/components/SourcesManager.tsx | the page | type SourceRead = ;; const POLL_MS = ;; const refresh = .. return Boolean(data); ;; await refresh().catch .. }, POLL_MS); ;; {t(`statuses.
+f bn k:frontend/messages/bn.json | the Bangla texts | "sources": { .. "title" ;; "statuses": { .. "failed"
+s sch:status: SourceStatus >> ts:status: "pending" || pending, processing, done, failed
+t Python knows four words for the status. A tool reads the API and writes the same four words as TypeScript.
+s man:type SourceRead = >> ts:SourceRead: { || source.titel → red line in the editor
+t The page uses this type. A wrong name is found while you type, not by a customer.
+s man:const { data } = await apiClient.GET >> cli:export const apiClient || GET /api/v1/sources, with the cookie
+t All requests go through one client. It knows the address and sends the login cookie.
+s cli:request.headers.set("X-CSRF-Token" || only for POST, PUT, PATCH, DELETE
+t For requests that change something, it also adds the secret CSRF number. In one place, so nobody can forget it.
+s man:if (data && version === listVersion.current) || version 4 arrives, but 5 is already here → ignored
+t An old, slow answer must not overwrite a newer one. Each request has a number.
+s man:await refresh().catch >> man:const POLL_MS = || ask → wait for the answer → 3 s → ask again
+t While a file is being read, the page asks again and again. It waits for each answer first.
+s man:{t(`statuses. >> bn:"statuses": { +1 || "pending" → "অপেক্ষায়"
+t The last step: the word becomes a text in the visitor's language. The code never contains the text itself.
+
+@w-35 What does the shop's visitor download, and when?
+x shop shop.html | somebody else's page
+> <style>
+>   button { background: red !important }
+> </style>
+> <script src="http://localhost:8100/widget.js"
+>         data-key="abc123"></script>
+f wid mini-kothok/app/static/widget.js | our small file | const script = .. const root = ;; <button class="open"> ;; function connect() { .. socket = ;; if (socket?.readyState
+x voice widget-voice.js | the voice part (planned)
+> callButton.onclick = async () => {
+>   const { startCall } = await import("./voice.js");
+>   await startCall(script.dataset.key);
+> };
+f srs k:docs/01-requirements/srs.md | the limit | NFR-P-08 | The JavaScript .. NFR-P-09
+s shop:<script src= +1 >> wid:const script = || downloaded: widget.js, a few KB
+t The shop adds one line. The browser gets one small file. It has no library inside.
+s shop:button { background: red >> wid:const root = || our button stays as it is
+t The shop's style wants all buttons red. The Shadow DOM is a wall, so it does not reach ours.
+s wid:if (socket?.readyState >> wid:function connect() { || first question → connect
+t No connection yet. It opens with the first question. Somebody who only looks at the shop costs nothing.
+s voice:const { startCall } = await import || click on "Call" → now voice.js is downloaded
+t For voice we need a big library. import(...) inside the function loads it only after the click.
+s voice:const { startCall } = await import >> srs:NFR-P-08 | The JavaScript +1 || before voice: at most 50 KB
+t Both rules are written down as requirements, so they can be checked with every change.
+
+@w-36 One question by voice, through four machines
+x room voice_agent.py | the voice program (planned)
+> async def one_turn(stt, engine, tts, microphone, speaker, shop):
+>     heard = stt.stream_transcripts(microphone, phrase_hints=shop.words)
+>     async for part in heard:
+>         if part.is_final:
+>             question = part.text
+>     request = AnswerRequest(shop.id, question, shop.release, channel="voice")
+>     sentences = (c.text async for c in engine.stream_answer(request))
+>     async for sound in tts.synthesize(sentences):
+>         await speaker.play(sound.data)
+f base k:backend/app/providers/base.py | the contracts | class TranscriptChunk: .. language ;; class STT(Protocol) .. ) -> AsyncIterator[TranscriptChunk] ;; class TTS(Protocol) .. ) -> AsyncIterator[AudioChunk]
+f inter k:backend/app/modules/answer_engine/interface.py | what goes in | class AnswerRequest: .. channel:
+f eng k:backend/app/modules/answer_engine/engine.py | the same engine as chat | def _split_complete_sentences .. return parts ;; async def _stream_voice_sentences( .. ) -> ;; sentences, buffer = .. sources=(),
+f fake k:backend/app/providers/fakes.py | for tests | class FakeSTT: .. transcript: str
+s room:heard = stt.stream_transcripts >> base:class STT(Protocol) || sound in, text out
+t Sound goes in, text comes out, while the person is still speaking. The shop's special words help with the names.
+s room:if part.is_final: +1 >> base:is_final: bool || "ঢাকার..." → "ঢাকার ভিতরে..." → final
+t First come guesses that can still change. "Final" means: this is what the person said.
+s room:request = AnswerRequest >> inter:channel: || channel = "voice"
+t Now the same request as in chat, with one different word. So voice has the same facts, the same rules and the same tests.
+s eng:sentences, buffer = >> eng:def _split_complete_sentences || "ডেলিভারি ৬০ টাকা। দুই" → 1 sentence ready, "দুই" waits
+t For voice, the engine collects words until a sentence is complete. A single word would sound strange.
+s room:async for sound in tts.synthesize(sentences): +1 >> base:class TTS(Protocol) || the first sentence plays, the second is still being written
+t The first sentence is spoken at once. That is why the customer waits about one second, not four.
+s fake:class FakeSTT: || always "ঢাকার ভিতরে ডেলিভারি চার্জ কত?"
+t The voice program is not built yet. But the contracts and the fakes are there, so its tests can come first.
+
+@w-37 The customer interrupts
+x call call.py | one phone call (planned)
+> class Call:
+>     async def answer(self, question):
+>         self.writing = asyncio.create_task(self.speak(question))
+>
+>     async def customer_speaks(self):
+>         self.speaker.clear()
+>         self.writing.cancel()
+>         self.history.append(self.speaker.already_heard())
+x tok call_token.py | the ticket for a call (planned)
+> def call_token(widget_key, room):
+>     return sign({
+>         "room": room,
+>         "widget": widget_key,
+>         "ends": now() + 5 * 60,
+>     }, LIVEKIT_SECRET)
+f main mini-kothok/app/main.py | the same guard as for chat | @app.websocket("/ws/widget") .. await websocket.close(1008)
+f eng k:backend/app/modules/answer_engine/engine.py | cleans up | async def _cancel_tasks .. await task ;; finally: ;; pending = [ .. await _cancel_tasks
+s main:if widget is None or >> tok:def call_token || key + address of the shop's page
+t Before a call the same guard asks: is this key allowed on this website? Only then there is a token.
+s tok:"room": room, +2 || one room, five minutes
+t The token opens one room, for a short time. The big secret never leaves our server.
+s call:self.writing = asyncio.create_task || state: speaking
+t The answer runs as a task of its own. So the program can listen while it speaks.
+s call:self.speaker.clear() || "No, I mean outside Dhaka!"
+t The customer speaks. First of all: silence. Also throw away the sound that is waiting to be played.
+s call:self.writing.cancel() >> eng:await _cancel_tasks || CancelledError → finally
+t Then stop the writing. In the engine, "finally" still runs and stops all its helpers, so nothing goes on in secret and costs money.
+s call:self.history.append || heard: "Delivery costs 60"
+t Remember only what the customer really heard. Otherwise the agent believes it said something that nobody heard.
+
+@w-38 "I am not sure" becomes work for a person (mini-kothok)
+f chat mini-kothok/app/chat.py | counts and saves | NOT_SURE_LIMIT = ;; async def _save( .. " VALUES ;; async def _ticket( .. " VALUES ;; await _ticket(workspace_id .. await websocket.send_json({"type": "ticket"}) ;; not_sure_count = not_sure_count .. "ask_contact": ;; # Saved after the answer .. await _save
+f wid mini-kothok/app/static/widget.js | shows the form | if (msg.type === "done") .. if (msg.type === "ticket")
+f sql mini-kothok/migrations/0005_widget_conversation.sql | the tables | CREATE TABLE message ( .. ); ;; CREATE TABLE handoff ( .. );
+f main mini-kothok/app/main.py | the owner's inbox | async def inbox .. " GROUP BY
+s chat:not_sure_count = not_sure_count >> chat:NOT_SURE_LIMIT = || 1, 2 → limit reached
+t Two times "not sure" in a row. A good answer in between sets the counter back to 0.
+s chat:"ask_contact": >> wid:if (msg.type === "done") || ask_contact = true → the form appears
+t The server decides, the widget only shows the form for name and phone.
+s chat:# Saved after the answer +1 >> sql:CREATE TABLE message ( || outcome = 'not_sure'
+t The conversation is saved after the answer. The customer never waits for it.
+s chat:await _ticket(workspace_id >> sql:CREATE TABLE handoff ( || status = 'open'
+t The customer sends name and phone. Now there is a ticket, and it starts as "open".
+s main:tickets = await >> sql:status text NOT NULL DEFAULT 'open' || open → in_progress → closed
+t The owner's inbox shows the tickets.
+s main:" WHERE m.outcome = 'not_sure' +1 || "Do you deliver to Sylhet?" × 7
+t And the questions without an answer, the most frequent first. Writing this one fact helps seven customers.
+
+@w-39 The price on the website changes (mini-kothok)
+f main mini-kothok/app/main.py | looks again | async def recheck_source .. return {"changed": True} ;; result = await knowledge.approve .. return result
+f wk mini-kothok/app/worker.py | reads again | # Only pending rows .. review_status = 'pending'"
+f know mini-kothok/app/knowledge.py | compares | old = [f["value"] .. changes.append ;; number = await conn.fetchval( .. workspace_id, release, ;; async def live_policy .. release =
+f te mini-kothok/app/testing.py | tests | status = "ready"
+x day what-customers-hear.txt | the same day
+> 10:00  website changes   agent says 60
+> 10:05  found, pending    agent says 60
+> 11:00  owner approves    agent says 60
+> 11:01  tests are green   agent says 60
+> 11:02  owner publishes   agent says 70
+s main:if old_hash == new_hash: +1 || same fingerprint → stop
+t We look at the page again. The same text gives the same fingerprint, and then there is nothing to do.
+s main:"UPDATE source SET body = >> wk:# Only pending rows || new fact: "70 taka", pending
+t The text is new. The worker reads it again, but it never touches approved rows. The old 60 stays.
+s know:changes.append >> day:10:05 || {"name": "Delivery", "old": "60 taka", "new": "70 taka"}
+t The owner sees one clear line instead of a long text: 60 → 70.
+s main:result = await knowledge.approve >> know:number = await conn.fetchval( || version 2, release 2, draft
+t The owner approves. That makes a new version, but not a live one.
+s main:await app.state.queue.enqueue_job("run_tests" >> te:status = "ready" || all critical questions passed → ready
+t All tests run again, not only the one about the price.
+s know:async def live_policy >> day:11:02 || release 1 → release 2
+t Only after the owner publishes, the agent says 70. Until then customers got the old, tested answer.
+
+@w-40 You push. What does CI check?
+f ci k:.github/workflows/backend-ci.yml | runs for each pull request | image: pgvector ;; run: uv sync --frozen ;; run: bash ../docker ;; heads=$( .. if [ ;; run: uv run ruff check ;; uv run mypy app ;; uv run pytest -c
+f role k:docker/db/init/01-roles.sh | the same script as on your laptop | CREATE ROLE app .. NOBYPASSRLS
+f test k:backend/tests/test_rls_isolation.py | the most important test | # 1. Workspace A .. assert rows_b == []
+f db k:backend/app/core/db.py | what it tests | async def tenant_session .. yield session
+s ci:image: pgvector >> role:CREATE ROLE app || a real PostgreSQL, a real weak role
+t CI starts with an empty computer. It gets a real database and makes the same weak role as on your laptop.
+s ci:heads=$( +1 || heads = 2 → stop
+t Two people made a migration at the same time? Then the chain has two ends, and CI says so.
+s ci:run: uv run ruff check || a few seconds
+t The quick checks come first: style, and then types with mypy. A mistake here is found before the slow part starts.
+s ci:uv run pytest -c >> test:# 1. Workspace A || 70% of the lines must be used by tests
+t Then the tests. They also count which lines were used.
+s test:session.add(RlsProbe(id=probe_a_id >> db:async def tenant_session || workspace A writes "secret-a"
+t Prepare: A writes a row. Look at the shape: prepare, act, check.
+s test:rows_b = +1 || B reads → []
+t Act and check: B asks for everything and gets nothing. If somebody breaks RLS one day, this line turns red, and the change cannot be merged.
+
+@w-41 Three attacks, and what stops them (mini-kothok)
+x evil evil-input.txt | what an attacker types
+> title:  x', 'hacked'); DROP TABLE source; --
+> body:   <img src=x onerror="alert('hello')">
+> chat:   opened from https://evil.example
+f main mini-kothok/app/main.py | the API | class SourceIn .. body: str ;; row = await conn.fetchrow( .. workspace_id, body.title ;; # No WHERE on purpose .. rows = ;; # Browsers do not apply CORS .. await websocket.close(1008)
+f page mini-kothok/app/static/index.html | the browser | // textContent, never .. item.textContent
+f know mini-kothok/app/knowledge.py | an exception | for table in ("chunk", "fact"): .. f"UPDATE {table}
+f sql mini-kothok/migrations/0001_workspace_source.sql | the last wall | ALTER TABLE source FORCE .. WITH CHECK
+s evil:title: >> main:" RETURNING id, title, status", +1 || $2 = "x', 'hacked'); DROP TABLE source; --"
+t The title wants to be a command. But command and data travel separately. For the database, $2 is only a strange title.
+s know:f"UPDATE {table} >> know:for table in ("chunk", "fact"): || table is "chunk" or "fact", never user text
+t Here a name is glued into the SQL. It is safe, because it comes from our own fixed list. You must be able to say that for each such line.
+s evil:body: >> page:item.textContent || shown as text, not run as code
+t A text with a trap for the browser. textContent shows the letters and starts nothing. innerHTML would run it.
+s evil:chat: >> main:if websocket.headers.get("origin") +2 || origin = "https://evil.example" → closed
+t Another website tries to open the chat with your cookie. The server looks at the address and closes the door.
+s main:# No WHERE on purpose +1 >> sql:CREATE POLICY own_source || a forgotten WHERE → still only your own rows
+t And if we make a mistake ourselves? The database checks every row again. That is defence in depth: one wall behind the other.
+
+@w-42 The boxes of the big picture, in one file (mini-kothok)
+f comp mini-kothok/compose.yml | all programs |   db: .. image: ;;   redis: .. command: ;;   migrate: .. command: ;;   api: .. REDIS_URL ;; # Same image as api .. command:
+f main mini-kothok/app/main.py | talks to people | @app.post("/sources", status_code=201) .. async def add_source ;; await app.state.queue.enqueue_job("ingest_source" ;; @app.websocket("/ws/widget")
+f wk mini-kothok/app/worker.py | works in silence | functions =
+f te mini-kothok/app/testing.py | the tests | result = await answers.answer
+f chat mini-kothok/app/chat.py | the chat | result = await answers.answer
+f ans mini-kothok/app/answers.py | the heart | async def answer(
+s comp:  api: +1 >> main:@app.post("/sources", status_code=201) || one image, called "api"
+t The api talks to people: the owner's page and the shop's visitors.
+s comp:# Same image as api +4 >> wk:functions = || the same image, another command
+t The worker is the same code with another start command. That is the modular monolith: one codebase, several programs.
+s main:await app.state.queue.enqueue_job("ingest_source" >> comp:  redis: || the slip of paper
+t They do not call each other. Between them is Redis. So a slow job can never make the chat slow.
+s chat:result = await answers.answer >> ans:async def answer( || customers
+t The heart of the system is one function. The chat calls it.
+s te:result = await answers.answer >> ans:async def answer( || tests
+t The tests call exactly the same one. That is why "tested" really means something.
+s comp:  db: +1 || one database: rows, vectors, versions
+t And one place for all data. One backup, one isolation. The price: if it stops, everything stops.
+
+@w-43 From your laptop to a real server (mini-kothok)
+f base mini-kothok/compose.yml | always |   api: .. build: ;; PAGE_ORIGIN: ;; test: ["CMD", "python"
+f lap mini-kothok/compose.override.yml | only on the laptop |   api: .. command:
+f prod mini-kothok/compose.prod.yml | only on the server |   api: .. SECURE_COOKIE ;;   caddy: .. ports: ;; condition: service_healthy
+f cad mini-kothok/deploy/Caddyfile | the door | localhost:8443 { .. }
+f main mini-kothok/app/main.py | the program | @app.get("/health") .. return ;; response.set_cookie( .. secure=os
+s base:  api: >> lap:  api: || docker compose up
+t On your laptop, Compose adds the override file: an open port and reload when you save.
+s base:  api: >> prod:  api: || docker compose -f compose.yml -f compose.prod.yml up
+t On the server you name the files yourself. Then the laptop file stays out: no reload, and no open port for the api.
+s prod:ports: >> cad:localhost:8443 { || only 8443 is open
+t Only Caddy has a port to the outside. Everything else can be reached only from inside.
+s cad:reverse_proxy api:8000 >> base:  api: || https outside → http inside
+t Caddy takes the encrypted request, opens it, and passes it on to the api.
+s prod:SECURE_COOKIE >> main:secure=os.environ.get || secure = True
+t One setting changes the cookie: now the browser sends it only over HTTPS. The code is the same, only the environment is different.
+s prod:condition: service_healthy >> main:@app.get("/health") || healthy → Caddy starts
+t The door opens only when the program behind it says that it is well.
+
+@w-44 A backup is good only after a restore (mini-kothok)
+f back mini-kothok/backup-drill.sh | the drill | file="backups ;; count() { ;; echo "1. Back up" .. db pg_dump ;; echo "2. Restore .. db pg_restore ;; real=$(count mini) ;; [ "$real" = "$copy" ]
+f comp mini-kothok/compose.yml | watches |   db: .. restart: ;; - db-data:/var/lib ;; test: ["CMD", "python" .. retries: ;; test: ["CMD", "arq", "--check"
+f ben mini-kothok/bench.py | measures | fresh = ;; print(f"{name}
+s back:db pg_dump >> comp:- db-data:/var/lib || the real data → one file
+t The database's files live in a volume. pg_dump writes everything from there into one file.
+s back:file="backups || backups/mini-20260101-020000.dump
+t The file has the date in its name, so there are many of them. On a real server it must also go to another computer.
+s back:echo "2. Restore +3 || mini_restored: a second, empty database
+t Now the important part. We build a new database only from the file. The real one is not touched.
+s back:[ "$real" = "$copy" ] >> back:count() { || real = copy → "The backup works."
+t Then we count on both sides. The same numbers: now it is not a hope any more, we know it.
+s comp:test: ["CMD", "arq", "--check" || "running" is not "working"
+t Every day: does each program really do its work? The worker has its own question, because it has no web address.
+s ben:fresh = >> ben:print(f"{name} || p95 today and last week
+t And is it still quick? The same measurement every week shows when something slowly gets worse.
+
+@w-45 Plan for "Are you open now?" (mini-kothok)
+x test test_open_now.py | you write this first
+> def test_open_in_the_middle_of_the_day():
+>     assert is_open("10:00-20:00", time(12, 0)) is True
+>
+> def test_hours_that_nobody_can_read():
+>     assert is_open("when we feel like it", time(12, 0)) is None
+x new open_now.py | your new function
+> def is_open(hours: str, now: time) -> bool | None:
+>     ...  # None = I cannot read this
+f ans mini-kothok/app/answers.py | here it belongs | async def fact_lookup( .. release, ;; # Start all three now .. try: ;; return Answer("fact_hit" ;; return Answer("not_sure"
+f ca mini-kothok/app/cache.py | the trap | TTL_SECONDS = ;; def key( .. return f
+f te mini-kothok/app/testing.py | proves it | def grade( .. return f
+s test:def test_open_in_the_middle +1 >> new:def is_open || now = 12:00, always
+t Start with a test. The time is a parameter, so the test gives the same result in the morning and at night.
+s new:...  # None || None → "not sure"
+t Three possible results: yes, no, and "I cannot read this". The third one is the honest one.
+s ans:async def fact_lookup( >> new:def is_open || "Opening hours" → "10:00-20:00"
+t The hours come from an approved fact with the right release. That gives you isolation and versions for free.
+s ans:# Start all three now || a fourth task, or part of the fact task?
+t Where does your check belong? Look at the race in answers.py and decide. Then measure.
+s ca:TTL_SECONDS = >> ca:def key( || 19:59 "yes" → 20:01 still "yes"?
+t Here is the trap. The key knows the shop, the release and the question, but not the time. Think about it before you save this answer.
+s te:def grade( >> test:def test_open_in_the_middle || expected: "yes" or "no"?
+t The last question is for you: how do you test an answer that depends on the clock?

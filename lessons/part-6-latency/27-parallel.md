@@ -60,6 +60,12 @@ A cache hit throws away an embedding that was already started. We pay a little C
 
 `stream_answer` in [engine.py](../../../kothok/backend/app/modules/answer_engine/engine.py): find the five `create_task` calls. Which two must wait for the embedding? Then find `_cancel_tasks`.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-27 -->
+
 ## Practice: lab `async` 🔴
 
 `first_good`: the first useful result wins, the others are cancelled, and a failure counts as "no answer".

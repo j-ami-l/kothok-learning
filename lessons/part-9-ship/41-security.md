@@ -73,6 +73,12 @@ mini-kothok has an f-string with SQL: `f"UPDATE {table} ..."` in `knowledge.py`.
 
 [architecture §10](../../../kothok/docs/02-architecture/architecture.md) · NFR-S-01 to NFR-S-08 in the [SRS](../../../kothok/docs/01-requirements/srs.md) · [risk register](../../../kothok/docs/risk-register.md)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-41 -->
+
 ## Practice: attack mini-kothok (only mini-kothok!)
 
 - 🟢 Log in as blue-shop, and try to delete a source of red-shop by its id. What status do you get?

@@ -72,6 +72,12 @@ They are separate so a big test run can never make a caller wait.
 - The architecture picture: [architecture.md §4](../../../kothok/docs/02-architecture/architecture.md)
 - What is already in code: search `🧱` in the [syllabus](../../SYLLABUS.md)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-03 -->
+
 ## Practice
 
 - 🟢 Cover the table. Say what F3, F7 and F12 do.

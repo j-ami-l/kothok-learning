@@ -58,6 +58,12 @@ Requirements FR-3.01 to FR-3.04 in the [SRS](../../../kothok/docs/01-requirement
 
 In mini-kothok, [knowledge.py](../../mini-kothok/app/knowledge.py): `extract` finds `name: value` lines, and `review` returns changes, conflicts and missing facts.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-20 -->
+
 ## Practice: lab `facts` and mini step 6
 
 - 🟢 `supported` · 🟡 `find_missing` · 🔴 `find_conflicts`

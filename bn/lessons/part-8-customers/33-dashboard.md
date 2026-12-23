@@ -57,6 +57,12 @@ API-র type কেউ হাতে লেখে না, তাই backend আ�
 
 সম্পূর্ণ প্রোডাক্টে form-এ থাকবে react-hook-form + zod, টেবিলে TanStack Table, আর সার্ভারের তথ্যে TanStack Query ([ADR-0020](../../../../kothok/docs/03-decisions/adr/0020-nextjs-shadcn-next-intl.md))। এগুলো এখনও `package.json`-এ নেই।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-33 -->
+
 ## অনুশীলন: lab `i18n`
 
 - 🟢 `flat_keys` · 🟡 `missing_translations` · 🔴 `shown_list` (polling-এর bug-টা)

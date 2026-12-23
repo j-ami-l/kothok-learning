@@ -48,6 +48,12 @@ Companies publish great scores, for English. Kothok needs to know: who understan
 
 After the choice, F11-4 connects the real providers behind the same interfaces ([lesson 23](../part-5-answers/23-grounded-answers.md)). The rest of the code does not notice.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-29 -->
+
 ## Practice: lab `benchmark`
 
 - 🟢 `contains_answer` · 🟡 `accuracy_by` · 🔴 `got_worse`

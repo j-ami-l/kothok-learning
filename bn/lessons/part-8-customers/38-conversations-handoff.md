@@ -62,6 +62,12 @@ Task F10-1 থেকে F10-3; [SRS](../../../../kothok/docs/01-requirements/srs
 
 mini-kothok-এ: [chat.py](../../../mini-kothok/app/chat.py)-তে `serve`, আর [main.py](../../../mini-kothok/app/main.py)-তে `inbox`।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-38 -->
+
 ## অনুশীলন: lab `handoff` আর mini ধাপ 8
 
 - 🟢 `needs_handoff` · 🟡 `move_ticket` · 🔴 `top_unanswered`

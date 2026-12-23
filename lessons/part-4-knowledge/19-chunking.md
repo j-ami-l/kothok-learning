@@ -48,6 +48,12 @@
 
 A small version: `chunk()` in mini-kothok's [text.py](../../mini-kothok/app/text.py).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-19 -->
+
 ## Practice: lab `chunking`
 
 - 🟢 `sentences` · 🟡 `pack` · 🔴 `chunk_page`

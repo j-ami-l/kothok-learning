@@ -61,6 +61,12 @@ Everything about sources is together, so person A and person B rarely touch the 
 - [config.py](../../../kothok/backend/app/core/config.py) reads environment variables once and checks them. In production it **refuses to start** with the default secret. Failing at start is better than running unsafely.
 - [errors.py](../../../kothok/backend/app/core/errors.py) gives every error one shape, so the frontend needs one way to show them.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-11 -->
+
 ## Practice
 
 In mini-kothok:

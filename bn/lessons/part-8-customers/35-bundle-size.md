@@ -65,6 +65,12 @@ Task F8-3; [SRS](../../../../kothok/docs/01-requirements/srs.md)-এ NFR-P-08 �
 
 mini-kothok-এর [widget.js](../../../mini-kothok/app/static/widget.js) সাধারণ JavaScript: gzip-এর পর প্রায় **1.4 KB**। এতে বোঝা যায় মূল ভাবনাটা কত ছোট।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-35 -->
+
 ## অনুশীলন: lab `bundle`
 
 - 🟢 `gzip_kb` · 🟡 `download_ms` · 🔴 `first_load`

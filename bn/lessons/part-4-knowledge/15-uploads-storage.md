@@ -57,6 +57,12 @@ SeaweedFS কথা বলে **S3**-তে, cloud storage-এর সাধা�
 
 [upload.py](../../../../kothok/backend/app/modules/sources/upload.py) (যাচাই) · [storage.py](../../../../kothok/backend/app/core/storage.py) · [service.py](../../../../kothok/backend/app/modules/sources/service.py)-তে `create_upload_source`
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-15 -->
+
 ## অনুশীলন: lab `uploads`
 
 - 🟢 `size_ok` · 🟡 `real_kind` · 🔴 `storage_key`

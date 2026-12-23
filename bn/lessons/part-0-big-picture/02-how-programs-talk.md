@@ -80,6 +80,12 @@ curl -i http://localhost:8100/sources
 - API-র শুরু: [main.py](../../../../kothok/backend/app/main.py)। সব path শুরু হয় `/api/v1` দিয়ে।
 - সব service-এর তালিকা: [docker-compose.yml](../../../../kothok/docker-compose.yml)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-02 -->
+
 ## অনুশীলন
 
 - 🟢 দুটো কমান্ডই চালান। Status code আর `content-type` খুঁজে বের করুন।

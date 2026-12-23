@@ -58,6 +58,12 @@ PDF পড়তে এক মিনিট লাগতে পারে। ব�
 
 [jobs.py](../../../../kothok/backend/app/modules/sources/jobs.py) · [worker.py](../../../../kothok/backend/app/worker.py) · [queue.py](../../../../kothok/backend/app/core/queue.py)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-16 -->
+
 ## অনুশীলন: lab `jobs` আর mini ধাপ 3
 
 - 🟢 `wait_seconds` · 🟡 `save_chunks` · 🔴 `run_job`

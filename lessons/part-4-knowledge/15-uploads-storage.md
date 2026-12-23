@@ -57,6 +57,12 @@ Small trap: the API reaches storage at `seaweedfs:8333`, but the browser needs `
 
 [upload.py](../../../kothok/backend/app/modules/sources/upload.py) (checks) · [storage.py](../../../kothok/backend/app/core/storage.py) · `create_upload_source` in [service.py](../../../kothok/backend/app/modules/sources/service.py)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-15 -->
+
 ## Practice: lab `uploads`
 
 - 🟢 `size_ok` · 🟡 `real_kind` · 🔴 `storage_key`

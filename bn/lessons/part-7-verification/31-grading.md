@@ -54,6 +54,12 @@ Task F7-1, F7-2। [SRS](../../../../kothok/docs/01-requirements/srs.md)-এ FR-
 
 mini-kothok-এর [testing.py](../../../mini-kothok/app/testing.py)-তে `grade`-এ শুধু বাঁধা যাচাইগুলো আছে।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-31 -->
+
 ## অনুশীলন: lab `grading`
 
 - 🟢 `make_scenarios` · 🟡 `invented_numbers` · 🔴 `grade`

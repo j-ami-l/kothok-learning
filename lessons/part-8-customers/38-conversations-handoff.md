@@ -62,6 +62,12 @@ Tasks F10-1 to F10-3; FR-10.01 to FR-10.07 in the [SRS](../../../kothok/docs/01-
 
 In mini-kothok: `serve` in [chat.py](../../mini-kothok/app/chat.py), and `inbox` in [main.py](../../mini-kothok/app/main.py).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-38 -->
+
 ## Practice: lab `handoff` and mini step 8
 
 - 🟢 `needs_handoff` · 🟡 `move_ticket` · 🔴 `top_unanswered`

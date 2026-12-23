@@ -59,6 +59,12 @@ a, b = await asyncio.gather(get_cache(), search())   # total 15 ms
 - The interfaces that everyone `await`s: [providers/base.py](../../../kothok/backend/app/providers/base.py)
 - The engine starts several tasks at once: [engine.py](../../../kothok/backend/app/modules/answer_engine/engine.py)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-10 -->
+
 ## Practice: lab `async`
 
 - 🟢 `run_together`: three jobs, one wait.

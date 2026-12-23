@@ -58,6 +58,12 @@ Ask a shop about helicopters. Something is still in place 1, with the score 0.01
 
 Query embedding runs **on our own server** with a small model (10 to 30 ms), not over the internet (80 to 200 ms): [ADR-0013](../../../kothok/docs/03-decisions/adr/0013-local-onnx-query-embedding.md).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-22 -->
+
 ## Practice: lab `search` and mini step 4
 
 - 🟢 `similarity` · 🟡 `letter_match` · 🔴 `rrf`

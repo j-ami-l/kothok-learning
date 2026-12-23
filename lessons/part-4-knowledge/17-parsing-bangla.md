@@ -49,6 +49,12 @@ Why not convert it? Converters exist, but they make mistakes in joined letters a
 
 [parsers.py](../../../kothok/backend/app/modules/sources/parsers.py): `normalize_nfc`, `detect_legacy_bangla`, `parse_file` · tests: [test_sources_parsers.py](../../../kothok/backend/tests/test_sources_parsers.py)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-17 -->
+
 ## Practice: lab `bangla`
 
 - 🟢 `same_text` · 🟡 `bangla_number` · 🔴 `looks_like_bijoy`

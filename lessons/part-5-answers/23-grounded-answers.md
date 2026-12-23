@@ -73,6 +73,12 @@ A *Protocol* is a list of what a part must be able to do. The engine knows only 
 
 [engine.py](../../../kothok/backend/app/modules/answer_engine/engine.py) (`stream_answer`, read it from top to bottom) · [prompts/grounded.py](../../../kothok/backend/app/modules/answer_engine/prompts/grounded.py) · [test_grounded_answer_engine.py](../../../kothok/backend/tests/test_grounded_answer_engine.py)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-23 -->
+
 ## Practice: lab `prompt`
 
 - 🟢 `wrap_context` · 🟡 `build_messages` · 🔴 `choose_reply`

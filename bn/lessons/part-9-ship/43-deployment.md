@@ -73,6 +73,12 @@ docker compose -p mini-prod -f compose.yml -f compose.prod.yml down -v
 
 [architecture §11](../../../../kothok/docs/02-architecture/architecture.md): service, সীমা, port, ধারা। Task REL-1। পরিকল্পিত ফাইল `deploy/docker-compose.prod.yml`, `deploy/Caddyfile`, `deploy/livekit.yaml`।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-43 -->
+
 ## অনুশীলন
 
 - 🟢 মহড়াটা করুন। ল্যাপটপ থেকে database-এ পৌঁছানোর চেষ্টা করুন। পারবেন না। কেন?

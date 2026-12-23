@@ -54,6 +54,12 @@ Tasks F7-1, F7-2. Requirements FR-7.01 to FR-7.04 in the [SRS](../../../kothok/d
 
 In mini-kothok, `grade` in [testing.py](../../mini-kothok/app/testing.py) has the fixed checks only.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-31 -->
+
 ## Practice: lab `grading`
 
 - 🟢 `make_scenarios` · 🟡 `invented_numbers` · 🔴 `grade`

@@ -67,6 +67,12 @@
 
 Task F9-1, F9-2; FR-9.01 থেকে FR-9.07; NFR-P-01; [base.py](../../../../kothok/backend/app/providers/base.py)-তে interface `STT` আর `TTS`। বাক্য ধরে voice stream আগে থেকেই আছে [engine.py](../../../../kothok/backend/app/modules/answer_engine/engine.py)-তে (`channel="voice"`)। ধারা: [architecture §7.3](../../../../kothok/docs/02-architecture/architecture.md)।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-36 -->
+
 ## অনুশীলন: lab `voice`
 
 - 🟢 `end_of_turn` · 🟡 `speakable`

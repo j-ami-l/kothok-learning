@@ -63,6 +63,12 @@ A stub can cut it: the task list says F8-1 may start with "a seed version marked
 - [team-lead-guide.md](../../../kothok/docs/00-overview/team-lead-guide.md): what to cut first if time runs out
 - Release steps: weekly tags on `main`, `v1.0` for the demo, `v1.1` for P2 items
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-05 -->
+
 ## Practice: lab `issues`
 
 The file [tasks.json](../../practice/issues/tasks.json) holds the real tasks and dependencies.

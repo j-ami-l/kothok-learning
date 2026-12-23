@@ -79,6 +79,12 @@ Notice the word *first*. Building for a million users today costs time that thre
 
 [architecture.md](../../../kothok/docs/02-architecture/architecture.md) (now you can read all of it) · [all decisions in easy words](../../reference/decisions.md)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-42 -->
+
 ## Practice
 
 - 🟢 Draw the picture from memory. Mark with a colour: which boxes does one chat question touch?

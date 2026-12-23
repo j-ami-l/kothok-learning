@@ -56,6 +56,12 @@ Many small rule files on **one** engine. A fourth vertical means a new pack, not
 
 Story: the rules existed, but nobody passed them to the engine. All tests of the single parts were green. Only a check of the **whole path** showed it (fixed in PR 88). Now the engine refuses to answer without rules.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-25 -->
+
 ## Practice: mini step 6
 
 - 🟢 Read [packs.py](../../mini-kothok/app/packs.py). Log in as `demo-bank`, publish something, and ask: `আমার কার্ড হারিয়ে গেছে`. The model is never asked.

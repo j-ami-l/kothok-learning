@@ -49,6 +49,12 @@ Copy করলে হিজিবিজি আসে। Kothok font-এর ন�
 
 [parsers.py](../../../../kothok/backend/app/modules/sources/parsers.py): `normalize_nfc`, `detect_legacy_bangla`, `parse_file` · test: [test_sources_parsers.py](../../../../kothok/backend/tests/test_sources_parsers.py)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-17 -->
+
 ## অনুশীলন: lab `bangla`
 
 - 🟢 `same_text` · 🟡 `bangla_number` · 🔴 `looks_like_bijoy`

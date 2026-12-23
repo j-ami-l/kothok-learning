@@ -57,6 +57,12 @@ Two repairs in [SourcesManager.tsx](../../../kothok/frontend/src/components/Sour
 
 In the finished product, forms use react-hook-form + zod, tables use TanStack Table, and server data uses TanStack Query ([ADR-0020](../../../kothok/docs/03-decisions/adr/0020-nextjs-shadcn-next-intl.md)). They are not in `package.json` yet.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-33 -->
+
 ## Practice: lab `i18n`
 
 - 🟢 `flat_keys` · 🟡 `missing_translations` · 🔴 `shown_list` (the polling bug)

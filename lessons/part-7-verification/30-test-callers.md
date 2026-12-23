@@ -46,6 +46,12 @@ Tasks F6-1 to F6-4, requirements FR-6.01 to FR-6.08 in the [SRS](../../../kothok
 
 In mini-kothok, `make_scenarios` in [testing.py](../../mini-kothok/app/testing.py). It asks one question per scenario, not a long talk.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-30 -->
+
 ## Practice: mini step 7
 
 - 🟢 Log in as `demo-bank`, add `Hotline: 16000`, approve it, wait two seconds, and open <http://localhost:8100/versions/1/report> (use your version number). Read each scenario.

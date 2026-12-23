@@ -66,6 +66,12 @@ docker compose exec api python -c "import socket; print(socket.gethostbyname('db
 
 শেষেরটা দেখায় যে `db` নামটা ভেতরের একটা ঠিকানা হয়ে যায়।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-08 -->
+
 ## অনুশীলন
 
 - 🟢 `docker compose stop redis` দিয়ে Redis থামান। `/health` চান, তারপর চ্যাট করে দেখুন। কী এখনও চলে? ঠিক করুন: `docker compose start redis`, তারপর `docker compose restart worker`। (ল্যাপটপে worker নিজে থেকে ফেরে না। [পাঠ 44](../part-9-ship/44-operations.md) কারণটা বোঝায়।)

@@ -72,6 +72,12 @@ It also happened while building mini-kothok: the very first source was made befo
 
 The same base file runs on the server. A production file adds Caddy, memory limits and no open database port ([lesson 43](../part-9-ship/43-deployment.md)). LiveKit and `voice-agent` join for voice.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-09 -->
+
 ## Practice
 
 - 🟢 In the real `kothok` folder, run only `docker compose ps`. Match each line to the picture.

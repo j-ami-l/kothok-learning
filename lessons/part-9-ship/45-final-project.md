@@ -54,6 +54,12 @@ def is_open(hours: str, now: time) -> bool | None:   # None = I can't read this
 
 **8. Write a debrief**: what, why, what went wrong, what you would do differently. Commit it.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-45 -->
+
 ## Done when
 
 - [ ] Works in Bangla and English

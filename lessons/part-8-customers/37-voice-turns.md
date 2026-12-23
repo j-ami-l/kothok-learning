@@ -72,6 +72,12 @@ The goal is 10 chats and 3 calls together (NFR-P-07) on 6 shared CPU cores. The 
 
 FR-9.03, FR-9.05, FR-9.06 in the [SRS](../../../kothok/docs/01-requirements/srs.md); risks R-08 and R-19 in the [risk register](../../../kothok/docs/risk-register.md).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-37 -->
+
 ## Practice: lab `voice` 🔴
 
 `next_state`: write the table from the picture as code.

@@ -67,6 +67,12 @@ With a cascade, **everything goes through the same verified Answer Engine** ([AD
 
 Task F9-1, F9-2; FR-9.01 to FR-9.07; NFR-P-01; interfaces `STT` and `TTS` in [base.py](../../../kothok/backend/app/providers/base.py). Voice stream by sentences already exists in [engine.py](../../../kothok/backend/app/modules/answer_engine/engine.py) (`channel="voice"`). Flow: [architecture §7.3](../../../kothok/docs/02-architecture/architecture.md).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-36 -->
+
 ## Practice: lab `voice`
 
 - 🟢 `end_of_turn` · 🟡 `speakable`

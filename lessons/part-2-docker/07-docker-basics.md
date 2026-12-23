@@ -77,6 +77,12 @@ The last command goes *inside* the container. Its files are not your files.
 
 [backend/Dockerfile](../../../kothok/backend/Dockerfile) uses the same order. One backend image runs `api` and `worker`; only the start command differs.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-07 -->
+
 ## Practice
 
 - 🟢 Run the three commands. Which user are you inside? Which folder?

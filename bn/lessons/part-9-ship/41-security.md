@@ -73,6 +73,12 @@ mini-kothok-এ SQL সহ একটা f-string আছে: `knowledge.py`-ত�
 
 [architecture §10](../../../../kothok/docs/02-architecture/architecture.md) · [SRS](../../../../kothok/docs/01-requirements/srs.md)-এ NFR-S-01 থেকে NFR-S-08 · [risk register](../../../../kothok/docs/risk-register.md)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-41 -->
+
 ## অনুশীলন: mini-kothok-কে আক্রমণ করুন (শুধু mini-kothok!)
 
 - 🟢 blue-shop হয়ে লগইন করুন, আর red-shop-এর একটা source তার id দিয়ে মুছতে চেষ্টা করুন। কোন status পান?

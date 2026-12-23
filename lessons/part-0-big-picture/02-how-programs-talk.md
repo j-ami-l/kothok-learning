@@ -80,6 +80,12 @@ Now you should see `401`, because you are not logged in.
 - API start: [main.py](../../../kothok/backend/app/main.py). All paths start with `/api/v1`.
 - Services list: [docker-compose.yml](../../../kothok/docker-compose.yml)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-02 -->
+
 ## Practice
 
 - 🟢 Run both commands. Find the status code and the `content-type`.

@@ -63,6 +63,12 @@ Task-এর একটা গভীরতাও আছে: **Deep** (মূল �
 
 [SRS](../../../../kothok/docs/01-requirements/srs.md) · [task list](../../../../kothok/docs/00-overview/task-list.md) · [সহজ ভাষায় ADR](../../../reference/decisions.md) · [traceability](../../../../kothok/docs/traceability.md) · [feature skill](../../../../kothok/.claude/skills/feature/SKILL.md)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-04 -->
+
 ## অনুশীলন
 
 - 🟢 SRS-এ FR-8.03 খুঁজুন। নিজের সহজ ভাষায় লিখুন।

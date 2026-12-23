@@ -55,6 +55,12 @@ Task F12-1, F12-2; [SRS](../../../../kothok/docs/01-requirements/srs.md)-এ FR-
 
 mini-kothok-এ `PUT /sources/{id}` আবার-crawl-এর অভিনয় করে: [main.py](../../../mini-kothok/app/main.py)-তে `recheck_source`।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-39 -->
+
 ## অনুশীলন: lab `changes` আর mini ধাপ 9
 
 - 🟢 `page_changed` · 🟡 `fact_diff` · 🔴 `next_step`

@@ -66,6 +66,12 @@ Kothok uses **Alembic** ([versions/](../../../kothok/backend/alembic/versions/00
 
 **Rule:** never edit a migration that others already ran. Add a new one.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-12 -->
+
 ## Practice
 
 In mini-kothok:

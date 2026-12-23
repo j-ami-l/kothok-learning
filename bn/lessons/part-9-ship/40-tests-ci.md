@@ -61,6 +61,12 @@ def test_same_question_other_shop_gets_other_key():
 
 [backend-ci.yml](../../../../kothok/.github/workflows/backend-ci.yml) · [frontend-ci.yml](../../../../kothok/.github/workflows/frontend-ci.yml) · [test_rls_isolation.py](../../../../kothok/backend/tests/test_rls_isolation.py) · [test_reranker.py](../../../../kothok/backend/tests/test_reranker.py)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-40 -->
+
 ## অনুশীলন: mini-র test
 
 ```bash

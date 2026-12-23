@@ -73,6 +73,12 @@ docker compose -p mini-prod -f compose.yml -f compose.prod.yml down -v
 
 [architecture §11](../../../kothok/docs/02-architecture/architecture.md): services, limits, ports, flow. Task REL-1. The planned files are `deploy/docker-compose.prod.yml`, `deploy/Caddyfile`, `deploy/livekit.yaml`.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-43 -->
+
 ## Practice
 
 - 🟢 Do the drill. Try to reach the database from your laptop. You can't. Why?

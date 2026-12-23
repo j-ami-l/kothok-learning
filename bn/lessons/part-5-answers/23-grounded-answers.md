@@ -73,6 +73,12 @@ class LLM(Protocol):
 
 [engine.py](../../../../kothok/backend/app/modules/answer_engine/engine.py) (`stream_answer`, ওপর থেকে নিচে পড়ুন) · [prompts/grounded.py](../../../../kothok/backend/app/modules/answer_engine/prompts/grounded.py) · [test_grounded_answer_engine.py](../../../../kothok/backend/tests/test_grounded_answer_engine.py)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-23 -->
+
 ## অনুশীলন: lab `prompt`
 
 - 🟢 `wrap_context` · 🟡 `build_messages` · 🔴 `choose_reply`

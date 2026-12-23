@@ -65,6 +65,12 @@ Task F8-3; NFR-P-08 and NFR-P-09 in the [SRS](../../../kothok/docs/01-requiremen
 
 mini-kothok's [widget.js](../../mini-kothok/app/static/widget.js) is plain JavaScript: about **1.4 KB** gzipped. It shows how small the core idea is.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-35 -->
+
 ## Practice: lab `bundle`
 
 - 🟢 `gzip_kb` · 🟡 `download_ms` · 🔴 `first_load`

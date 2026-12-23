@@ -62,6 +62,12 @@ Simple, but one changed word would copy and re-index thousands of chunks. Two nu
 
 In mini-kothok, `approve()` in [knowledge.py](../../mini-kothok/app/knowledge.py) does all of it in one transaction: raise the release, end old rows, start new rows, create a version.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-21 -->
+
 ## Practice: lab `releases` and mini step 6
 
 - 🟢 `valid_in` · 🟡 `knowledge` · 🔴 `approve_change`

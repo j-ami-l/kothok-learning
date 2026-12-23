@@ -61,6 +61,12 @@ The name says the rule. When it fails, you know what broke before you read the c
 
 [backend-ci.yml](../../../kothok/.github/workflows/backend-ci.yml) · [frontend-ci.yml](../../../kothok/.github/workflows/frontend-ci.yml) · [test_rls_isolation.py](../../../kothok/backend/tests/test_rls_isolation.py) · [test_reranker.py](../../../kothok/backend/tests/test_reranker.py)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-40 -->
+
 ## Practice: mini tests
 
 ```bash

@@ -55,6 +55,12 @@ Tasks F12-1, F12-2; FR-12.01 to FR-12.07 in the [SRS](../../../kothok/docs/01-re
 
 In mini-kothok, `PUT /sources/{id}` plays the re-crawl: `recheck_source` in [main.py](../../mini-kothok/app/main.py).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-39 -->
+
 ## Practice: lab `changes` and mini step 9
 
 - 🟢 `page_changed` · 🟡 `fact_diff` · 🔴 `next_step`

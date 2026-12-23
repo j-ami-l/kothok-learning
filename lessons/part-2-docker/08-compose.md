@@ -66,6 +66,12 @@ docker compose exec api python -c "import socket; print(socket.gethostbyname('db
 
 The last one shows that the name `db` becomes an inner address.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-08 -->
+
 ## Practice
 
 - 🟢 Stop Redis with `docker compose stop redis`. Ask for `/health`, then try the chat. What still works? Repair it: `docker compose start redis`, then `docker compose restart worker`. (On a laptop the worker does not come back by itself. [Lesson 44](../part-9-ship/44-operations.md) explains it.)

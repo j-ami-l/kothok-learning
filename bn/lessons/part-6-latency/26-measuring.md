@@ -62,6 +62,12 @@
 
 [architecture §3 আর §8](../../../../kothok/docs/02-architecture/architecture.md) · মাপার গল্প: [F04 learning note](../../../../kothok/docs/11-learning/F04-answer-engine.md)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-26 -->
+
 ## অনুশীলন: lab `latency`
 
 - 🟢 `percentile` · 🟡 `total_time` · 🔴 `over_budget`

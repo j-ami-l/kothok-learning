@@ -66,6 +66,12 @@
 
 জায়গা তৈরি আছে: [jobs.py](../../../../kothok/backend/app/modules/sources/jobs.py)-তে `crawl_site_job`। ডিজাইন আছে [F02](../../../../kothok/docs/04-design/F02-sources-ingestion.md)-এ। নিয়মগুলো [SRS](../../../../kothok/docs/01-requirements/srs.md)-এর FR-2.02, FR-2.03, FR-2.09 আর NFR-S-04।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-18 -->
+
 ## অনুশীলন: lab `crawler`
 
 - 🟢 `same_site` · 🟡 `safe_address` · 🔴 `follow` (যেসব redirect আপনাকে ঠকাতে চায়)

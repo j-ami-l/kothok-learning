@@ -56,6 +56,12 @@ The reply is `আমি নিশ্চিত নই, আপনাকে এক�
 - Why these three verticals: [ADR-0002](../../../kothok/docs/03-decisions/adr/0002-direct-to-business-three-verticals.md)
 - Rules per vertical in code: [verticals/](../../../kothok/backend/app/verticals/ecommerce.py)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-01 -->
+
 ## Practice
 
 - 🟢 Write three questions a customer would ask a shop you know. Mark each one: can the website answer it?

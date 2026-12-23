@@ -78,6 +78,12 @@ A health check should answer: "can this program do its work?" Docker restarts a 
 
 [architecture §11.7](../../../kothok/docs/02-architecture/architecture.md) · tasks REL-2, REL-3, REL-4 · risks R-15, R-19, R-20 in the [risk register](../../../kothok/docs/risk-register.md)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-44 -->
+
 ## Practice
 
 - 🟢 Run the drill. How big is the file? How long did it take? (`time bash backup-drill.sh`)

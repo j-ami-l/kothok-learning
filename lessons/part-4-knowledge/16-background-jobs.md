@@ -58,6 +58,12 @@ The finished product has separate queues: `ingest`, `extract`, `embed`, `tests`,
 
 [jobs.py](../../../kothok/backend/app/modules/sources/jobs.py) · [worker.py](../../../kothok/backend/app/worker.py) · [queue.py](../../../kothok/backend/app/core/queue.py)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-16 -->
+
 ## Practice: lab `jobs` and mini step 3
 
 - 🟢 `wait_seconds` · 🟡 `save_chunks` · 🔴 `run_job`

@@ -59,6 +59,12 @@ a, b = await asyncio.gather(get_cache(), search())   # total 15 ms
 - যে interface-গুলোকে সবাই `await` করে: [providers/base.py](../../../../kothok/backend/app/providers/base.py)
 - Engine একসাথে কয়েকটা কাজ শুরু করে: [engine.py](../../../../kothok/backend/app/modules/answer_engine/engine.py)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-10 -->
+
 ## অনুশীলন: lab `async`
 
 - 🟢 `run_together`: তিনটা কাজ, একটা অপেক্ষা।

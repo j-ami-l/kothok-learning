@@ -78,6 +78,12 @@ Health check-এর উত্তর দেওয়া উচিত: "এই প
 
 [architecture §11.7](../../../../kothok/docs/02-architecture/architecture.md) · task REL-2, REL-3, REL-4 · [risk register](../../../../kothok/docs/risk-register.md)-এ ঝুঁকি R-15, R-19, R-20
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-44 -->
+
 ## অনুশীলন
 
 - 🟢 মহড়াটা চালান। ফাইল কত বড়? কত সময় লাগল? (`time bash backup-drill.sh`)

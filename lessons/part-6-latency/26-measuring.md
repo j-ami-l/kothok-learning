@@ -62,6 +62,12 @@ That is well under 60 ms, but be honest: the real local embedding will add 10 to
 
 [architecture §3 and §8](../../../kothok/docs/02-architecture/architecture.md) · measuring story: [F04 learning note](../../../kothok/docs/11-learning/F04-answer-engine.md)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-26 -->
+
 ## Practice: lab `latency`
 
 - 🟢 `percentile` · 🟡 `total_time` · 🔴 `over_budget`

@@ -62,6 +62,12 @@ release_from <= R AND (release_to IS NULL OR release_to > R)
 
 mini-kothok-এর [knowledge.py](../../../mini-kothok/app/knowledge.py)-তে `approve()` এক transaction-এ সব করে: release বাড়ায়, পুরোনো সারি শেষ করে, নতুন সারি শুরু করে, একটা version বানায়।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-21 -->
+
 ## অনুশীলন: lab `releases` আর mini ধাপ 6
 
 - 🟢 `valid_in` · 🟡 `knowledge` · 🔴 `approve_change`

@@ -63,6 +63,12 @@ Tasks also have a level: **Deep** (write the key part yourself), **Standard**, *
 
 [SRS](../../../kothok/docs/01-requirements/srs.md) · [task list](../../../kothok/docs/00-overview/task-list.md) · [ADRs in easy words](../../reference/decisions.md) · [traceability](../../../kothok/docs/traceability.md) · [feature skill](../../../kothok/.claude/skills/feature/SKILL.md)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-04 -->
+
 ## Practice
 
 - 🟢 Find FR-8.03 in the SRS. Write it in your own easy words.
