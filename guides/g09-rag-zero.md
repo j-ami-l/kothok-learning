@@ -82,7 +82,7 @@ So Kothok chose RAG ([ADR-0003](../../kothok/docs/03-decisions/adr/0003-rag-not-
 
 - **Approved:** an old page on the website cannot simply become the truth.
 - **Release:** the tests were done with exactly this knowledge ([lesson 21](../lessons/part-4-knowledge/21-approval-releases.md)).
-- **"Not sure" is a good answer.** The model is not even called, so it cannot invent anything.
+- **"Not sure" is a good answer.** The model is not even called, so it cannot invent anything. Today Kothok's code does this only when search finds nothing. The check "is the best piece really about this?" is still an open task ([lesson 22](../lessons/part-5-answers/22-hybrid-search.md)).
 
 **7. Often the model is not needed.** "What does delivery cost?" is one approved value. Reading it takes about 5 ms and is always the same. The model needs 400 ms and may choose other words. So Kothok asks first the cache, then the facts, then RAG ([lesson 28](../lessons/part-6-latency/28-cache-facts-rerank.md)).
 
@@ -97,7 +97,7 @@ So Kothok chose RAG ([ADR-0003](../../kothok/docs/03-decisions/adr/0003-rag-not-
 
 **9. Long context instead of RAG?** Some models can read a whole book in every question. For a tiny shop this may even work. But you pay for the whole book with each question, it is slower, and nobody can say which sentence was used. Search stays useful.
 
-**10. The path in the code.** [engine.py](../../kothok/backend/app/modules/answer_engine/engine.py), function `stream_answer`: cache and facts start together, the question becomes a vector, search, reranker, prompt, stream. At each error the way ends in "not sure", never in a guess.
+**10. The path in the code.** [engine.py](../../kothok/backend/app/modules/answer_engine/engine.py), function `stream_answer`: cache and facts start together, the question becomes a vector, search, reranker, prompt, stream. If a model fails on the way, the customer gets "not sure", never a guess.
 
 ## Follow the code
 
@@ -107,7 +107,7 @@ Watch the lines connect. Press **Play**, or go step by step. Click a box to see 
 
 ## Practice
 
-- 🟢 In mini-kothok, add the three chunks from above as one source, and ask in English and in Bangla. Which source is shown?
+- 🟢 In mini-kothok, add the three chunks from above as one source, and ask "What does delivery inside Dhaka cost?" Which source is shown? Then ask the same in Bangla. You get "not sure"! That is correct for our toy: it compares letters, and Bangla and English share none. A real multilingual model closes this gap ([guide 10](g10-embeddings-pgvector.md)).
 - 🟡 Ask about "helicopters". Then add a source about helicopters and ask again. You did not train anything. What changed?
 - 🔴 Write ten questions a real customer would ask a shop you know. Sort them: fact, search, needs history, needs another system. How many can RAG answer?
 

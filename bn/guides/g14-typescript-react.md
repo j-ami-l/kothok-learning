@@ -1,6 +1,6 @@
 # গাইড 14: শূন্য থেকে TypeScript আর React
 
-**কার জন্য:** আপনি একটু HTML জানেন · **অনুশীলন:** Kothok-এর dashboard
+**কার জন্য:** আপনি একটু HTML জানেন · **অনুশীলন:** state-এর experiment, Kothok-এর dashboard
 
 ## কী
 
@@ -15,6 +15,17 @@ React ছাড়া প্রতিটা বদল হাতে লিখত�
 <!-- viz:g14-state -->
 
 ## ধাপ 1: শূন্য
+
+**আগে JavaScript-এর ছয়টা টুকরো।** প্রতিটা React ফাইলে এগুলো দেখবেন। Python জানলে ডান দিকটা সাহায্য করবে:
+
+| JavaScript | মানে | Python-এ |
+|---|---|---|
+| `const x = 5` | এমন নাম, যাকে আর নতুন মান দেওয়া হয় না | `x = 5` |
+| `(s) => s.id` | নামহীন ছোট একটা function | `lambda s: s.id` |
+| `const { title } = source` | Object থেকে `title` বের করে নাও | `title = source["title"]` |
+| `const [a, b] = pair` | প্রথম আর দ্বিতীয় জিনিসটা নাও | `a, b = pair` |
+| `[...list, x]` | **নতুন** একটা তালিকা: পুরোনোটার সব, তারপর `x` | `[*list, x]` |
+| `list.map((s) => s.id)` | প্রতিটার ওপর কাজ করে নতুন তালিকা পাও | `[s.id for s in list]` |
 
 **1. Component হলো এমন function, যা HTML-এর মতো লেখা (JSX) ফেরত দেয়।**
 
@@ -93,6 +104,12 @@ if (data && version === listVersion.current) setSources(data.items);
 <!-- viz:w-g14 -->
 
 ## অনুশীলন
+
+- 🟢 State নিজের চোখে দেখুন। [ছোট এই পাতায়](../../experiments/react/index.html) React ছাড়াই 20 লাইনে `useState`-এর মূল ভাবনাটা আছে। **Wrong** দুবার চাপুন, তারপর **Right** একবার। কয়বার আঁকা হলো, আর একসাথে তিনটা নতুন লাইন এল কেন?
+
+```bash
+xdg-open experiments/react/index.html
+```
 
 - 🟢 [SourcesManager.tsx](../../../kothok/frontend/src/components/SourcesManager.tsx) খুলুন। প্রতিটা `useState` খুঁজে এক বাক্যে বলুন কোনটা কী মনে রাখে।
 - 🟡 Backend যদি `"paused"` নামে নতুন status যোগ করে, `STATUS_STYLES`-এ কী হয়? কে আপনাকে জানায়, আর কখন?

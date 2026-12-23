@@ -64,10 +64,10 @@ Database-এ যাত্রা একটা, তিনটা নয়।
 
 ## ধাপ 3: গভীর
 
-**7. Reranker দুটো লেখা একসাথে পড়ে।** Embedding প্রশ্ন আর chunk **আলাদা** দেখে। Reranker (একটা *cross-encoder*) জোড়াটা একসাথে পড়ে একটা নম্বর দেয়। অনেক নিখুঁত, আর অনেক ধীর। তাই শুধু সেরা 10টা দেখে।
+**7. Reranker দুটো লেখা একসাথে পড়ে।** Embedding প্রশ্ন আর chunk **আলাদা** দেখে। Reranker (একটা *cross-encoder*) জোড়াটা একসাথে পড়ে একটা নম্বর দেয়। অনেক নিখুঁত, আর অনেক ধীর। তাই সর্বোচ্চ 10টা chunk দেখে, আর Kothok-এর search তাকে দেয় 8টা।
 
 ```
- 20,000 chunks ─► search: quick and rough ─► 8 to 10 ─► reranker: slow and exact ─► the right order
+ 20,000 chunks ─► search: quick and rough ─► the best 8 ─► reranker: slow and exact ─► the right order
 ```
 
 **8. ঘড়ি হাতে reranker।** [rerank.py](../../../kothok/backend/app/modules/answer_engine/rerank.py)-এর বের হওয়ার চারটা পথ:
@@ -111,7 +111,7 @@ Database-এ যাত্রা একটা, তিনটা নয়।
 python3 practice/check.py search
 ```
 
-- 🟡 `lab-db`-তে: `CREATE EXTENSION pg_trgm; SELECT similarity('delivery', 'delivary'), show_trgm('delivery');`
+- 🟡 `lab-db`-তে (`experiments/README.md` দেখে চালু করুন): `CREATE EXTENSION IF NOT EXISTS pg_trgm; SELECT similarity('delivery', 'delivary'), show_trgm('delivery');`
 - 🔴 mini-kothok-এ এমন একটা প্রশ্ন খুঁজুন যার উত্তর শুধু অক্ষর দেয়, আর একটা যার উত্তর শুধু মানে দিত।
 
 ## নিজেকে যাচাই করুন

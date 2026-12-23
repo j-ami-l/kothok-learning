@@ -17,7 +17,7 @@
 | TypeScript | `source.titel` ভুলটা user-এর আগেই ধরে |
 | Tailwind | Component-এর ভেতরেই ছোট শব্দে style, দূরের কোনো CSS ফাইল নয় |
 | next-intl | প্রতিটা লেখা বাংলা **আর** ইংরেজিতে |
-| openapi-fetch | API-র গঠন TypeScript type হিসেবে, মেশিনের বানানো |
+| openapi-typescript + openapi-fetch | প্রথমটা API-র বর্ণনা থেকে TypeScript type বানায়, দ্বিতীয়টা প্রতিটা call-এ সেগুলো ব্যবহার করে |
 
 ## ছবি: API-র জন্য একটাই সত্য
 
@@ -32,7 +32,7 @@ API-র type কেউ হাতে লেখে না, তাই backend আ�
 
 ## ধাপে ধাপে
 
-**1. Server আর client component।** Next.js-এর component সাধারণত সার্ভারে চলে। ওপরে `"use client"` মানে: ব্রাউজারে চলবে, কারণ এতে click আর state আছে। খোলা পাতা সার্ভারের কাজ; dashboard client-এর কাজ।
+**1. Server আর client component।** Next.js-এর component সাধারণত সার্ভারে চলে। ওপরে `"use client"` মানে: এর ব্রাউজার লাগে, কারণ এতে click আর state আছে। প্রথম HTML তবু সার্ভারই আঁকে, তারপর দায়িত্ব নেয় ব্রাউজার ([গাইড 15](../../guides/g15-nextjs.md))। খোলা পাতা সার্ভারের কাজ; dashboard client-এর কাজ।
 
 **2. দুই ভাষা।** ঠিকানাতেই ভাষা থাকে: `/bn/sources`, `/en/sources`। লেখা থাকে message ফাইলে। Component বলে `t("title")`, কখনো `"Sources"` নয়। একটা test দেখে দুই ফাইলে ঠিক একই key আছে কি না। বাংলা অক্ষর লম্বা, তাই নিজের font আর বেশি line height লাগে।
 

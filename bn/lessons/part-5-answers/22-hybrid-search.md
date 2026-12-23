@@ -74,7 +74,7 @@
 python3 practice/check.py search
 ```
 
-mini-kothok-এর embedding একটা **খেলনা**: সে শুধু অক্ষর দেখে। একটা বাংলা লেখা আর একটা ইংরেজি প্রশ্নের score দেখুন:
+mini-kothok-এর embedding একটা **খেলনা**: সে শুধু অক্ষর দেখে। `mini-kothok` চালু রেখে সেই ফোল্ডারে একটা বাংলা লেখা আর একটা ইংরেজি প্রশ্নের score দেখুন:
 
 ```bash
 docker compose exec api python -c "

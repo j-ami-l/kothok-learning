@@ -64,10 +64,10 @@ It is one trip to the database, not three.
 
 ## Level 3: deep
 
-**7. The reranker reads both texts together.** An embedding looks at question and chunk **separately**. A reranker (a *cross-encoder*) reads the pair at once and gives one score. It is much more exact, and much slower. So it looks only at the best 10.
+**7. The reranker reads both texts together.** An embedding looks at question and chunk **separately**. A reranker (a *cross-encoder*) reads the pair at once and gives one score. It is much more exact, and much slower. So it looks at 10 chunks at most. Kothok's search gives it 8.
 
 ```
- 20,000 chunks ─► search: quick and rough ─► 8 to 10 ─► reranker: slow and exact ─► the right order
+ 20,000 chunks ─► search: quick and rough ─► the best 8 ─► reranker: slow and exact ─► the right order
 ```
 
 **8. A reranker with a stopwatch.** [rerank.py](../../kothok/backend/app/modules/answer_engine/rerank.py) has four ways out:
@@ -111,7 +111,7 @@ Watch the lines connect. Press **Play**, or go step by step. Click a box to see 
 python3 practice/check.py search
 ```
 
-- 🟡 In `lab-db`: `CREATE EXTENSION pg_trgm; SELECT similarity('delivery', 'delivary'), show_trgm('delivery');`
+- 🟡 In `lab-db` (start it as in `experiments/README.md`): `CREATE EXTENSION IF NOT EXISTS pg_trgm; SELECT similarity('delivery', 'delivary'), show_trgm('delivery');`
 - 🔴 In mini-kothok, find one question that only the letters answer, and one that only the meaning would answer.
 
 ## Check yourself

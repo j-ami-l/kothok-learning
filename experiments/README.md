@@ -1,12 +1,20 @@
 # Experiments you can run
 
-Small programs that measure real things. They use temporary containers: when you stop them, nothing stays. They need the image `kothok-api`, which Docker made when you first ran `make up` in `kothok/`.
+Small programs that show or measure real things. The FastAPI and database ones use temporary containers: when you stop them, nothing stays. They need the image `kothok-api`, which Docker made when you first ran `make up` in `kothok/`.
 
 ```
  start a container ──► run the measurement ──► stop it ──► nothing is left
 ```
 
 Run everything in this folder (`kothok-learning/experiments`).
+
+## State, the idea of React ([guide 14](../guides/g14-typescript-react.md))
+
+One page, no Docker and no internet. It opens in your browser:
+
+```bash
+xdg-open react/index.html
+```
 
 ## FastAPI ([guides 02 to 04](../guides/g02-fastapi-zero.md))
 

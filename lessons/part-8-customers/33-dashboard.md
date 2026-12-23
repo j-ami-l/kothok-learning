@@ -17,7 +17,7 @@ The **dashboard** is where the owner works: sources, facts, agent, tests, conver
 | TypeScript | Finds `source.titel` before the user does |
 | Tailwind | Styles as short words in the component, no far-away CSS files |
 | next-intl | Every text in Bangla **and** English |
-| openapi-fetch | The API's shapes as TypeScript types, made by a machine |
+| openapi-typescript + openapi-fetch | The first makes TypeScript types from the API's description, the second uses them for every call |
 
 ## Picture: one truth for the API
 
@@ -32,7 +32,7 @@ Nobody writes API types by hand, so backend and frontend cannot drift apart sile
 
 ## Step by step
 
-**1. Server and client components.** By default, a Next.js component runs on the server. `"use client"` at the top means: runs in the browser, because it has clicks and state. The public page is server work; the dashboard is client work.
+**1. Server and client components.** By default, a Next.js component runs on the server. `"use client"` at the top means: it needs the browser, because it has clicks and state. The server still draws its first HTML, then the browser takes over ([guide 15](../../guides/g15-nextjs.md)). The public page is server work; the dashboard is client work.
 
 **2. Two languages.** The address contains the language: `/bn/sources`, `/en/sources`. Texts are in message files. A component says `t("title")` and never `"Sources"`. A test checks that both files have exactly the same keys. Bangla letters are taller, so they need their own font and more line height.
 

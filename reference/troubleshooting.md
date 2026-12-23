@@ -53,7 +53,7 @@ First, always these three:
 | 403 on POST, but GET works | CSRF header missing |
 | CORS error | Frontend address is not in the allowed list. First check if the API itself failed with 500 |
 | WebSocket closes at once, 403 | Origin is not allowed: `127.0.0.1` and `localhost` are different! |
-| WebSocket closes with 4401 | Session not valid |
+| WebSocket is refused (HTTP 403 in the browser; the code says 4401) | Session not valid, or wrong Origin |
 | Microphone does not work | Needs HTTPS or `localhost`, and permission |
 
 ## How to ask for help

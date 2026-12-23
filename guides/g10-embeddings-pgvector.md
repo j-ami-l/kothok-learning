@@ -26,7 +26,7 @@ An **embedding** is a list of numbers that describes the **meaning** of a text. 
 
 Real models use 384, 768 or more numbers, and nobody chose their meaning. The model learned them from many millions of texts.
 
-**2. Near means: the same direction.** *Cosine similarity* compares directions. 1 is the same, 0 has nothing in common.
+**2. Near means: the same direction.** *Cosine similarity* compares directions. 1 is the same direction, 0 has nothing in common, -1 is the opposite direction.
 
 ```python
 def cosine(a, b):
@@ -34,7 +34,7 @@ def cosine(a, b):
     return dot / (length(a) * length(b))
 ```
 
-**3. In SQL.** `<=>` is the cosine **distance**, that is 1 minus the similarity. Small is good:
+**3. In SQL.** `<=>` is the cosine **distance**, that is 1 minus the similarity. 0 is the same, 1 has nothing in common, 2 is the opposite. Small is good:
 
 ```sql
 SELECT content FROM knowledge_chunk
@@ -54,9 +54,11 @@ LIMIT 8;
 
 | Chunks | Exact search |
 |---|---|
-| One shop, 500 to 2000 chunks | 2 to 3 ms |
+| One shop, 500 to 2000 chunks | 1 to 3 ms |
 | All 10,000 | 1.7 ms |
 | All 40,000 | 10 ms |
+
+Why are 10,000 chunks not slower than one shop's 500? Because all these times are tiny. The rows of one shop lie scattered over the whole table and must be collected first, while reading a small table from start to end is very cheap. Do not compare 1 ms with 3 ms: such small numbers change from run to run. Look at the big step: 40,000 chunks need about six times as long as 10,000.
 
 A shop has a few hundred chunks. So exact search is enough, and Kothok plans it up to about 20,000 chunks per workspace ([ADR-0010](../../kothok/docs/03-decisions/adr/0010-postgres-pgvector-trgm-exact-search.md)).
 
@@ -100,7 +102,7 @@ Watch the lines connect. Press **Play**, or go step by step. Click a box to see 
 python3 practice/check.py search
 ```
 
-- 🟡 In the experiment: `docker exec -it lab-db psql -U postgres`, then type `SELECT '[1,0]'::vector <=> '[1,1]'::vector;`. Try other pairs. When is the result 0, 1 and 2?
+- 🟡 Start `lab-db` (`experiments/README.md`), then `docker exec -it lab-db psql -U postgres`. Type `CREATE EXTENSION IF NOT EXISTS vector;` and then `SELECT '[1,0]'::vector <=> '[1,1]'::vector;`. Try other pairs. When is the result 0, 1 and 2?
 - 🔴 Add a line `SET hnsw.ef_search = 200` before the HNSW measurement in `experiments/database/measure.py`. How do hits and time change?
 
 ## Check yourself

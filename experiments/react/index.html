@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State in 20 lines</title>
+<style>body { font: 17px/1.6 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem } button { font: inherit; margin: .3rem .5rem .3rem 0; padding: .3rem .8rem }</style>
+<h1>State in 20 lines</h1>
+<p>This is not React. It is React's main idea, small enough to read.</p>
+<div id="page"></div>
+<p>Drawn <b id="count">0</b> times.</p>
+<button id="wrong">Wrong: sources.push(x)</button>
+<button id="right">Right: a new list</button>
+<script>
+  // ---- the tiny "React" ----
+  const memory = [];
+  let place = 0, drawn = 0;
+
+  function useState(first) {
+    const mine = place++;
+    if (!(mine in memory)) memory[mine] = first;
+    const set = (value) => {
+      if (Object.is(memory[mine], value)) return;  // the same object: nothing to do
+      memory[mine] = value;
+      draw();
+    };
+    return [memory[mine], set];
+  }
+
+  function draw() {
+    place = 0;
+    document.querySelector("#page").innerHTML = SourceList();
+    document.querySelector("#count").textContent = ++drawn;
+  }
+
+  // ---- our component ----
+  function SourceList() {
+    const [sources, setSources] = useState(["Menu"]);
+    document.querySelector("#wrong").onclick = () => { sources.push("Prices"); setSources(sources); };
+    document.querySelector("#right").onclick = () => setSources([...sources, "Prices"]);
+    return `<ul>${sources.map((name) => `<li>${name}</li>`).join("")}</ul>`;
+  }
+
+  draw();
+</script>
+</html>

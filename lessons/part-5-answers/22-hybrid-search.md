@@ -74,7 +74,7 @@ Watch the lines connect. Press **Play**, or go step by step. Click a box to see 
 python3 practice/check.py search
 ```
 
-mini-kothok's embedding is a **toy**: it only sees letters. Find the two scores for a Bangla text and an English question:
+mini-kothok's embedding is a **toy**: it only sees letters. In the folder `mini-kothok`, while it is running, find the two scores for a Bangla text and an English question:
 
 ```bash
 docker compose exec api python -c "

@@ -65,6 +65,9 @@ The whole course was read again as somebody who knows none of the tools.
 | Each tool was explained alone. The jump to mini-kothok was too big | [Guide 19](guides/g19-first-app.md) and `first-app/`: the same app four times, one new tool each time |
 | Guide links stood only at the end of a lesson, after the hard part | 14 lessons say at the top what to read first. Lessons 07, 08, 09, 14 and 24 had no guide link at all |
 | Basic words (port, cookie, client, router, volume...) had no word help | 34 new words in both languages. Terminal basics are in guide 0 |
+| AI search, React and voice pages, second reading: practice tasks that could not work on the toy model, a rate limit whose minute never ends, code 4401 that no browser ever sees, search times without an explanation | Corrected after measuring or running each one |
+| The React guide used JavaScript that nobody had explained, and had nothing to run | Six pieces of JavaScript next to Python, and `experiments/react/` |
+| Voice lessons spoke of frames without saying what sound is | "Sound as numbers" in lesson 36 |
 
 Price: guide 0 must be changed when a page is added, and `first-app/` repeats some code in each step on purpose.
 

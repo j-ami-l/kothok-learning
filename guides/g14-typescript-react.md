@@ -1,6 +1,6 @@
 # Guide 14: TypeScript and React from zero
 
-**For:** you know a little HTML · **Practice:** Kothok's dashboard
+**For:** you know a little HTML · **Practice:** the state experiment, Kothok's dashboard
 
 ## What
 
@@ -15,6 +15,17 @@ Without React you write every change by hand: find this line, change its text, r
 <!-- viz:g14-state -->
 
 ## Level 1: zero
+
+**First, six pieces of JavaScript.** You will see them in every React file. If you know Python, the right side helps:
+
+| JavaScript | Meaning | In Python |
+|---|---|---|
+| `const x = 5` | A name that is not given a new value | `x = 5` |
+| `(s) => s.id` | A small function without a name | `lambda s: s.id` |
+| `const { title } = source` | Take `title` out of an object | `title = source["title"]` |
+| `const [a, b] = pair` | Take the first and the second thing | `a, b = pair` |
+| `[...list, x]` | A **new** list: everything from the old one, then `x` | `[*list, x]` |
+| `list.map((s) => s.id)` | Do something with each thing, get a new list | `[s.id for s in list]` |
 
 **1. A component is a function that returns HTML-like text (JSX).**
 
@@ -93,6 +104,12 @@ Watch the lines connect. Press **Play**, or go step by step. Click a box to see 
 <!-- viz:w-g14 -->
 
 ## Practice
+
+- 🟢 See state with your own eyes. [This small page](../experiments/react/index.html) has the idea of `useState` in 20 lines, without React. Press **Wrong** twice, then **Right** once. How often was it drawn, and why do three new lines appear at once?
+
+```bash
+xdg-open experiments/react/index.html
+```
 
 - 🟢 Open [SourcesManager.tsx](../../kothok/frontend/src/components/SourcesManager.tsx). Find every `useState` and say in one sentence what each remembers.
 - 🟡 In `STATUS_STYLES`, what happens if the backend adds the status `"paused"`? Who tells you, and when?

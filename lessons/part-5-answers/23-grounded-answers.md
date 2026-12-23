@@ -34,7 +34,7 @@ That is [ADR-0003](../../../kothok/docs/03-decisions/adr/0003-rag-not-fine-tunin
 
 **1. No rules, no answer.** If an agent has no vertical rules, the engine refuses to answer. Failing closed, like RLS.
 
-**2. Decide "not sure" in code, before the model.** A prompt that says "please say you don't know" is only a wish. An `if` is a promise.
+**2. Decide "not sure" in code, before the model.** A prompt that says "please say you don't know" is only a wish. An `if` is a promise. In Kothok today this `if` catches "nothing found". The minimum similarity that also catches "found, but about something else" is still to come ([lesson 22](../part-5-answers/22-hybrid-search.md)).
 
 **3. Build the prompt.** The rules, in easy words:
 

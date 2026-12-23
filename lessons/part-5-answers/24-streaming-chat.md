@@ -38,7 +38,7 @@ A model needs maybe 3 seconds for a full answer, but only 0.4 s for the first wo
 
 **3. Check the Origin.** Normal requests have CORS. **WebSockets do not.** Any web page may try to open a socket to our server, and the browser sends cookies along. So the server itself must compare the `Origin` header.
 
-**4. Check the login before accepting.** Kothok closes with code 4401 when the session is not valid. The workspace comes from the session, **never** from a message: a message can lie.
+**4. Check the login before accepting.** When the session is not valid, Kothok's code says `close(4401)`. But the line was never accepted, so the browser sees only a refused connection (HTTP 403), not the number 4401. We tested this. To send your own number you must accept first and close then. The workspace comes from the session, **never** from a message: a message can lie.
 
 **5. Read the settings for each question.** A chat can be open for an hour. If the owner publishes a new version meanwhile, the next question should use it.
 

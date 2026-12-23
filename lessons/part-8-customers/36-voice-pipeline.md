@@ -24,6 +24,20 @@ A customer presses **Call**, speaks Bangla, and hears an answer. Four machines w
 | **WebRTC** | The browser's way to send live sound |
 | **LiveKit** | Open-source server that handles WebRTC for us |
 
+## Sound as numbers
+
+A microphone measures the air pressure many thousand times a second. Each measurement is one number, a *sample*. So sound is a long list of numbers.
+
+| Word | Meaning | Usual size |
+|---|---|---|
+| Sample rate | How many numbers per second | 48,000 in WebRTC, often 16,000 for STT |
+| Frame | A small piece of sound that is handled at once | 20 ms |
+| Raw sound | 16,000 numbers × 2 bytes | 32 KB for each second |
+| Codec (*Opus*) | Packs sound for the journey, a little is lost | about 3 to 6 KB for each second |
+| Jitter | Packets do not arrive evenly | a small waiting buffer hides it |
+
+You need the word *frame* in the lab: VAD says "loud" or "quiet" for each frame. With frames of 20 ms, 300 ms of silence are 15 quiet frames.
+
 ## Why not one model that hears and speaks?
 
 Such models exist and are quick. But:
@@ -42,7 +56,7 @@ With a cascade, **everything goes through the same verified Answer Engine** ([AD
 4. The Answer Engine already starts searching with the interim text.
 5. VAD notices silence. The final text is there. Same meaning? Use the search. Different? Search again.
 6. The LLM writes. As soon as the **first sentence** is complete, TTS speaks it, while the LLM still writes the second one.
-7. The customer hears the start after about 1.2 to 1.4 seconds.
+7. The customer hears the start after about 1.2 to 1.4 seconds. The goal is at most 1.5 s for half of all answers (NFR-P-01). The 400 ms in the picture are the model's first *word*. A whole first sentence takes a little longer, so a short first sentence matters.
 
 ## Overlap is everything
 

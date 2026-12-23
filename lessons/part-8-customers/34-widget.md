@@ -35,7 +35,7 @@ Our code runs inside a page that we do not own. We must not break their page, th
 
 But a **program** (not a browser) can write any Origin. So this check alone is not enough:
 
-**3. Rate limits** in Redis: per connection and per widget. `INCR key` and `EXPIRE 60` is all you need. Why both? One person can open many connections; the widget limit stops that.
+**3. Rate limits** in Redis: per connection and per widget. Count with `INCR key`. When the count is 1, start the clock with `EXPIRE key 60`. Only then: if you start it again at every question, the minute never ends and a busy visitor stays locked out. Why two limits? One person can open many connections; the widget limit stops that.
 
 **4. Before the tenant is known.** The visitor has no login. The narrow door `resolve_widget(public_key)` gives back only the workspace and its allowed domains ([lesson 13](../part-3-backend/13-tenant-isolation.md)).
 
