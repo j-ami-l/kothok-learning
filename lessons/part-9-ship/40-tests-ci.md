@@ -2,6 +2,8 @@
 
 **Feature:** F0-3 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 16: Tests from zero: pytest and Vitest](../../guides/g16-testing.md)
+
 ## What
 
 A **test** is code that checks code. **CI** (*Continuous Integration*) is a computer that runs all checks for every pull request.

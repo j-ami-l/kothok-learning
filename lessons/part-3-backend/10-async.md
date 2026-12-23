@@ -2,6 +2,8 @@
 
 **Feature:** F0-9 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 1: The Python you need for Kothok](../../guides/g01-python.md)
+
 ## What
 
 **Async** code lets one program do other work while it waits.

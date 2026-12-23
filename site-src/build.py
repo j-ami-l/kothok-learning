@@ -31,17 +31,19 @@ TEXT = {
            "full": "Open the full file", "sim": "example file", "levels": {"basic": "basic", "medium": "medium", "deep": "deep"}, "done": "Mark this lesson as finished", "pager": "Next and previous",
            "where": "Lesson {} of 45, {}", "dives": "Deep dives", "guides": "Tool guides: zero to deep", "guide": r"^Guide \d+: ", "ref": "Reference", "start": "Start", "site": "Learn Kothok", "skip": "Skip to the lesson",
            "menu": "Lessons", "search": "Search", "theme": "Light / dark", "theme_l": "Change light or dark colours", "all": "All lessons",
-           "hint": "Try: cache, RLS, bundle", "search_l": "Search all lessons"},
+           "hint": "Try: cache, RLS, bundle", "search_l": "Search all lessons", "road": "The beginner's road", "stage": "stage {}, next is"},
     "bn": {"dir": "bn/", "picture": "## ছবি", "steps": "ধাপে-ধাপে", "step_h": "\n## ধাপে ধাপে", "lesson": r"^পাঠ \d+: ", "deep": r"^গভীরে \d+: ",
            "try": "এখানেই চেষ্টা করুন", "plain": "একই ছবি, লেখা দিয়ে (ইংরেজি)", "script": "এই ছবির জন্য JavaScript লাগে।", "scroll": "ছবি, পাশে সরানো যায়",
            "names": {"know": "জ্ঞান", "cust": "মানুষ", "sys": "আমাদের প্রোগ্রাম", "ai": "AI মডেল", "good": "✓ যাচাই করা, ভালো", "stop": "✕ থামা বা সতর্কতা"},
            "full": "পুরো ফাইল দেখুন", "sim": "উদাহরণ ফাইল", "levels": {"basic": "সহজ", "medium": "মাঝারি", "deep": "গভীর"}, "done": "এই পাঠ শেষ হয়েছে", "pager": "আগের আর পরের",
            "where": "45 পাঠের {} নম্বর, {}", "dives": "আরও গভীরে", "guides": "টুলের গাইড: শূন্য থেকে গভীর", "guide": r"^গাইড \d+: ", "ref": "সহায়ক পাতা (ইংরেজি)", "start": "শুরু", "site": "Kothok শিখুন", "skip": "সরাসরি পাঠে যান",
            "menu": "পাঠ", "search": "খুঁজুন", "theme": "রং", "theme_l": "আলো বা অন্ধকার রং বাছুন", "all": "সব পাঠ",
-           "hint": "যেমন: cache, RLS, bundle", "search_l": "সব পাঠে খুঁজুন"}}
+           "hint": "যেমন: cache, RLS, bundle", "search_l": "সব পাঠে খুঁজুন", "road": "নতুনদের পথ", "stage": "পর্ব {}, এরপর"}}
 PARTS_BN = {"Part 0": "পুরো ছবিটা", "Part 1": "পরিকল্পনা আর Git", "Part 2": "Docker", "Part 3": "Backend", "Part 4": "জ্ঞান ভেতরে যায়",
             "Part 5": "উত্তর বের হয়", "Part 6": "Latency", "Part 7": "যাচাই", "Part 8": "কাস্টমারের কাছে পৌঁছানো", "Part 9": "চালু করা"}
 LANG = "en"
+ROAD_AT = 7  # the part "The road" in guide 0
+ROAD = {}  # language: pages in the order of guide 0, with their stage
 KINDS = {"k": "know", "c": "cust", "s": "sys", "a": "ai", "g": "good", "x": "stop"}
 
 
@@ -704,16 +706,18 @@ def main():
         VISUALS = english if lang == "en" else bangla(english)
         WALKS = walks if lang == "en" else bangla_walks(walks)
         order, GROUPS = plans[lang]
+        ROAD[lang] = road(order)
         index = [make(files, order, i) for i in range(len(order))]
         files[TEXT[lang]["dir"] + "index.html"] = shell(TEXT[lang]["dir"] + "index.html", TEXT[lang]["start"], home(), "home")
-        scripts[TEXT[lang]["dir"] + "search.js"] = (index, glossary())
+        keys = {q.resolve(): k for q, k, _, _ in order}
+        scripts[TEXT[lang]["dir"] + "search.js"] = (index, glossary(), [keys[q] for _, q in ROAD[lang]])
     LANG = "en"
     GROUPS = plans["en"][1]
     for out, (name, body) in CODE.items():
         files[out] = shell(out, name, f'<div class="goback"><a href="@@UP@@index.html">← All lessons</a></div><article class="wide"><p class="where">A file of the project, copied when this website was built</p><h1 class="path">{esc(name)}</h1>{body}</article>', "ref codepage")
     js = lambda x: unicodedata.normalize("NFC", json.dumps(x, ensure_ascii=False).replace("</", "<\\/"))
-    for out, (index, words) in scripts.items():
-        files[out] = f"window.INDEX={js(index)};window.WORDS={js(words)};"
+    for out, (index, words, way) in scripts.items():
+        files[out] = f"window.INDEX={js(index)};window.WORDS={js(words)};window.ROAD={js(list(dict.fromkeys(way)))};"
     for out, text in files.items():
         (OUT / out).parent.mkdir(parents=True, exist_ok=True)
         (OUT / out).write_text(text)
@@ -784,6 +788,28 @@ def plan(names):
     return order, groups
 
 
+def road(order):
+    """The order of guide 0: [(stage, page)]. A page may come twice."""
+    p = ROOT / TEXT[LANG]["dir"] / "guides/g00-road.md"
+    out = []
+    for no, part in enumerate(re.split(r"\n### ", p.read_text().split("\n## ")[ROAD_AT])[1:], 1):
+        out += [(no, (p.parent / u).resolve()) for u in re.findall(r"^\| \[[^\]]+\]\(([^)]+)\)", part, re.M)]
+    if missing := [q.name for q, k, _, _ in order if not k.startswith("r-") and k != "g00" and q.resolve() not in {x for _, x in out}]:
+        problems.append(f"guide 0 ({LANG}) forgets: {', '.join(missing)}")
+    return out
+
+
+def road_line(p, out, titles):
+    """Where the beginner's road goes from this page."""
+    way, x, bits = ROAD[LANG], TEXT[LANG], []
+    for i, (no, q) in enumerate(way):
+        if q == p.resolve() and i + 1 < len(way):
+            n = way[i + 1][1]
+            bits.append(f'{x["stage"].format(no)} <a href="{rel(out, PAGES[titles[n][0]])}">{esc(titles[n][1])}</a>')
+    home_ = f'<a href="{rel(out, x["dir"] + "guides/g00-road.html")}">{x["road"]}</a>'
+    return f'<p class="road">{home_}: {" · ".join(bits)}</p>' if bits else ""
+
+
 def make(files, order, i):
     """Write one page into files, and give back its line for the search."""
     p, key, title, group = order[i]
@@ -818,6 +844,8 @@ def make(files, order, i):
     if not (ref and LANG == "bn"):  # reference pages exist only once, in English
         prev, nxt = order[i - 1] if i else None, order[i + 1] if i + 1 < len(order) else None
         foot = "" if ref else f'<p class="finish"><button class="done" data-key="{key}">{x["done"]}</button></p>'
+        if not ref:
+            foot += road_line(p, out, {q.resolve(): (q, (f"{int(k)}. " if k.isdigit() else "") + t) for q, k, t, _ in order})
         foot += f'<nav class="pager" aria-label="{x["pager"]}">' + (f'<a href="{rel(out, PAGES[prev[0]])}">← {esc(prev[2])}</a>' if prev else "<span></span>") + (f'<a class="next" href="{rel(out, PAGES[nxt[0]])}">{esc(nxt[2])} →</a>' if nxt else "") + "</nav>"
         num = x["where"].format(int(key), group) if key.isdigit() else group
         files[out] = shell(out, title, f'<article><p class="where">{esc(num)}</p><h1>{esc(title)}</h1>{body}{foot}</article>', "ref" if ref else "lesson", key)
@@ -846,26 +874,26 @@ def home():
         q = GUIDE_LINE[LANG] if name == TEXT[LANG]["guides"] else (QUESTIONS_BN if b else QUESTIONS).get(no, "গতি, load, bundle, দলিল আর সংযোগ, আসল মাপ সহ।" if b else "Speed, loading, bundles, documents and connections, with real measurements.")
         stops = "".join(f'<li data-key="{k}"><a href="{rel(here, h)}">{esc(x)}</a></li>' for k, x, h in items)
         lines += f'<section class="part"><h3>{esc(name if name == TEXT[LANG]["guides"] else t or no)}</h3><p>{esc(q)}</p><ol>{stops}</ol></section>'
-    first, guide, speed, lines_ = (rel(here, GROUPS[g][1][n][2]) for g, n in ((0, 0), (11, 1), (10, 0), (10, 5)))
+    first, way, app, lines_ = (rel(here, GROUPS[g][1][n][2]) for g, n in ((0, 0), (11, 0), (11, 19), (10, 5)))
     if b:
         return f"""<div class="hero"><p class="ask-bn">ঢাকার ভিতরে ডেলিভারি চার্জ কত?</p>
 <h1>একটা প্রশ্নের পিছু নিয়ে পুরো Kothok ঘুরে দেখুন</h1>
-<p>কাস্টমার জানতে চায় ঢাকার ভেতরে ডেলিভারির খরচ কত। প্রায় এক সেকেন্ডে সে সত্যি উত্তর পায়, সাথে উৎস। মাঝখানে যা যা ঘটে, এই কোর্স তার সবটা বোঝায়: 45টা পাঠ, টুলের 17টা গাইড (শূন্য থেকে গভীর), 6টা গভীর পাতা, আর ছোট একটা Kothok, যেটা আপনি ভাঙতে আর ঠিক করতে পারেন।</p>
-<p class="go"><a class="btn" id="continue" href="{first}">পাঠ 1 দিয়ে শুরু করুন</a> <a href="{guide}">শূন্য থেকে FastAPI</a> <a href="{speed}">API কত দ্রুত?</a> <a href="{lines_}">সব সংযোগ দেখুন</a></p></div>
+<p>কাস্টমার জানতে চায় ঢাকার ভেতরে ডেলিভারির খরচ কত। প্রায় এক সেকেন্ডে সে সত্যি উত্তর পায়, সাথে উৎস। মাঝখানে যা যা ঘটে, এই কোর্স তার সবটা বোঝায়: 45টা পাঠ, টুলের 19টা গাইড (শূন্য থেকে গভীর), 6টা গভীর পাতা, আর ছোট একটা Kothok, যেটা আপনি ভাঙতে আর ঠিক করতে পারেন।</p>
+<p class="go"><a class="btn" id="continue" href="{first}">পাঠ 1 দিয়ে শুরু করুন</a> <a href="{way}">নতুনদের পথ</a> <a href="{app}">নিজের প্রথম backend বানান</a> <a href="{lines_}">সব সংযোগ দেখুন</a></p></div>
 {viz("home")}
-<h2>পথটা</h2><p class="lead">পথটা তথ্যের সাথে চলে: আগে কীভাবে বানাই, তারপর জ্ঞান ভেতরে যায়, উত্তর বের হয়, দ্রুত হয়, ঠিক বলে প্রমাণিত হয়, আর কাস্টমারের কাছে পৌঁছায়। ওপর থেকে নিচে যান।</p>
+<h2>পথটা</h2><p class="lead">পথটা তথ্যের সাথে চলে: আগে কীভাবে বানাই, তারপর জ্ঞান ভেতরে যায়, উত্তর বের হয়, দ্রুত হয়, ঠিক বলে প্রমাণিত হয়, আর কাস্টমারের কাছে পৌঁছায়। FastAPI, database, Redis বা Docker নতুন লাগে? <a href="{way}">নতুনদের পথ</a> ধরে চলুন: সেখানে টুলের গাইডগুলো পাঠের মাঝে মাঝে, ঠিক ক্রমে বসানো।</p>
 <div class="parts">{lines}</div>"""
     return f"""<div class="hero"><p class="ask-bn" lang="bn">ঢাকার ভিতরে ডেলিভারি চার্জ কত?</p>
 <h1>Follow one question through the whole of Kothok</h1>
-<p>A customer asks what delivery inside Dhaka costs. In about a second they get a true answer with its source. This course explains everything that happens in between: 45 lessons, 17 tool guides from zero to deep, 6 deep dives, and a small Kothok you can break and repair.</p>
-<p class="go"><a class="btn" id="continue" href="{first}">Start with lesson 1</a> <a href="{guide}">FastAPI from zero</a> <a href="{speed}">How fast is the API?</a> <a href="{lines_}">See every connection</a></p></div>
+<p>A customer asks what delivery inside Dhaka costs. In about a second they get a true answer with its source. This course explains everything that happens in between: 45 lessons, 19 tool guides from zero to deep, 6 deep dives, and a small Kothok you can break and repair.</p>
+<p class="go"><a class="btn" id="continue" href="{first}">Start with lesson 1</a> <a href="{way}">The beginner's road</a> <a href="{app}">Build your first backend</a> <a href="{lines_}">See every connection</a></p></div>
 {viz("home")}
-<h2>The route</h2><p class="lead">It follows the data: first how we build, then knowledge goes in, an answer comes out, it gets fast, it is proved right, and it reaches customers. Go from top to bottom.</p>
+<h2>The route</h2><p class="lead">It follows the data: first how we build, then knowledge goes in, an answer comes out, it gets fast, it is proved right, and it reaches customers. New to FastAPI, databases, Redis or Docker? Follow <a href="{way}">the beginner's road</a>: it puts the tool guides between the lessons, in the right order.</p>
 <div class="parts">{lines}</div>"""
 
 
-GUIDE_LINE = {"en": "FastAPI, Pydantic, database, Redis, RAG, search, AI models, React and tests. Each one starts at zero.",
-              "bn": "FastAPI, Pydantic, database, Redis, RAG, search, AI মডেল, React আর test। প্রতিটা শূন্য থেকে শুরু।"}
+GUIDE_LINE = {"en": "Docker, FastAPI, Pydantic, database, Redis, RAG, search, AI models, React and tests. Each one starts at zero.",
+              "bn": "Docker, FastAPI, Pydantic, database, Redis, RAG, search, AI মডেল, React আর test। প্রতিটা শূন্য থেকে শুরু।"}
 QUESTIONS = {"Part 0": "What are we building?", "Part 1": "How does an idea become an issue, then code?",
              "Part 2": "How does it all start with one command?", "Part 3": "How does one request travel safely?",
              "Part 4": "How does a website become approved knowledge?", "Part 5": "How does a question become a true answer?",

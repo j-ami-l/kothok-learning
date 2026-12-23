@@ -2,6 +2,8 @@
 
 **ফিচার:** F0-2 · 🧱 কোড আজই Kothok-এ আছে
 
+**বিষয়টা নতুন? আগে ধাপ 1 আর 2 পড়ুন:** [গাইড 18: Docker, শূন্য থেকে গভীর](../../guides/g18-docker.md)
+
 ## কী
 
 **Docker Compose** একটা ফাইল, `compose.yml`, থেকে অনেকগুলো container একসাথে চালু করে।
@@ -90,3 +92,5 @@ docker compose exec api python -c "import socket; print(socket.gethostbyname('db
 ## সারাংশ
 
 Compose একটা ফাইলেই পুরো সিস্টেম বর্ণনা করে: service, setting, health, ক্রম আর storage। Service-এর নামই ঠিকানা। "তৈরি" কথাটা "চালু"-র চেয়ে বেশি কিছু।
+
+**শূন্য থেকে গভীরে:** [গাইড 18: Docker, শূন্য থেকে গভীর](../../guides/g18-docker.md) · [গাইড 19: চার ধাপে নিজের প্রথম backend](../../guides/g19-first-app.md)

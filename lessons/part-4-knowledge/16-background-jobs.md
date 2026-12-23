@@ -2,6 +2,8 @@
 
 **Feature:** F2-3 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 8: Redis and arq, zero to deep](../../guides/g08-redis-arq.md)
+
 ## What
 
 A **background job** is work done later by another program, the **worker**.

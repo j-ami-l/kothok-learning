@@ -2,6 +2,8 @@
 
 **Feature:** F0-4 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 2: FastAPI from zero](../../guides/g02-fastapi-zero.md)
+
 ## What
 
 The journey of one request through the backend, door by door.

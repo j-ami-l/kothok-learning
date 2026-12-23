@@ -28,7 +28,8 @@ It opens http://localhost:8200. Only your laptop can see it. Stop it with `Ctrl+
 | [PROGRESS.md](PROGRESS.md) | Your checklist. Tick a box when you can *explain* the lesson |
 | `lessons/` | The lessons, simple to deep |
 | `deep-dives/` | Six pages with real measurements: [API speed](deep-dives/d1-how-fast-is-the-api.md) · [many people at once](deep-dives/d2-many-people-at-once.md) · [how a page loads](deep-dives/d3-how-a-page-loads.md) · [bundling](deep-dives/d4-how-bundling-works.md) · [the design documents](deep-dives/d5-how-we-keep-the-design-documents.md) · [every connection](deep-dives/d6-every-connection.md) |
-| `guides/` | 17 guides from zero to deep: Python, FastAPI, Pydantic, PostgreSQL, SQLAlchemy, Redis, RAG, embeddings, search, AI models, React, Next.js, tests. Start with [FastAPI from zero](guides/g02-fastapi-zero.md), or find a topic on [the map](guides/g17-toolbox.md) |
+| `guides/` | 19 guides from zero to deep, and [the beginner's road](guides/g00-road.md) that puts everything in order: Docker, Python, FastAPI, Pydantic, PostgreSQL, SQLAlchemy, Redis, RAG, embeddings, search, AI models, React, Next.js, tests. Start with [FastAPI from zero](guides/g02-fastapi-zero.md), or find a topic on [the map](guides/g17-toolbox.md) |
+| `first-app/` | A tiny backend in four steps: API, then database, then Redis, then a worker. [Guide 19](guides/g19-first-app.md) builds it with you |
 | [experiments/](experiments/README.md) | Two small programs that you start and measure: FastAPI and the database |
 | `bn/` | The same lessons, guides and deep dives in Bangla |
 | `practice/` | Small coding exercises that check themselves |
@@ -39,7 +40,7 @@ It opens http://localhost:8200. Only your laptop can see it. Stop it with `Ctrl+
 
 ## Start now (5 minutes)
 
-1. Read [Lesson 01](lessons/part-0-big-picture/01-what-is-kothok.md).
+1. Open [the beginner's road](guides/g00-road.md). Its first stop is [Lesson 01](lessons/part-0-big-picture/01-what-is-kothok.md).
 2. See your exercises:
 
 ```bash

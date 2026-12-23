@@ -2,6 +2,8 @@
 
 **Feature:** F0-5 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 6: PostgreSQL and SQL, zero to deep](../../guides/g06-postgresql.md)
+
 ## What
 
 **Multi-tenant** means many businesses share one system. A **tenant** is one business, here a *workspace*. **RLS** (Row-Level Security) makes PostgreSQL itself hide other tenants' rows.

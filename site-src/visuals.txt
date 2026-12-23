@@ -1296,3 +1296,58 @@ s sv>ht | Finished HTML comes first. You can read already.
 s sv>js | Only parts with "use client" send JavaScript.
 s js>hy | React connects the buttons with the HTML that is already there.
 s hy>api | Now the page asks the API for the sources, with your cookie.
+
+@g00-road The beginner's road: ten stages
+n a 0 0 c 1 See the whole / lessons 1-3
+n b 1 0 k 2 Four tools / build a small app
+n c 2 0 s 3 Teamwork / issues, Git
+n d 3 0 s 4 Real backend / request to table
+n e 4 0 k 5 Knowledge in / files, chunks, facts
+n f 4 1.2 a 6 Answers out / search, AI model
+n g 3 1.2 s 7 Make it quick / measure first
+n h 2 1.2 g 8 Prove it / tests, score
+n i 1 1.2 c 9 Customers / React, widget, voice
+n j 0 1.2 g 10 Ship it / your own feature
+e a b
+e b c
+e c d
+e d e
+e e f
+e f g
+e g h
+e h i
+e i j
+c The first tour: levels 1 and 2 of each guide
+s +a | First the whole picture: what does Kothok do, and which programs talk to each other?
+s a>b | Then Docker, FastAPI, PostgreSQL and Redis, one by one. At the end you build a small app with all four.
+s b>c | How a team turns an idea into an issue and a commit.
+s c>d | Now the same four tools at full size: Kothok's real backend.
+s d>e | A website becomes clean, approved pieces of knowledge.
+s e>f | A question finds the right piece, and a model makes a sentence from it.
+s f>g | You measure where the time goes, and only then make it quicker.
+s g>h | Pretend customers ask, and a score decides if the agent may go live.
+s h>i | The dashboard, the chat box on a shop's page, and the phone voice.
+s i>j | Server, backups, security. Then you build a feature of your own.
+
+@g19-app One small app grows in four steps
+n you 0 0 c You / curl
+n api 1 0 s API / FastAPI
+n db 2 0 k PostgreSQL / remembers
+n red 1 1.2 k Redis / notepad, job list
+n wk 2 1.2 s Worker / slow work
+e you api
+e api db
+e api red
+e red wk
+e wk db
+c Step 1: only the API
+s you>api | You send a fact. The API keeps it in its own memory. After a restart it is forgotten.
+c Step 2: a memory that stays
+s you>api>db | The API writes the fact into PostgreSQL. Now all containers can be deleted, and the fact stays.
+c Step 3: a quick notepad
+s you>api>red | The API looks at the notepad first. If the answer is there, it is finished.
+s api>db | Only if nothing is there does it ask the database, and then writes a note for 60 seconds.
+c Step 4: someone for the slow work
+s you>api>red | You send a whole page. The API puts a job into the list and answers after 3 milliseconds.
+s red>wk | The worker takes the job when it is free.
+s wk>db | It reads for 3 seconds and saves the facts. You did not wait.

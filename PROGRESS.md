@@ -79,6 +79,7 @@ Tick a box when you can **explain** the lesson in easy words, not only when you 
 
 ## Tool guides
 
+- [ ] 0 [The beginner's road](guides/g00-road.md)
 - [ ] 1 [The Python you need for Kothok](guides/g01-python.md)
 - [ ] 2 [FastAPI from zero](guides/g02-fastapi-zero.md)
 - [ ] 3 [FastAPI the way Kothok uses it](guides/g03-fastapi-in-kothok.md)
@@ -96,3 +97,5 @@ Tick a box when you can **explain** the lesson in easy words, not only when you 
 - [ ] 15 [Next.js, two languages and Tailwind](guides/g15-nextjs.md)
 - [ ] 16 [Tests from zero: pytest and Vitest](guides/g16-testing.md)
 - [ ] 17 [The rest of the toolbox, and the map of everything](guides/g17-toolbox.md)
+- [ ] 18 [Docker, zero to deep](guides/g18-docker.md)
+- [ ] 19 [Build your first backend in four steps](guides/g19-first-app.md)

@@ -82,7 +82,8 @@ A project has many names that nobody explains: uv, ruff, ONNX, structlog. You do
 | Page loading, bundles | [Lesson 35](../lessons/part-8-customers/35-bundle-size.md) | [Deep dive 4](../deep-dives/d4-how-bundling-works.md) |
 | Voice, WebRTC, turns | [Lesson 36](../lessons/part-8-customers/36-voice-pipeline.md) | [Lesson 37](../lessons/part-8-customers/37-voice-turns.md) |
 | Tests and CI | [Lesson 40](../lessons/part-9-ship/40-tests-ci.md) | [Guide 16](g16-testing.md) |
-| Docker and Compose | [Lesson 07](../lessons/part-2-docker/07-docker-basics.md) | [Lesson 09](../lessons/part-2-docker/09-kothok-docker-tour.md) |
+| Docker and Compose | [Lesson 07](../lessons/part-2-docker/07-docker-basics.md) | [Guide 18](g18-docker.md) |
+| API, database, cache and worker together | [Guide 19](g19-first-app.md) | [Lesson 42](../lessons/part-9-ship/42-system-design.md) |
 | Design documents, ADRs | [Lesson 04](../lessons/part-1-planning/04-from-idea-to-issue.md) | [Deep dive 5](../deep-dives/d5-how-we-keep-the-design-documents.md) |
 | System design, all connections | [Lesson 42](../lessons/part-9-ship/42-system-design.md) | [Deep dive 6](../deep-dives/d6-every-connection.md) |
 

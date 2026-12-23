@@ -2,6 +2,8 @@
 
 **ফিচার:** F0-5 · 🧱 কোড আজই Kothok-এ আছে
 
+**বিষয়টা নতুন? আগে ধাপ 1 আর 2 পড়ুন:** [গাইড 6: PostgreSQL আর SQL, শূন্য থেকে গভীর](../../guides/g06-postgresql.md)
+
 ## কী
 
 **Multi-tenant** মানে অনেক ব্যবসা একই সিস্টেম ভাগ করে। **Tenant** হলো একটা ব্যবসা, এখানে একটা *workspace*। **RLS** (Row-Level Security) দিয়ে PostgreSQL নিজেই অন্য tenant-এর সারি লুকিয়ে রাখে।

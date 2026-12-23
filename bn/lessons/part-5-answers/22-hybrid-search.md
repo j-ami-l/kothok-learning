@@ -2,6 +2,8 @@
 
 **ফিচার:** F4-1, F4-2 · 🧱 কোড আজই Kothok-এ আছে
 
+**বিষয়টা নতুন? আগে ধাপ 1 আর 2 পড়ুন:** [গাইড 10: Embedding আর pgvector](../../guides/g10-embeddings-pgvector.md)
+
 ## কী
 
 **Hybrid search** একই সময়ে দুভাবে ঠিক chunk খোঁজে, তারপর দুটো তালিকা জোড়া দেয়।

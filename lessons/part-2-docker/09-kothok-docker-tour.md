@@ -100,6 +100,8 @@ So they always have the same code. The tests in the worker then test exactly the
 
 Kothok's Docker is six services with exact versions, health checks and private ports. When something hangs, follow the data from box to box until you find the box that is missing or not healthy.
 
+**Go deeper, from zero:** [Guide 18: Docker, zero to deep](../../guides/g18-docker.md) · [Guide 19: Build your first backend in four steps](../../guides/g19-first-app.md)
+
 ---
 
 ← [08 Docker Compose](../part-2-docker/08-compose.md) · [Syllabus](../../SYLLABUS.md) · [10 Async: waiting without blocking](../part-3-backend/10-async.md) →

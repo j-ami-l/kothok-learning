@@ -111,12 +111,17 @@ Practice levels: 🟢 basic (follow it) · 🟡 medium (change it) · 🔴 deep 
 | 44 | [Operations: backup, load test, incidents](lessons/part-9-ship/44-operations.md) | REL-2 to REL-4 | 📐 | backup drill |
 | 45 | [Final project](lessons/part-9-ship/45-final-project.md) | all | — | build a feature |
 
+### New here? Take the beginner's road
+
+[Guide 0: The beginner's road](guides/g00-road.md) puts lessons, guides and deep dives into **one** reading order. The tools (Docker, FastAPI, PostgreSQL, Redis) come first, and you build a small app with them in [guide 19](guides/g19-first-app.md). Then you walk through Kothok.
+
 ### Tool guides: zero to deep
 
-Each guide starts at zero with one tool or idea, and ends with how Kothok uses it. You can read them in order, or when a lesson sends you there. Guide 17 has a map of every concept.
+Each guide starts at zero with one tool or idea, and ends with how Kothok uses it. Guide 0 tells you when to read which one. Guide 17 has a map of every concept.
 
 | Guide | Topic | Read it |
 |---|---|---|
+| 0 | [The beginner's road](guides/g00-road.md) | **First** |
 | 1 | [The Python you need for Kothok](guides/g01-python.md) | Before Part 3 |
 | 2 | [FastAPI from zero](guides/g02-fastapi-zero.md) | Lesson 11 |
 | 3 | [FastAPI the way Kothok uses it](guides/g03-fastapi-in-kothok.md) | Lesson 14 |
@@ -134,6 +139,8 @@ Each guide starts at zero with one tool or idea, and ends with how Kothok uses i
 | 15 | [Next.js, two languages and Tailwind](guides/g15-nextjs.md) | Lesson 33 |
 | 16 | [Tests from zero: pytest and Vitest](guides/g16-testing.md) | Lesson 40 |
 | 17 | [The rest of the toolbox, and the map of everything](guides/g17-toolbox.md) | Any time |
+| 18 | [Docker, zero to deep](guides/g18-docker.md) | Before lesson 07 |
+| 19 | [Build your first backend in four steps](guides/g19-first-app.md) | Before Part 3 |
 
 ### Deep dives
 

@@ -82,7 +82,8 @@ Kothok-এর ছোট টুলগুলো, প্রতিটা কয়�
 | পাতা load, bundle | [পাঠ 35](../lessons/part-8-customers/35-bundle-size.md) | [গভীরে 4](../deep-dives/d4-how-bundling-works.md) |
 | Voice, WebRTC, পালা | [পাঠ 36](../lessons/part-8-customers/36-voice-pipeline.md) | [পাঠ 37](../lessons/part-8-customers/37-voice-turns.md) |
 | Test আর CI | [পাঠ 40](../lessons/part-9-ship/40-tests-ci.md) | [গাইড 16](g16-testing.md) |
-| Docker আর Compose | [পাঠ 07](../lessons/part-2-docker/07-docker-basics.md) | [পাঠ 09](../lessons/part-2-docker/09-kothok-docker-tour.md) |
+| Docker আর Compose | [পাঠ 07](../lessons/part-2-docker/07-docker-basics.md) | [গাইড 18](g18-docker.md) |
+| API, database, cache আর worker একসাথে | [গাইড 19](g19-first-app.md) | [পাঠ 42](../lessons/part-9-ship/42-system-design.md) |
 | Design-এর দলিল, ADR | [পাঠ 04](../lessons/part-1-planning/04-from-idea-to-issue.md) | [গভীরে 5](../deep-dives/d5-how-we-keep-the-design-documents.md) |
 | System design, সব সংযোগ | [পাঠ 42](../lessons/part-9-ship/42-system-design.md) | [গভীরে 6](../deep-dives/d6-every-connection.md) |
 

@@ -2,6 +2,8 @@
 
 **Feature:** F11 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 13: Is your RAG good? Measure it](../../guides/g13-rag-quality.md)
+
 ## What
 
 A **benchmark** is a fixed exam. Every candidate model gets the same questions, and we compare marks, speed and price.

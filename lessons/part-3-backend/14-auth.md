@@ -2,6 +2,8 @@
 
 **Feature:** F1 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 3: FastAPI the way Kothok uses it](../../guides/g03-fastapi-in-kothok.md)
+
 ## What
 
 Two different questions:
@@ -104,6 +106,8 @@ It is 403. We know who you are, but this request is not trusted.
 ## Summary
 
 Google proves who you are. We keep a hashed, cancellable session in a protected cookie. Changing requests need a second proof (CSRF), and the server checks the role every time.
+
+**Go deeper, from zero:** [Guide 3: FastAPI the way Kothok uses it](../../guides/g03-fastapi-in-kothok.md)
 
 ---
 

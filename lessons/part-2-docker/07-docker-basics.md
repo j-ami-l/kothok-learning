@@ -2,6 +2,8 @@
 
 **Feature:** F0-2 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 18: Docker, zero to deep](../../guides/g18-docker.md)
+
 ## What
 
 **Docker** packs a program with everything it needs into an **image**. A running image is a **container**.
@@ -103,6 +105,8 @@ It keeps files like `.env` (secrets) and `.venv` (big) out of the image.
 ## Summary
 
 A Dockerfile is a recipe, an image is the result, a container is the running copy. Put things that change rarely at the top, and builds stay fast.
+
+**Go deeper, from zero:** [Guide 18: Docker, zero to deep](../../guides/g18-docker.md)
 
 ---
 

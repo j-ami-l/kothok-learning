@@ -1317,3 +1317,47 @@ s ca:TTL_SECONDS = >> ca:def key( || 19:59 "yes" → 20:01 still "yes"?
 t Here is the trap. The key knows the shop, the release and the question, but not the time. Think about it before you save this answer.
 s te:def grade( >> test:def test_open_in_the_middle || expected: "yes" or "no"?
 t The last question is for you: how do you test an answer that depends on the clock?
+
+@w-g18 From a recipe to an answer in your browser
+f dock first-app/step-1/Dockerfile | the recipe | FROM ghcr.io .. CMD [
+f req first-app/step-1/requirements.txt | the libraries | fastapi .. uvicorn
+f comp first-app/step-1/compose.yml | how to start it | services: .. mem_limit
+f main first-app/step-1/main.py | the program | from fastapi import .. facts: dict ;; @app.get("/facts/{name}") .. return {"name"
+s comp:build: . >> dock:FROM ghcr.io || Docker builds the image, line by line
+t Compose reads "build" and looks for the Dockerfile in the same folder.
+s dock:COPY requirements.txt >> req:fastapi +1 || layer: 44.1 MB, used again until this list changes
+t First only the list of libraries goes in, and they are installed. This is the big layer.
+s dock:COPY . . >> main:app = FastAPI() || layer: 28.7 kB, new after every change
+t Then the code. It is small and changes often, so it comes last.
+s dock:CMD [ >> main:app = FastAPI() || main:app = file main.py, variable app
+t This line runs when a container starts, not while building. Uvicorn loads the program.
+s comp:ports: >> dock:CMD [ || laptop 8400 → container 8000
+t The left number is the door of your laptop. The right number is the door that uvicorn listens on.
+s comp:ports: >> main:@app.get("/facts/{name}") || curl localhost:8400/facts/delivery → 200
+t Now a request travels through the door into the container and reaches your function.
+
+@w-g19 Step 4: the page is read by somebody else
+f comp first-app/step-4/compose.yml | two programs, one image |   api: .. REDIS_URL ;;   worker: .. REDIS_URL
+f main first-app/step-4/main.py | leaves the job, answers quickly | @app.post("/pages" .. return {"job" ;; @app.get("/facts/{name}") .. "from": "database"}
+x red Redis | the job list and the notes
+> arq:queue
+>   job 684b1353...
+>     function: "read_page"
+>     args: ("delivery: 80 taka ...",)
+> fact:delivery = "70 taka"   (60 s)
+f wk first-app/step-4/worker.py | does the slow work | async def read_page .. return len(facts) ;; class WorkerSettings .. redis_settings
+f sql first-app/step-4/tables.sql | the memory that stays | CREATE TABLE fact .. );
+s main:enqueue_job("read_page" >> red:function: "read_page" +1 || 202, after 0.003 s
+t The API writes only the name of a function and the text. Then it answers at once: "waiting".
+s comp:command: ["arq" >> wk:class WorkerSettings || the same image, another command
+t The worker is the same box with another start command. It reads these settings.
+s red:arq:queue >> wk:functions = [read_page] || job 684b1353...
+t The worker finds the job in Redis, and the function by its name.
+s wk:await asyncio.sleep(3) >> main:"from": "redis" || meanwhile: "70 taka", from redis
+t While the worker is busy, the API still answers everybody. For now they hear the old price.
+s wk:INSERT INTO fact +1 >> sql:name text PRIMARY KEY || delivery = "80 taka"
+t All facts of the page go in with one transaction. The name is the key, so a known fact is changed and not doubled.
+s wk:delete(f"fact: >> red:fact:delivery || the old note is gone
+t The worker removes the old note. Without this line, customers would hear 70 for up to a minute.
+s main:value = await app.state.db.fetchval >> sql:value text NOT NULL || "80 taka", from database
+t The next question finds no note, asks the database, and gets the new price.

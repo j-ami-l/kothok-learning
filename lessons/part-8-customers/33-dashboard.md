@@ -2,6 +2,8 @@
 
 **Feature:** F0-6, F0-8 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 14: TypeScript and React from zero](../../guides/g14-typescript-react.md)
+
 ## What
 
 The **dashboard** is where the owner works: sources, facts, agent, tests, conversations. It is built with **Next.js** (a React framework) and **TypeScript** (JavaScript that checks types).

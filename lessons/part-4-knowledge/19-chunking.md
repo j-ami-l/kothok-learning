@@ -2,6 +2,8 @@
 
 **Feature:** F2-5 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 9: RAG from zero](../../guides/g09-rag-zero.md)
+
 ## What
 
 **Chunking** cuts long text into small pieces ("chunks"), each about one thing.

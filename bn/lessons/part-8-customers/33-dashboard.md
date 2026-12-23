@@ -2,6 +2,8 @@
 
 **ফিচার:** F0-6, F0-8 · 🧱 কোড আজই Kothok-এ আছে
 
+**বিষয়টা নতুন? আগে ধাপ 1 আর 2 পড়ুন:** [গাইড 14: শূন্য থেকে TypeScript আর React](../../guides/g14-typescript-react.md)
+
 ## কী
 
 **Dashboard** হলো মালিকের কাজের জায়গা: source, fact, agent, test, conversation। এটা বানানো **Next.js** (React-এর একটা framework) আর **TypeScript** (এমন JavaScript যা type যাচাই করে) দিয়ে।

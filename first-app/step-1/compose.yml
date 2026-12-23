@@ -1,0 +1,7 @@
+name: first-app
+
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8400:8000"]
+    mem_limit: 256m

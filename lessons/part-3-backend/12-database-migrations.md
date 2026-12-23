@@ -2,6 +2,8 @@
 
 **Feature:** F0-3 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 6: PostgreSQL and SQL, zero to deep](../../guides/g06-postgresql.md)
+
 ## What
 
 A **database** keeps data in tables, with rules it enforces itself. A **migration** is a small numbered script that changes the tables.

@@ -76,7 +76,9 @@ function progress() {
     b.classList.toggle("is", is);
     b.textContent = T(is ? "✓ Finished (click to undo)" : "Mark this lesson as finished");
   }
-  const next = $$("#route li[data-key]:not(.done):not([data-key^=r-]) a")[0];
+  // "Continue" follows the beginner's road
+  const key = (window.ROAD ?? []).find(k => !done.includes(k)), next = key && $(`#route li[data-key="${key}"] a`);
+  if (KEY === "g00") $$("article td a").forEach(a => a.classList.toggle("ok", done.includes(a.pathname.split("/").pop().split("-")[0])));
   if ($("#continue") && done.length && next) { $("#continue").href = next.href; $("#continue").textContent = T("Continue: ").trim() + " " + next.textContent; }
 }
 $("button.done")?.addEventListener("click", e => {

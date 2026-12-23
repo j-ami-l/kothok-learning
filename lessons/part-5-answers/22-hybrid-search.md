@@ -2,6 +2,8 @@
 
 **Feature:** F4-1, F4-2 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 10: Embeddings and pgvector](../../guides/g10-embeddings-pgvector.md)
+
 ## What
 
 **Hybrid search** finds the right chunks in two ways at the same time, and then joins the two lists.

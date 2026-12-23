@@ -2,6 +2,8 @@
 
 **Feature:** F0-10, F4-7 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 12: Language models and prompts](../../guides/g12-language-models.md)
+
 ## What
 
 **Streaming** sends the answer word by word, while the model is still writing.
@@ -86,6 +88,8 @@ The model call must be cancelled. Otherwise we pay for words nobody reads.
 ## Summary
 
 Stream because people feel the first word. A WebSocket needs its own Origin and login checks. One bad answer must not end the chat.
+
+**Go deeper, from zero:** [Guide 12: Language models and prompts](../../guides/g12-language-models.md)
 
 ---
 

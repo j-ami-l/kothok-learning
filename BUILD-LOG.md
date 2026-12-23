@@ -50,9 +50,23 @@ Written on 2026-12-23. The history is also in Git: `git log --oneline`.
 
 | Decision | Why | Price |
 |---|---|---|
-| 17 guides next to the lessons | Lessons follow the product. FastAPI, React or RAG were only taught in pieces there: no dependency injection, no thread pool, no ASGI | Some ideas appear twice, once short and once deep. Guide 17 has the map |
+| Guides next to the lessons (17, later 19) | Lessons follow the product. FastAPI, React or RAG were only taught in pieces there: no dependency injection, no thread pool, no ASGI | Some ideas appear twice, once short and once deep. Guide 17 has the map |
 | Two experiments in `experiments/` | You can check the numbers yourself | They need the images of Kothok, and you must stop them afterwards |
 | The vector test uses random numbers | No model has been chosen yet (F11) | This is the hardest case for HNSW. Real texts give better hits. The guide says so |
+
+## The beginner's review
+
+The whole course was read again as somebody who knows none of the tools.
+
+| Found | Repaired |
+|---|---|
+| Lessons and guides were two separate lists. Nobody said when to read which | [Guide 0](guides/g00-road.md): one road in ten stages. Every page shows the next stop. The builder says PROBLEM if a page is missing from it |
+| Docker had only short lessons, while FastAPI, PostgreSQL and Redis had full guides | [Guide 18](guides/g18-docker.md), with numbers measured here |
+| Each tool was explained alone. The jump to mini-kothok was too big | [Guide 19](guides/g19-first-app.md) and `first-app/`: the same app four times, one new tool each time |
+| Guide links stood only at the end of a lesson, after the hard part | 14 lessons say at the top what to read first. Lessons 07, 08, 09, 14 and 24 had no guide link at all |
+| Basic words (port, cookie, client, router, volume...) had no word help | 34 new words in both languages. Terminal basics are in guide 0 |
+
+Price: guide 0 must be changed when a page is added, and `first-app/` repeats some code in each step on purpose.
 
 Measured on 2026-12-23: 100 people who each wait 100 ms need 118 ms with `await`, 331 ms with threads and 10,147 ms with `time.sleep` inside `async def`.
 

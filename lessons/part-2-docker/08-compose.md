@@ -2,6 +2,8 @@
 
 **Feature:** F0-2 · 🧱 the code is in Kothok today
 
+**New to this? First read levels 1 and 2 of:** [Guide 18: Docker, zero to deep](../../guides/g18-docker.md)
+
 ## What
 
 **Docker Compose** starts many containers together from one file, `compose.yml`.
@@ -90,6 +92,8 @@ In production there may be several api copies. Each would try to change the data
 ## Summary
 
 Compose describes the whole system in one file: services, settings, health, order and storage. Service names are addresses. Ready is more than started.
+
+**Go deeper, from zero:** [Guide 18: Docker, zero to deep](../../guides/g18-docker.md) · [Guide 19: Build your first backend in four steps](../../guides/g19-first-app.md)
 
 ---
 
