@@ -25,7 +25,6 @@ files:
       - def percentile .. return sorted
       - "async for chunk in llm.stream(messages): .. first_token_ms = round"
       - "for item in items: .. results.append"
-      - llm = get_providers().llm
       - '"is_fake":'
       - '"dataset_sha256":'
   pr:
@@ -84,7 +83,7 @@ steps:
       - file: run
         line: '"is_fake":'
       - file: run
-        line: llm = get_providers().llm
+        line: '"dataset_sha256":'
     now: FakeLLM → "these numbers say nothing"
     text:
       en: The report says honestly if the model was only a fake. It also keeps a fingerprint of the questions, so that nobody compares two different exams.

@@ -25,7 +25,7 @@ files:
       - _SENTENCE_BREAK =
       - class ChunkDraft .. heading_path
       - _NON_BREAKING_ABBREVS = .. )
-      - def _split_sentences .. return sentences
+      - "split_sentences(text: str) .. return sentences"
       - def current_heading() .. return
       - def add_block .. blocks.append
       - md_match = _MD_HEADING .. push_heading

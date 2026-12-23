@@ -19,6 +19,8 @@ Links to `../kothok` in the Markdown files need the Kothok project **next to** t
 git clone https://github.com/DeadlineDodgers/Kothok.git ../kothok
 ```
 
+If the build says `not found in the file`, Kothok has changed since the lesson was written. The labs and the website online still work.
+
 ## Read it as a website
 
 **On the internet:** https://j-ami-l.github.io/learn-kothok/
