@@ -39,6 +39,9 @@ Written on 2026-12-23. The history is also in Git: `git log --oneline`.
 | Lessons stay Markdown, the website is made from them | One truth, no copy that gets old | Start `learn.py` again after a change |
 | Only Python itself, no Node, no Docker | Starts in a second and is light for the laptop | A small Markdown reader of our own in `site-src/build.py` |
 | Diagrams are written as text in `site-src/visuals.txt` | Git shows what changed, and the builder finds lines that run through a box | You must learn a few short commands (see the top of that file) |
+| Bangla lessons are separate files in `bn/` | Easy to read and to change, also without the website | Two texts to keep the same. The builder stops with PROBLEM if headings, tables, code, links or diagram steps differ. It cannot see if a sentence is old |
+| Technical words, commands and code stay English in Bangla | These are the words you meet in the code | Beginners need the word help (dotted words) |
+| Reference pages, code pages and the text drawings stay English | They are lists and code, looked up while working | Bangla readers land on English pages there |
 | Real numbers for speed and bundles | Measured on 2026-12-23 in temporary containers, which were removed | Your laptop will show other numbers |
 
 ## Checks that were run
@@ -53,6 +56,7 @@ Written on 2026-12-23. The history is also in Git: `git log --oneline`.
 | `bench.py` | Model p50 about 430 ms (400 of it is a planned wait), cache about 4 ms |
 | Widget on another address with hostile CSS | Keeps its own style; a wrong origin gets 403 |
 | Website: every page, button and slider, at 1200 and 375 pixels | No errors, nothing wider than the screen |
+| Bangla website: 51 pages and the start page, at 1200 and 375 pixels | No script errors, all text fits in its box. Found and fixed: the start page was wider than the screen, in both languages |
 | Links | `python3 tools/check_links.py` |
 
 ## Not covered by a running example
@@ -63,4 +67,4 @@ Written on 2026-12-23. The history is also in Git: `git log --oneline`.
 
 ## When Kothok changes
 
-Lessons with 🧱 describe the code of 2026-12-23 (`dev`, commit `78351c9`). When a 📐 feature is built, compare the lesson with the code, correct it, and change the label. That is a good exercise too.
+Lessons with 🧱 describe the code of 2026-12-23 (`dev`, commit `78351c9`). When a 📐 feature is built, compare the lesson with the code, correct it, and change the label. Then change the same file in `bn/`. That is a good exercise too.

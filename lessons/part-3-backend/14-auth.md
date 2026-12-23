@@ -92,7 +92,7 @@ Then attack mini-kothok: log in as red-shop, open the browser's cookie page (F12
 </details>
 <details><summary>401 or 403 for a wrong CSRF token?</summary>
 
-403. We know who you are, but this request is not trusted.
+It is 403. We know who you are, but this request is not trusted.
 </details>
 
 ## Summary

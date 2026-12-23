@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import sys
+import unicodedata
 from pathlib import Path
 from urllib.parse import quote
 
@@ -22,6 +23,25 @@ PICTURE = {"10": "10-race", "13": "13-rls", "19": "19-chunk", "26": "26-budget",
            "32": "32-gates", "35": "35-budget", "37": "37-states"}
 EXTRA = {"07": ["07-layers"], "21": ["21-releases"], "22": ["22-rrf"], "24": ["24-stream"],
          "26": ["26-percentiles"], "28": ["28-cache"]}
+# Everything the builder itself writes on a page, in both languages
+TEXT = {
+    "en": {"dir": "", "picture": "## Picture", "steps": "step-by-step", "step_h": "\n## Step by step", "lesson": r"^Lesson \d+: ", "deep": r"^Deep dive \d+: ",
+           "try": "Try it here", "plain": "The same picture as text", "script": "This picture needs JavaScript.", "scroll": "Diagram, can be scrolled",
+           "names": {"know": "knowledge", "cust": "people", "sys": "our programs", "ai": "AI models", "good": "✓ checked, good", "stop": "✕ stop or warning"},
+           "levels": {"basic": "basic", "medium": "medium", "deep": "deep"}, "done": "Mark this lesson as finished", "pager": "Next and previous",
+           "where": "Lesson {} of 45, {}", "dives": "Deep dives", "ref": "Reference", "start": "Start", "site": "Learn Kothok", "skip": "Skip to the lesson",
+           "menu": "Lessons", "search": "Search", "theme": "Light / dark", "theme_l": "Change light or dark colours", "all": "All lessons",
+           "hint": "Try: cache, RLS, bundle", "search_l": "Search all lessons"},
+    "bn": {"dir": "bn/", "picture": "## ছবি", "steps": "ধাপে-ধাপে", "step_h": "\n## ধাপে ধাপে", "lesson": r"^পাঠ \d+: ", "deep": r"^গভীরে \d+: ",
+           "try": "এখানেই চেষ্টা করুন", "plain": "একই ছবি, লেখা দিয়ে (ইংরেজি)", "script": "এই ছবির জন্য JavaScript লাগে।", "scroll": "ছবি, পাশে সরানো যায়",
+           "names": {"know": "জ্ঞান", "cust": "মানুষ", "sys": "আমাদের প্রোগ্রাম", "ai": "AI মডেল", "good": "✓ যাচাই করা, ভালো", "stop": "✕ থামা বা সতর্কতা"},
+           "levels": {"basic": "সহজ", "medium": "মাঝারি", "deep": "গভীর"}, "done": "এই পাঠ শেষ হয়েছে", "pager": "আগের আর পরের",
+           "where": "45 পাঠের {} নম্বর, {}", "dives": "আরও গভীরে", "ref": "সহায়ক পাতা (ইংরেজি)", "start": "শুরু", "site": "Kothok শিখুন", "skip": "সরাসরি পাঠে যান",
+           "menu": "পাঠ", "search": "খুঁজুন", "theme": "রং", "theme_l": "আলো বা অন্ধকার রং বাছুন", "all": "সব পাঠ",
+           "hint": "যেমন: cache, RLS, bundle", "search_l": "সব পাঠে খুঁজুন"}}
+PARTS_BN = {"Part 0": "পুরো ছবিটা", "Part 1": "পরিকল্পনা আর Git", "Part 2": "Docker", "Part 3": "Backend", "Part 4": "জ্ঞান ভেতরে যায়",
+            "Part 5": "উত্তর বের হয়", "Part 6": "Latency", "Part 7": "যাচাই", "Part 8": "কাস্টমারের কাছে পৌঁছানো", "Part 9": "চালু করা"}
+LANG = "en"
 KINDS = {"k": "know", "c": "cust", "s": "sys", "a": "ai", "g": "good", "x": "stop"}
 
 
@@ -60,6 +80,47 @@ def parse_visuals():
         elif op == "s":
             story(cur)["steps"].append(step(cur, rest, note, no))
     return out
+
+
+def bangla(base):
+    """The same diagrams with the texts of visuals-bn.txt."""
+    out, words, texts, cur = json.loads(json.dumps(base)), {}, {}, None
+    for line in (SRC / "visuals-bn.txt").read_text().splitlines():
+        if line.startswith("= "):
+            a, _, b = line[2:].partition(" | ")
+            words[a.strip()] = b.strip()
+        elif line.startswith("@"):
+            key, title = line[1:].split(" ", 1)
+            cur = texts[key] = {"title": title, "c": [], "s": []}
+        elif line[:2] in ("c ", "s "):
+            cur[line[0]].append(line[2:].strip())
+    unused = set(words)
+    for key, v in out.items():
+        t = texts.get(key, {"title": "", "c": [], "s": []})
+        names, steps = [x for x in v["stories"] if x["name"]], [x for st in v["stories"] for x in st["steps"]]
+        if len(names) != len(t["c"]) or len(steps) != len(t["s"]):
+            problems.append(f"visuals-bn.txt @{key}: {len(t['c'])} stories and {len(t['s'])} steps, but English has {len(names)} and {len(steps)}")
+            continue
+        v["title"] = t["title"]
+        for x, b in zip(names, t["c"]):
+            x["name"] = b
+        for x, b in zip(steps, t["s"]):
+            x["t"] = b
+        for x, f in [(n, f) for n in v["nodes"].values() for f in "ab"] + [(e, "label") for e in v["edges"]]:
+            unused.discard(x[f])
+            x[f] = words.get(x[f], x[f])
+    if unused:
+        problems.append(f"visuals-bn.txt: words not found in English: {sorted(unused)}")
+    return out
+
+
+def wide(t, px):
+    """About how wide a text is. Bangla signs above and below a letter need no room."""
+    n = 0
+    for c in t:
+        kind = unicodedata.category(c)
+        n += 1 if c < "\u0980" or c > "\u09ff" else 0 if kind == "Mn" else 0.5 if kind == "Mc" else 1.15
+    return n * px
 
 
 def story(v):
@@ -108,11 +169,11 @@ def rounded(pts, r=10):
 
 def draw_flow(v):
     N, E = v["nodes"], v["edges"]
-    gap = max([56] + [len(e["label"]) * 6.6 + 22 for e in E if e["label"] and e["route"] not in ("up", "down")])
+    gap = max([56] + [wide(e["label"], 6.6) + 22 for e in E if e["label"] and e["route"] not in ("up", "down")])
     pitch, m = W + gap, 34 if any(e["route"] in ("up", "down") for e in E) else 16
     for n in N.values():
         n["x"], n["y"] = 16 + n["c"] * pitch, m + n["r"] * ROW
-        if len(n["a"]) * 7.9 > W - 10 or len(n["b"]) * 6.3 > W - 10:
+        if wide(n["a"], 7.9) > W - 10 or wide(n["b"], 6.3) > W - 10:
             problems.append(f"@{v['id']}: text too long: {n['a']} / {n['b']}")
     # which side does each line use
     for e in E:
@@ -203,7 +264,7 @@ def draw_flow(v):
         if e["label"]:
             p, q = max(zip(pts, pts[1:]), key=lambda z: abs(z[0][0] - z[1][0]) + abs(z[0][1] - z[1][1]))
             lx, ly = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
-            w = len(e["label"]) * 6.6
+            w = wide(e["label"], 6.6)
             box = (lx - w / 2, ly - 8, lx + w / 2, ly + 8)
             for nid, n in N.items():
                 if box[2] > n["x"] and box[0] < n["x"] + W and box[3] > n["y"] and box[1] < n["y"] + H:
@@ -245,7 +306,8 @@ def draw_seq(v):
     for nid, n in N.items():
         parts.append(f'<g class="node k-{n["k"]}" data-n="{nid}" transform="translate({n["x"] - 82} 6)">'
                      f'<rect width="164" height="44" rx="9"/><text x="82" y="27">{esc(n["a"])}</text></g>')
-    return svg("".join(parts), 200 + gap * (len(N) - 1), h, v["title"])
+    last = max([wide(e["label"], 6.6) - 50 for e in E if e["a"] == e["b"] == list(N)[-1]] + [0])  # room for a label at the right edge
+    return svg("".join(parts), 200 + max(last, 0) + gap * (len(N) - 1), h, v["title"])
 
 
 def svg(inner, w, h, title):
@@ -255,23 +317,23 @@ def svg(inner, w, h, title):
 
 
 def viz(key, plain=""):
-    text = f'<details class="plain"><summary>The same picture as text</summary>{plain}</details>' if plain else ""
+    text = f'<details class="plain"><summary>{TEXT[LANG]["plain"]}</summary>{plain}</details>' if plain else ""
     if key in VISUALS:
         v = VISUALS[key]
         pic = (draw_seq if v["seq"] else draw_flow)(json.loads(json.dumps(v)))
         pic = pic.replace('id="ah"', f'id="ah-{key}"').replace("url(#ah)", f"url(#ah-{key})")
         pic = re.sub(r'id="E(\d+)"', r'data-e="\1"', pic)
         kinds = {n["k"] for n in v["nodes"].values()}
-        names = {"know": "knowledge", "cust": "people", "sys": "our programs", "ai": "AI models", "good": "✓ checked, good", "stop": "✕ stop or warning"}
+        names = TEXT[LANG]["names"]
         legend = "".join(f'<span class="k-{k}">{names[k]}</span>' for k in names if k in kinds)
         data = json.dumps(v["stories"], ensure_ascii=False).replace("<", "\\u003c")
         return (f'<figure class="viz flow" id="v-{key}"><figcaption>{esc(v["title"])}</figcaption>'
-                f'<div class="scroll" tabindex="0" aria-label="Diagram, can be scrolled">{pic}</div><div class="legend">{legend}</div>'
+                f'<div class="scroll" tabindex="0" aria-label="{TEXT[LANG]["scroll"]}">{pic}</div><div class="legend">{legend}</div>'
                 f'<script type="application/json">{data}</script>{text}</figure>')
     if key not in WIDGETS:
         problems.append(f"no visual called {key}")
     used.add(key)
-    return f'<figure class="viz widget" data-viz="{key}"><noscript>This picture needs JavaScript.</noscript>{text}</figure>'
+    return f'<figure class="viz widget" data-viz="{key}"><noscript>{TEXT[LANG]["script"]}</noscript>{text}</figure>'
 
 
 # ---------- small Markdown reader ----------
@@ -295,7 +357,7 @@ def color(code, lang):
 
 
 def slug(t):
-    return re.sub(r"[^\w]+", "-", re.sub(r"<[^>]+>|`", "", t).lower()).strip("-")
+    return re.sub(r"[^\w\u0980-\u09ff]+", "-", re.sub(r"<[^>]+>|`", "", t).lower()).strip("-")
 
 
 class Page:
@@ -428,7 +490,7 @@ class Page:
             inner = self.blocks([x[cut:] for x in body]) if body else ""
             t = it[0]
             lvl = {"🟢": "basic", "🟡": "medium", "🔴": "deep"}.get(t[:1])
-            li = f'<li class="lvl {lvl}"><b class="tag">{lvl}</b> {self.inline(t[1:].strip())}{inner}</li>' if lvl else f"<li>{self.inline(t)}{inner}</li>"
+            li = f'<li class="lvl {lvl}"><b class="tag">{TEXT[LANG]["levels"][lvl]}</b> {self.inline(t[1:].strip())}{inner}</li>' if lvl else f"<li>{self.inline(t)}{inner}</li>"
             out += li
         tag = "ol" if num else "ul"
         return f"<{tag}>{out}</{tag}>", i
@@ -461,16 +523,21 @@ def code_page(target):
 
 
 def shell(out, title, body, cls="", active=""):
-    up = "../" * (len(Path(out).parts) - 1)
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(re.sub('<[^>]+>', '', title))} · Learn Kothok</title><link rel="stylesheet" href="{up}style.css">
+    up, x = "../" * (len(Path(out).parts) - 1), TEXT[LANG]
+    # The same page in the other language, or that language's start page
+    other = "en" if LANG == "bn" else "bn"
+    twin = (out[3:] if LANG == "bn" else "bn/" + out) if cls in ("lesson", "home") else "bn/index.html"
+    switch = f'<a class="lang" href="{up}{quote(twin)}" lang="{other}" hreflang="{other}">{"English" if other == "en" else "বাংলা"}</a>'
+    words = f'<script src="{up}bn.js" defer></script>' if LANG == "bn" else ""
+    return f"""<!doctype html><html lang="{LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(re.sub('<[^>]+>', '', title))} · {x["site"]}</title><link rel="stylesheet" href="{up}style.css">
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head>
-<body class="{cls}" data-up="{up}" data-page="{active}"><a class="skip" href="#main">Skip to the lesson</a>
-<header class="top"><button id="menu" aria-expanded="false" aria-controls="route">Lessons</button><a class="brand" href="{up}index.html"><b lang="bn">কথক</b> Learn Kothok</a>
-<button id="find">Search <kbd>/</kbd></button><button id="theme" aria-label="Change light or dark colours">Light / dark</button></header>
-<nav id="route" aria-label="All lessons">{nav(up, active)}</nav><main id="main">{body}</main>
-<dialog id="search"><input type="search" placeholder="Try: cache, RLS, bundle" aria-label="Search all lessons"><ul></ul></dialog>
-<script src="{up}search.js" defer></script><script src="{up}app.js" defer></script><script src="{up}widgets.js" defer></script></body></html>"""
+<body class="{cls}" data-up="{up}" data-page="{active}"><a class="skip" href="#main">{x["skip"]}</a>
+<header class="top"><button id="menu" aria-expanded="false" aria-controls="route">{x["menu"]}</button><a class="brand" href="{up}{x["dir"]}index.html"><b lang="bn">কথক</b> {x["site"]}</a>
+{switch}<button id="find">{x["search"]} <kbd>/</kbd></button><button id="theme" aria-label="{x["theme_l"]}">{x["theme"]}</button></header>
+<nav id="route" aria-label="{x["all"]}">{nav(up, active)}</nav><main id="main">{body}</main>
+<dialog id="search"><input type="search" placeholder="{x["hint"]}" aria-label="{x["search_l"]}"><ul></ul></dialog>
+<script src="{up}{x["dir"]}search.js" defer></script>{words}<script src="{up}app.js" defer></script><script src="{up}widgets.js" defer></script></body></html>"""
 
 
 def nav(up, active):
@@ -489,29 +556,89 @@ def title_of(p):
 
 
 def main():
-    global VISUALS, WIDGETS, PAGES, GROUPS, CODE, used
-    CODE, used, PAGES, GROUPS = {}, set(), {}, []
-    VISUALS = parse_visuals()
+    global VISUALS, WIDGETS, PAGES, GROUPS, CODE, LANG, used
+    CODE, used, PAGES = {}, set(), {}
+    english = parse_visuals()
     WIDGETS = set(re.findall(r'^W\["([\w-]+)"\]', (SRC / "widgets.js").read_text(), re.M))
-    order = []
-    syllabus = (ROOT / "SYLLABUS.md").read_text()
-    names = re.findall(r"\*\*(Part \d: [^*]+)\*\*", syllabus)
-    for n, folder in enumerate(sorted((ROOT / "lessons").iterdir())):
-        items = []
+    names = re.findall(r"\*\*(Part \d: [^*]+)\*\*", (ROOT / "SYLLABUS.md").read_text())
+    same_files()
+    # First know every page, so that all links can be found
+    plans = {}
+    for lang in ("en", "bn"):
+        LANG = lang
+        plans[lang] = plan(names)
+    PAGES[ROOT / "README.md"] = "index.html"
+    shutil.rmtree(OUT, ignore_errors=True)
+    files, scripts = {}, {}
+    for lang in ("en", "bn"):
+        LANG = lang
+        VISUALS = english if lang == "en" else bangla(english)
+        order, GROUPS = plans[lang]
+        index = [make(files, order, i) for i in range(len(order))]
+        files[TEXT[lang]["dir"] + "index.html"] = shell(TEXT[lang]["dir"] + "index.html", TEXT[lang]["start"], home(), "home")
+        scripts[TEXT[lang]["dir"] + "search.js"] = (index, glossary())
+    LANG = "en"
+    GROUPS = plans["en"][1]
+    for out, (name, body) in CODE.items():
+        files[out] = shell(out, name, f'<article class="wide"><p class="where">A file of the project, copied when this website was built</p><h1 class="path">{esc(name)}</h1>{body}</article>', "ref codepage")
+    js = lambda x: unicodedata.normalize("NFC", json.dumps(x, ensure_ascii=False).replace("</", "<\\/"))
+    for out, (index, words) in scripts.items():
+        files[out] = f"window.INDEX={js(index)};window.WORDS={js(words)};"
+    for out, text in files.items():
+        (OUT / out).parent.mkdir(parents=True, exist_ok=True)
+        (OUT / out).write_text(text)
+    for f in ("style.css", "app.js", "widgets.js", "bn.js"):
+        shutil.copy(SRC / f, OUT / f)
+    shutil.copytree(SRC / "fonts", OUT / "fonts")
+    if missing := WIDGETS - used:
+        problems.append(f"widgets never shown: {missing}")
+    for x in dict.fromkeys(problems):
+        print("PROBLEM", x)
+    print(f"{len(files) - len(scripts)} pages in 2 languages, {len(english)} animated diagrams, {len(WIDGETS)} interactive pictures → {OUT}")
+    return 1 if problems else 0
+
+
+def same_files():
+    """Every lesson must have a Bangla twin with the same parts, code and links."""
+    def shape(p):
+        t = re.split(r"\n---\n+(?=←|\[Syllabus\])", p.read_text())[0]  # the website makes its own next/back links
+        code = re.findall(r"^( *```.*?^ *```)", t, re.S | re.M)
+        t = re.sub(r"^ *```.*?^ *```", "", t, flags=re.S | re.M)
+        links = [Path(u.split("#")[0]).name for u in re.findall(r"\]\(([^)\s]+)\)", t)]
+        return {"headings": len(re.findall(r"^#+ ", t, re.M)), "table rows": len(re.findall(r"^\|", t, re.M)), "questions": t.count("<details>"),
+                "steps": len(re.findall(r"^\*\*\d+\. ", t, re.M)), "pictures": re.findall(r"<!-- viz:\S+", t), "code blocks": sorted(code), "links": sorted(links)}
+
+    for folder in ("lessons", "deep-dives"):
+        en, bn = ({p.relative_to(base): p for p in (base / folder).rglob("*.md")} for base in (ROOT, ROOT / "bn"))
+        for k in sorted(en.keys() ^ bn.keys()):
+            problems.append(f"{k}: exists in only one language")
+        for k in sorted(en.keys() & bn.keys()):
+            a, b = shape(en[k]), shape(bn[k])
+            bad = [x for x in a if a[x] != b[x]]
+            if bad:
+                problems.append(f"bn/{k}: not the same as English: {', '.join(bad)}")
+
+
+def plan(names):
+    """All pages of one language, in reading order, and the menu."""
+    x, order, groups = TEXT[LANG], [], []
+    base = ROOT / x["dir"]
+    for n, folder in enumerate(sorted((base / "lessons").iterdir())):
+        no = names[n].split(":")[0]
+        name, items = names[n] if LANG == "en" else f"{no}: {PARTS_BN[no]}", []
         for p in sorted(folder.glob("*.md")):
-            key = p.name[:2]
-            title = re.sub(r"^Lesson \d+: ", "", title_of(p))
-            items.append((key, title, f"lessons/{p.stem}.html"))
+            title = re.sub(x["lesson"], "", title_of(p))
+            items.append((p.name[:2], title, f"{x['dir']}lessons/{p.stem}.html"))
             PAGES[p] = items[-1][2]
-            order.append((p, key, title, names[n]))
-        GROUPS.append((names[n], items))
+            order.append((p, p.name[:2], title, name))
+        groups.append((name, items))
     items = []
-    for p in sorted((ROOT / "deep-dives").glob("*.md")):
-        title = re.sub(r"^Deep dive \d+: ", "", title_of(p))
-        items.append((p.name[:2], title, f"deep/{p.stem}.html"))
+    for p in sorted((base / "deep-dives").glob("*.md")):
+        title = re.sub(x["deep"], "", title_of(p))
+        items.append((p.name[:2], title, f"{x['dir']}deep/{p.stem}.html"))
         PAGES[p] = items[-1][2]
-        order.append((p, p.name[:2], title, "Deep dives"))
-    GROUPS.append(("Deep dives", items))
+        order.append((p, p.name[:2], title, x["dives"]))
+    groups.append((x["dives"], items))
     items = []
     for f in ["reference/glossary.md", "reference/commands.md", "reference/decisions.md", "reference/dependencies.md",
               "reference/troubleshooting.md", "mini-kothok/README.md", "SYLLABUS.md", "PROGRESS.md", "BUILD-LOG.md"]:
@@ -519,80 +646,86 @@ def main():
         key = "r-" + (p.stem if p.stem != "README" else "mini").lower()
         items.append((key, title_of(p), f"reference/{key[2:]}.html"))
         PAGES[p] = items[-1][2]
-        order.append((p, key, title_of(p), "Reference"))
-    GROUPS.append(("Reference", items))
-    PAGES[ROOT / "README.md"] = "index.html"
+        order.append((p, key, title_of(p), x["ref"]))
+    groups.append((x["ref"], items))
+    return order, groups
 
-    shutil.rmtree(OUT, ignore_errors=True)
-    index, files = [], {}
-    for i, (p, key, title, group) in enumerate(order):
-        out = PAGES[p]
-        page, text = Page(p, out), p.read_text().split("\n", 1)[1]
-        ref = key.startswith("r-")
-        if not ref:
-            text = re.split(r"\n---\n+(?=←)", text)[0]
-        if key.isdigit():
-            pic = PICTURE.get(key, key)
-            at = text.find("## Picture")
-            if at < 0:
-                text = text.replace("\n## Step by step", f"\n## Picture\n\n<!-- viz:{pic} -->\n\n## Step by step", 1)
-                body = page.blocks(text.split("\n"))
-            else:
-                body = page.blocks(text[:at].split("\n"))
-                page.pic = pic
-                body += page.blocks(text[at:].split("\n"))
-                if page.pic:
-                    problems.append(f"{p.name}: picture was not used")
-            for x in EXTRA.get(key, []):
-                m = list(re.finditer(r"<h2 id=\"step-by-step", body))
-                nxt = re.search(r"<h2", body[m[-1].end():]) if m else None
-                if not nxt:
-                    problems.append(f"{p.name}: no place for {x}")
-                    continue
-                cut = m[-1].end() + nxt.start()
-                body = body[:cut] + '<h2 id="try-it-here">Try it here</h2>' + viz(x) + body[cut:]
-        else:
-            body = page.blocks(text.split("\n"))
+
+def make(files, order, i):
+    """Write one page into files, and give back its line for the search."""
+    p, key, title, group = order[i]
+    x, out = TEXT[LANG], PAGES[p]
+    page, text = Page(p, out), p.read_text().split("\n", 1)[1]
+    ref = key.startswith("r-")
+    if not ref:
+        text = re.split(r"\n---\n+(?=←|\[Syllabus\])", text)[0]
+    if key.isdigit():
+        pic = PICTURE.get(key, key)
+        at = text.find(x["picture"])
+        if at < 0 and x["step_h"] in text:
+            text = text.replace(x["step_h"], f"\n{x['picture']}\n\n<!-- viz:{pic} -->\n{x['step_h']}", 1)
+            pic, at = None, text.find(x["picture"])
+        if at < 0:
+            problems.append(f"{p.name}: no '{x['picture']}' ({LANG})")
+        body = page.blocks(text[:at].split("\n"))
+        page.pic = pic
+        body += page.blocks(text[at:].split("\n"))
+        if page.pic:
+            problems.append(f"{p.name}: picture was not used ({LANG})")
+        for w in EXTRA.get(key, []):
+            m = list(re.finditer(rf'<h2 id="{x["steps"]}', body))
+            nxt = re.search(r"<h2", body[m[-1].end():]) if m else None
+            if not nxt:
+                problems.append(f"{p.name}: no place for {w} ({LANG})")
+                continue
+            cut = m[-1].end() + nxt.start()
+            body = body[:cut] + f'<h2 id="try-it-here">{x["try"]}</h2>' + viz(w) + body[cut:]
+    else:
+        body = page.blocks(text.split("\n"))
+    if not (ref and LANG == "bn"):  # reference pages exist only once, in English
         prev, nxt = order[i - 1] if i else None, order[i + 1] if i + 1 < len(order) else None
-        foot = "" if ref else f'<p class="finish"><button class="done" data-key="{key}">Mark this lesson as finished</button></p>'
-        foot += '<nav class="pager" aria-label="Next and previous">' + (f'<a href="{rel(out, PAGES[prev[0]])}">← {esc(prev[2])}</a>' if prev else "<span></span>") + (f'<a class="next" href="{rel(out, PAGES[nxt[0]])}">{esc(nxt[2])} →</a>' if nxt else "") + "</nav>"
-        num = f"Lesson {int(key)} of 45, {group}" if key.isdigit() else group
+        foot = "" if ref else f'<p class="finish"><button class="done" data-key="{key}">{x["done"]}</button></p>'
+        foot += f'<nav class="pager" aria-label="{x["pager"]}">' + (f'<a href="{rel(out, PAGES[prev[0]])}">← {esc(prev[2])}</a>' if prev else "<span></span>") + (f'<a class="next" href="{rel(out, PAGES[nxt[0]])}">{esc(nxt[2])} →</a>' if nxt else "") + "</nav>"
+        num = x["where"].format(int(key), group) if key.isdigit() else group
         files[out] = shell(out, title, f'<article><p class="where">{esc(num)}</p><h1>{esc(title)}</h1>{body}{foot}</article>', "ref" if ref else "lesson", key)
-        plain = re.sub(r"\s+", " ", re.sub(r"[#*`|>\[\]]|\([^)]*\.md[^)]*\)|```\w*|<[^>]+>|[─│┌┐└┘├┤┬┴►▼▲◄█■▏▎]|-{3,}", " ", text))
-        index.append({"t": title, "g": group, "u": out, "h": [re.sub("<[^>]+>", "", html.unescape(h)) for _, h in page.heads], "x": plain})
-    gloss = re.findall(r"^\| ([^|]+?) \| ([^|]+?) \| (\d\d)", (ROOT / "reference/glossary.md").read_text(), re.M)
+    plain = re.sub(r"\s+", " ", re.sub(r"[#*`|>\[\]]|\([^)]*\.md[^)]*\)|```\w*|<[^>]+>|[─│┌┐└┘├┤┬┴►▼▲◄█■▏▎]|-{3,}", " ", text))
+    return {"t": title, "g": group, "u": out, "h": [re.sub("<[^>]+>", "", html.unescape(h)) for _, h in page.heads], "x": plain}
+
+
+def glossary():
+    """Short meanings for the word help."""
+    rows = re.findall(r"^\| ([^|]+?) \| ([^|]+?) \| (\d\d)", (ROOT / "reference/glossary.md").read_text(), re.M)
+    if LANG == "bn":
+        bn = dict(re.split(r" \| ", ln, maxsplit=1) for ln in (SRC / "words-bn.txt").read_text().splitlines() if ln)
+        if odd := {w for w, _, _ in rows} ^ bn.keys():
+            problems.append(f"words-bn.txt and glossary.md differ: {sorted(odd)}")
+        rows = [(w, bn.get(w, m), n) for w, m, n in rows]
     links = {k: h for _, it in GROUPS for k, _, h in it}
-    words = [{"w": w, "m": m, "u": links.get(n, "")} for w, m, n in gloss]
-    files["index.html"] = shell("index.html", "Start", home(), "home")
-    for out, (name, body) in CODE.items():
-        files[out] = shell(out, name, f'<article class="wide"><p class="where">A file of the project, copied when this website was built</p><h1 class="path">{esc(name)}</h1>{body}</article>', "ref codepage")
-    for out, text in files.items():
-        (OUT / out).parent.mkdir(parents=True, exist_ok=True)
-        (OUT / out).write_text(text)
-    js = lambda x: json.dumps(x, ensure_ascii=False).replace("</", "<\\/")
-    (OUT / "search.js").write_text(f"window.INDEX={js(index)};window.WORDS={js(words)};")
-    for f in ("style.css", "app.js", "widgets.js"):
-        shutil.copy(SRC / f, OUT / f)
-    shutil.copytree(SRC / "fonts", OUT / "fonts")
-    if missing := WIDGETS - used:
-        problems.append(f"widgets never shown: {missing}")
-    for x in problems:
-        print("PROBLEM", x)
-    print(f"{len(files)} pages, {len(VISUALS)} animated diagrams, {len(WIDGETS)} interactive pictures → {OUT}")
-    return 1 if problems else 0
+    return [{"w": w, "m": m, "u": links.get(n, "")} for w, m, n in rows]
 
 
 def home():
+    b = LANG == "bn"
+    here = TEXT[LANG]["dir"] + "index.html"
     lines = ""
     for name, items in GROUPS[:-1]:
         no, _, t = name.partition(": ")
-        q = QUESTIONS.get(no, "Speed, loading, bundles, documents and connections, with real measurements.")
-        stops = "".join(f'<li data-key="{k}"><a href="{quote(h)}">{esc(x)}</a></li>' for k, x, h in items)
+        q = (QUESTIONS_BN if b else QUESTIONS).get(no, "গতি, load, bundle, দলিল আর সংযোগ, আসল মাপ সহ।" if b else "Speed, loading, bundles, documents and connections, with real measurements.")
+        stops = "".join(f'<li data-key="{k}"><a href="{rel(here, h)}">{esc(x)}</a></li>' for k, x, h in items)
         lines += f'<section class="part"><h3>{esc(t or no)}</h3><p>{esc(q)}</p><ol>{stops}</ol></section>'
+    first, speed, lines_ = (rel(here, GROUPS[g][1][n][2]) for g, n in ((0, 0), (10, 0), (10, 5)))
+    if b:
+        return f"""<div class="hero"><p class="ask-bn">ঢাকার ভিতরে ডেলিভারি চার্জ কত?</p>
+<h1>একটা প্রশ্নের পিছু নিয়ে পুরো Kothok ঘুরে দেখুন</h1>
+<p>কাস্টমার জানতে চায় ঢাকার ভেতরে ডেলিভারির খরচ কত। প্রায় এক সেকেন্ডে সে সত্যি উত্তর পায়, সাথে উৎস। মাঝখানে যা যা ঘটে, এই কোর্স তার সবটা বোঝায়: 45টা পাঠ, 6টা গভীর পাতা, আর ছোট একটা Kothok, যেটা আপনি ভাঙতে আর ঠিক করতে পারেন।</p>
+<p class="go"><a class="btn" id="continue" href="{first}">পাঠ 1 দিয়ে শুরু করুন</a> <a href="{speed}">API কত দ্রুত?</a> <a href="{lines_}">সব সংযোগ দেখুন</a></p></div>
+{viz("home")}
+<h2>পথটা</h2><p class="lead">পথটা তথ্যের সাথে চলে: আগে কীভাবে বানাই, তারপর জ্ঞান ভেতরে যায়, উত্তর বের হয়, দ্রুত হয়, ঠিক বলে প্রমাণিত হয়, আর কাস্টমারের কাছে পৌঁছায়। ওপর থেকে নিচে যান।</p>
+<div class="parts">{lines}</div>"""
     return f"""<div class="hero"><p class="ask-bn" lang="bn">ঢাকার ভিতরে ডেলিভারি চার্জ কত?</p>
 <h1>Follow one question through the whole of Kothok</h1>
 <p>A customer asks what delivery inside Dhaka costs. In about a second they get a true answer with its source. This course explains everything that happens in between: 45 lessons, 6 deep dives, and a small Kothok you can break and repair.</p>
-<p class="go"><a class="btn" id="continue" href="{quote(GROUPS[0][1][0][2])}">Start with lesson 1</a> <a href="{quote(GROUPS[10][1][0][2])}">How fast is the API?</a> <a href="{quote(GROUPS[10][1][5][2])}">See every connection</a></p></div>
+<p class="go"><a class="btn" id="continue" href="{first}">Start with lesson 1</a> <a href="{speed}">How fast is the API?</a> <a href="{lines_}">See every connection</a></p></div>
 {viz("home")}
 <h2>The route</h2><p class="lead">It follows the data: first how we build, then knowledge goes in, an answer comes out, it gets fast, it is proved right, and it reaches customers. Go from top to bottom.</p>
 <div class="parts">{lines}</div>"""
@@ -603,6 +736,11 @@ QUESTIONS = {"Part 0": "What are we building?", "Part 1": "How does an idea beco
              "Part 4": "How does a website become approved knowledge?", "Part 5": "How does a question become a true answer?",
              "Part 6": "How do we make it fast, and prove it?", "Part 7": "How do we prove the agent is right?",
              "Part 8": "How do real people use it, and how does it stay right?", "Part 9": "How does the whole system stay safe and alive?"}
+QUESTIONS_BN = {"Part 0": "আমরা কী বানাচ্ছি?", "Part 1": "ভাবনা কীভাবে issue হয়, তারপর কোড?",
+                "Part 2": "এক কমান্ডে সব কীভাবে চালু হয়?", "Part 3": "একটা request নিরাপদে কীভাবে যায়?",
+                "Part 4": "ওয়েবসাইট কীভাবে অনুমোদিত জ্ঞান হয়?", "Part 5": "প্রশ্ন কীভাবে সত্যি উত্তর হয়?",
+                "Part 6": "কীভাবে দ্রুত করি, আর প্রমাণ করি?", "Part 7": "Agent যে ঠিক, কীভাবে প্রমাণ করি?",
+                "Part 8": "আসল মানুষ কীভাবে ব্যবহার করে, আর এটা ঠিক থাকে কীভাবে?", "Part 9": "পুরো সিস্টেম কীভাবে নিরাপদ আর সচল থাকে?"}
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -8,12 +8,12 @@ const ctl = (...x) => el("div", { className: "ctl" }, ...x);
 const live = (cls = "") => el("div", { className: cls, ariaLive: "polite" });
 const slider = (name, min, max, val, fn, step = 1, unit = "") => {
   const o = el("b"), i = el("input", { type: "range", min, max, step, value: val });
-  i.oninput = () => { o.textContent = " " + i.value + unit; fn(+i.value); };
-  o.textContent = " " + val + unit;
+  i.oninput = () => { o.textContent = T(" " + i.value + unit); fn(+i.value); };
+  o.textContent = T(" " + val + unit);
   return el("label", {}, name, o, i);
 };
 const check = (name, on, fn) => { const i = el("input", { type: "checkbox", checked: on }); i.onchange = () => fn(i.checked); return el("label", { className: "in" }, i, name); };
-const sv = (tag, a = {}, t) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
+const sv = (tag, a = {}, t) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = T(String(t)); return e; };
 const tip = (node, text) => {
   let b;
   const off = () => { b?.remove(); b = null; };
@@ -40,7 +40,7 @@ function race(f, cap, sub, jobs, ends, scale, option) {
         bar.style.cssText = `margin-left:${s / total * 100}%;width:${w / total * 100}%;${w ? "" : "min-width:0"}`;
         return el("div", { className: "hbar" }, el("span", { textContent: j.n }), el("div", {}, bar), el("b", { textContent: t < 0 ? "" : w >= j.ms ? "✓" : t >= end ? "stopped" : "" }));
       }));
-      panels[p].r.textContent = t < 0 ? " " : Math.round(now * 10) / 10 + scale.unit + (t >= end ? " – finished" : "");
+      panels[p].r.textContent = T(t < 0 ? " " : Math.round(now * 10) / 10 + scale.unit + (t >= end ? " – finished" : ""));
     });
   }
   function go() {
@@ -71,7 +71,7 @@ W["13-rls"] = f => {
       return el("div", { className: "rowline " + (see ? leak ? "bad" : "hit" : "off") }, el("code", { textContent: w }), el("span", { textContent: n }), el("span", { textContent: see ? leak ? "✕ leaked" : "✓ shown" : "does not exist for you" }));
     }));
     const n = rows.filter(r => !on || r[0] === who).length, bad = !on;
-    msg.textContent = bad ? "✕ Everybody sees everything" : who ? `✓ ${n} row${n === 1 ? "" : "s"}, only from ${who}` : "✓ No workspace set: no rows at all (fail closed)";
+    msg.textContent = T(bad ? "✕ Everybody sees everything" : who ? `✓ ${n} row${n === 1 ? "" : "s"}, only from ${who}` : "✓ No workspace set: no rows at all (fail closed)");
     msg.className = "big " + (bad ? "badt" : "good");
   };
   for (const [w, t] of [["red-shop", "Signed in at red-shop"], ["blue-shop", "Signed in at blue-shop"], ["", "Workspace not set"]]) { const b = btn(t, () => { who = w; draw(); }); b.dataset.w = w; tabs.append(b); }
@@ -91,7 +91,7 @@ W["19-chunk"] = f => {
     else for (const p of parts) { let c = ""; for (const s of sent(p)) { if (c && (c + s).length > size) { cs.push(c); c = ""; } c += s; } cs.push(c); }
     out.replaceChildren(...cs.map((c, i) => { const s = el("span", { className: "seg", textContent: c }); tip(s, `Chunk ${i + 1}, ${c.length} characters`); return s; }));
     const broken = cs.slice(0, -1).filter(c => !/[.\n]\s*$/.test(c)).length, mix = cs.filter(c => (c.match(/#/g) || []).length > 1 || /[.\n]\s*# /.test(c)).length;
-    msg.textContent = `${cs.length} chunks. Sentences cut in the middle: ${broken}. Chunks that mix two topics: ${mix}.`;
+    msg.textContent = T(`${cs.length} chunks. Sentences cut in the middle: ${broken}. Chunks that mix two topics: ${mix}.`);
     msg.className = broken + mix ? "badt" : "good";
   }
   const a = btn("Cut every N characters", () => { blind = true; set(); }), b = btn("Cut at headings and sentences", () => { blind = false; set(); });
@@ -118,7 +118,7 @@ W["22-rrf"] = f => {
   function draw() {
     const score = Object.keys(what).map(k => [k, ...L.map(l => l.indexOf(k) + 1)]).map(([k, a, b]) => ({ k, a, b, s: 1 / (60 + a) + 1 / (60 + b) })).sort((x, y) => y.s - x.s);
     cols.replaceChildren(...L.map((l, li) => el("div", {}, el("b", { textContent: names[li] }), ...l.map((k, i) => {
-      const up = btn("▲", () => { [l[i - 1], l[i]] = [l[i], l[i - 1]]; draw(); }); up.disabled = !i; up.ariaLabel = `Move ${what[k]} up`;
+      const up = btn("▲", () => { [l[i - 1], l[i]] = [l[i], l[i - 1]]; draw(); }); up.disabled = !i; up.ariaLabel = `▲ ${what[k]}`;
       return el("div", { className: "rowline ctl" }, el("b", { textContent: i + 1 }), el("span", { textContent: `${k}  ${what[k]}` }), el("span", {}, up));
     }))), el("div", {}, el("b", { textContent: "Joined (RRF)" }), ...score.map((r, i) => el("div", { className: "rowline " + (i ? "" : "hit") }, el("b", { textContent: i + 1 }), el("span", { textContent: r.k + "  " + what[r.k] }), el("span", { className: "small", textContent: `1/${60 + r.a} + 1/${60 + r.b} = ${r.s.toFixed(4)}` })))));
   }
@@ -132,13 +132,13 @@ W["24-stream"] = f => {
   let id = 0;
   const go = () => {
     const mine = ++id, first = 400, per = 60, slow = calm ? 0 : 3;
-    ps.forEach(p => { p.b.textContent = "…"; p.s.textContent = "waiting"; });
+    ps.forEach(p => { p.b.textContent = "…"; p.s.textContent = T("waiting"); });
     words.forEach((w, i) => setTimeout(() => {
       if (mine !== id) return;
       const t = first + i * per;
-      if (!i) { ps[0].b.textContent = ""; ps[0].s.textContent = `First word after ${t} ms`; }
+      if (!i) { ps[0].b.textContent = ""; ps[0].s.textContent = T(`First word after ${t} ms`); }
       ps[0].b.textContent += (i ? " " : "") + w;
-      if (i === words.length - 1) { ps[1].b.textContent = words.join(" "); ps[1].s.textContent = `First word after ${t} ms`; }
+      if (i === words.length - 1) { ps[1].b.textContent = words.join(" "); ps[1].s.textContent = T(`First word after ${t} ms`); }
     }, (first + i * per) * slow));
   };
   add(f, el("div", { className: "cols" }, ...ps.map(p => p.d)), ctl(btn("Ask the question", go, true)));
@@ -153,7 +153,7 @@ W["26-budget"] = f => {
     const sum = P.reduce((a, p) => a + p[1], 0), sc = Math.max(max, sum);
     bar.replaceChildren(...P.map(p => { const d = el("div", { className: "k-" + p[4] }); d.style.width = p[1] / sc * 100 + "%"; if (!p[1]) d.style.display = "none"; tip(d, `${p[0]}: ${p[1]} ms`); return d; }), el("span", { className: "goal", textContent: "target 1500 ms", style: `left:${1500 / sc * 100}%` }));
     const big = [...P].sort((a, b) => b[1] - a[1])[0];
-    msg.textContent = `${sum <= 1500 ? "✓" : "✕"} ${sum} ms. Biggest block: ${big[0].toLowerCase()}. Our own code: ${Math.round((P[2][1] + P[3][1]) / sum * 100)}%.`;
+    msg.textContent = T(`${sum <= 1500 ? "✓" : "✕"} ${sum} ms. Biggest block: ${big[0].toLowerCase()}. Our own code: ${Math.round((P[2][1] + P[3][1]) / sum * 100)}%.`);
     msg.className = "big " + (sum <= 1500 ? "good" : "badt");
   };
   const lg = el("div", { className: "legend" }, ...[["cust", "waiting and network"], ["ai", "AI models"], ["know", "our own work"]].map(([k, t]) => el("span", { className: "k-" + k, textContent: t })));
@@ -168,7 +168,7 @@ W["26-percentiles"] = f => {
     g.replaceChildren(sv("line", { x1: 30, x2: 870, y1: 110, y2: 110, class: "grid" }), ...[0, 2, 4, 6, 8, 10, 12].map(t => sv("text", { x: x(t), y: 130, "text-anchor": "middle" }, t + " s")));
     d.forEach(t => { const k = t.toFixed(1), n = seen[k] = (seen[k] || 0) + 1, c = sv("circle", { cx: x(t), cy: 110 - n * 11, r: 5, fill: "var(--ai)", stroke: "var(--panel)" }); tip(c, t + " seconds"); g.append(c); });
     [["p50", p50, 34], ["average", avg, 18], ["p95", p95, 34]].forEach(([n, t, y]) => g.append(sv("line", { x1: x(t), x2: x(t), y1: y + 4, y2: 110, stroke: "var(--ink)", "stroke-dasharray": "3 3" }), sv("text", { x: x(t) + (n === "p50" ? -5 : 5), y, class: "v", "text-anchor": n === "p50" ? "end" : "start" }, `${n} ${t.toFixed(1)} s`)));
-    msg.textContent = `Half of the customers wait ${p50.toFixed(1)} s or less. The average says ${avg.toFixed(1)} s. p95 shows the unlucky ones: ${p95.toFixed(1)} s.`;
+    msg.textContent = T(`Half of the customers wait ${p50.toFixed(1)} s or less. The average says ${avg.toFixed(1)} s. p95 shows the unlucky ones: ${p95.toFixed(1)} s.`);
   };
   add(f, slider("The two slow customers wait:", 1.5, 11, 9, draw, .5, " s"), el("div", { className: "scroll" }, g), msg);
   draw(9);
@@ -207,7 +207,7 @@ W["35-budget"] = f => {
   const draw = () => {
     const on = I.filter(i => i[2]), sum = on.reduce((a, i) => a + i[1], 0), sc = Math.max(110, sum);
     bar.replaceChildren(...on.map(i => { const d = el("div", { className: "k-ai" }); d.style.width = i[1] / sc * 100 + "%"; tip(d, `${i[0]}: ${i[1]} KB`); return d; }), el("span", { className: "goal", textContent: "limit 50 KB", style: `left:${50 / sc * 100}%` }));
-    msg.textContent = sum <= 50 ? `✓ ${sum} KB. CI lets it through.` : `✕ ${sum} KB. CI says no: ${sum - 50} KB too much.`; msg.className = "big " + (sum <= 50 ? "good" : "badt");
+    msg.textContent = T(sum <= 50 ? `✓ ${sum} KB. CI lets it through.` : `✕ ${sum} KB. CI says no: ${sum - 50} KB too much.`); msg.className = "big " + (sum <= 50 ? "good" : "badt");
   };
   add(f, bar, msg, ...I.map(i => check(`${i[0]}, ${i[1]} KB`, !!i[2], v => { i[2] = v; draw(); })), el("p", { className: "small", textContent: "Voice is needed, but not at the start. Loaded only after a click on “Call”, it does not count against the 50 KB." }));
   draw();
@@ -248,9 +248,9 @@ W["d2-queue"] = f => {
     const inside = Math.min(15, n), rps = Math.min(n / .0045, 540), ms = n / rps * 1000;
     seats.replaceChildren(...Array.from({ length: 15 }, (_, i) => el("i", { className: i < inside ? "seat" : "free" })));
     wait.replaceChildren(...Array.from({ length: n - inside }, () => el("i")));
-    if (n <= 15) wait.textContent = "nobody";
-    msg.textContent = `Each person waits about ${fmt(ms)}. Finished: about ${Math.round(rps)} per second.`;
-    note.textContent = n < 3 ? "There is free time: more people make the server more useful." : n <= 15 ? "The server is full, but everybody has a connection. More people now only means more waiting." : `${n - 15} people wait for a connection. The server is not faster because of them.`;
+    if (n <= 15) wait.textContent = T("nobody");
+    msg.textContent = T(`Each person waits about ${fmt(ms)}. Finished: about ${Math.round(rps)} per second.`);
+    note.textContent = T(n < 3 ? "There is free time: more people make the server more useful." : n <= 15 ? "The server is full, but everybody has a connection. More people now only means more waiting." : `${n - 15} people wait for a connection. The server is not faster because of them.`);
   };
   add(f, slider("People at the same time:", 1, 60, 5, draw), el("b", { textContent: "Using a database connection" }), seats, el("b", { textContent: "Waiting for a connection" }), wait, msg, note);
   draw(5);
@@ -258,7 +258,7 @@ W["d2-queue"] = f => {
 W["d2-chart"] = f => {
   title(f, "More people: what happens to waiting and to work?", "Measured. Move over a point for the exact number.");
   const n = [1, 5, 20, 50, 100], chart = (name, d, max, unit, ticks) => {
-    const g = sv("svg", { viewBox: "0 0 440 230", class: "chart", style: "--w:440px;min-width:0", role: "img", "aria-label": name }), x = v => 48 + v / 100 * 360, y = v => 185 - v / max * 150;
+    const g = sv("svg", { viewBox: "0 0 440 230", class: "chart", style: "--w:440px;min-width:0", role: "img", "aria-label": T(name) }), x = v => 48 + v / 100 * 360, y = v => 185 - v / max * 150;
     ticks.forEach(t => g.append(sv("line", { x1: 48, x2: 420, y1: y(t), y2: y(t), class: "grid" }), sv("text", { x: 42, y: y(t) + 4, "text-anchor": "end" }, t)));
     [5, 20, 50, 100].forEach(t => g.append(sv("text", { x: x(t), y: 204, "text-anchor": "middle" }, t)));
     g.append(sv("text", { x: 228, y: 224, "text-anchor": "middle" }, "people at once"), sv("path", { d: "M" + d.map((v, i) => `${x(n[i])} ${y(v)}`).join("L"), fill: "none", stroke: "var(--ai)", "stroke-width": 2 }));
@@ -273,16 +273,16 @@ W["d3-waterfall"] = f => {
   const N = { "Home Wi-Fi": [20, 50, 60], "4G phone": [60, 10, 200], "Slow phone": [150, 1.6, 400] }; let net = "4G phone", half = false, again = false, notls = false;
   const tabs = el("div", { className: "tabs" }), out = el("div"), msg = live("big");
   const draw = () => {
-    [...tabs.children].forEach(b => b.setAttribute("aria-pressed", b.textContent === net));
+    [...tabs.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.n === net));
     const [rtt, mb, cpu] = N[net], dl = kb => kb * 8 / mb, js = half ? 68 : 136, B = []; let t = 0;
     const put = (n, d, k, s = t) => { B.push([n, s, d, k]); return s + d; };
     t = put("DNS", rtt, "cust"); t = put("TCP hello", rtt, "cust"); if (!notls) t = put("TLS secret", rtt, "cust"); t = put("HTML", rtt + 5 + dl(8), "ai");
     const css = again ? t : put("CSS", rtt + dl(5), "ai"), jsEnd = again ? t : put("JavaScript", rtt + dl(js + 5), "ai");
     const fcp = css, run = put("Run + hydrate", half ? cpu / 2 : cpu, "know", jsEnd), end = put("Data from API", rtt + 5, "ai", run);
     out.replaceChildren(...B.map(([n, s, d, k]) => { const bar = el("div", { className: "bar k-" + k, style: `margin-left:${s / end * 100}%;width:${d / end * 100}%` }); tip(bar, `${n}: from ${Math.round(s)} to ${Math.round(s + d)} ms`); return el("div", { className: "hbar" }, el("span", { textContent: n }), el("div", {}, bar), el("b", { textContent: fmt(d) })); }));
-    msg.textContent = `You see it after ${fmt(fcp)}, can click after ${fmt(run)}, and have your data after ${fmt(end)}.`;
+    msg.textContent = T(`You see it after ${fmt(fcp)}, can click after ${fmt(run)}, and have your data after ${fmt(end)}.`);
   };
-  Object.keys(N).forEach(n => tabs.append(btn(n, () => { net = n; draw(); })));
+  Object.keys(N).forEach(n => { const b = btn(n, () => { net = n; draw(); }); b.dataset.n = n; tabs.append(b); });
   add(f, tabs, out, el("div", { className: "legend" }, ...[["cust", "saying hello"], ["ai", "downloading"], ["know", "work in the browser"]].map(([k, t]) => el("span", { className: "k-" + k, textContent: t }))), msg, check("Half the JavaScript", false, v => { half = v; draw(); }), check("No TLS trip", false, v => { notls = v; draw(); }), check("Second visit (files are kept)", false, v => { again = v; draw(); }));
   draw();
 };

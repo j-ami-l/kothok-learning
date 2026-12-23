@@ -6,7 +6,23 @@ const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } }
 };
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+// T: on Bangla pages, look up the Bangla for an English text (bn.js)
+const rx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), MISS = new Set(), LOW = {}, RULES = [];
+for (const [k, v] of Object.entries(window.BN ?? {})) k.includes("{}") ? RULES.push([new RegExp("^" + k.split("{}").map(rx).join("(.+?)") + "$", "s"), v]) : LOW[k.toLowerCase()] = v;
+const T = s => {
+  if (!window.BN || typeof s !== "string" || !/[A-Za-z]/.test(s) || /[\u0980-\u09ff]/.test(s)) return s;
+  const t = s.trim(), put = v => s.replace(t, () => v);
+  if (LOW[t.toLowerCase()]) return put(LOW[t.toLowerCase()]);
+  for (const [r, v] of RULES) { const m = r.exec(t); if (m) return put(v.replace(/\{(\d)\}/g, (_, n) => T(m[n]))); }
+  MISS.add(t);
+  return s;
+};
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  if (props.textContent) e.textContent = T(props.textContent);
+  e.append(...kids.map(T));
+  return e;
+};
 
 $("#theme").onclick = () => {
   const r = document.documentElement;
@@ -22,16 +38,16 @@ function progress() {
   $$("li[data-key]").forEach(li => li.classList.toggle("done", done.includes(li.dataset.key)));
   $$("#route details").forEach(d => {
     const n = $(".n", d), k = $$("li.done", d).length;
-    n.textContent = d === $("#route").lastElementChild ? "" : `${k} of ${n.dataset.count}`;
+    n.textContent = d === $("#route").lastElementChild ? "" : T(`${k} of ${n.dataset.count}`);
   });
   const b = $(".done[data-key]");
   if (b?.tagName === "BUTTON") {
     const is = done.includes(b.dataset.key);
     b.classList.toggle("is", is);
-    b.textContent = is ? "✓ Finished (click to undo)" : "Mark this lesson as finished";
+    b.textContent = T(is ? "✓ Finished (click to undo)" : "Mark this lesson as finished");
   }
   const next = $$("#route li[data-key]:not(.done):not([data-key^=r-]) a")[0];
-  if ($("#continue") && done.length && next) { $("#continue").href = next.href; $("#continue").textContent = "Continue: " + next.textContent; }
+  if ($("#continue") && done.length && next) { $("#continue").href = next.href; $("#continue").textContent = T("Continue: ").trim() + " " + next.textContent; }
 }
 $("button.done")?.addEventListener("click", e => {
   const k = e.target.dataset.key, d = store.get("done", []);
@@ -50,7 +66,7 @@ addEventListener("keydown", e => {
 });
 dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
 box.oninput = () => {
-  const words = box.value.toLowerCase().split(/\s+/).filter(Boolean), ul = $("ul", dlg);
+  const words = box.value.normalize("NFC").toLowerCase().split(/\s+/).filter(Boolean), ul = $("ul", dlg);
   ul.replaceChildren();
   if (!words.length) return;
   const hits = INDEX.map(p => {
@@ -72,9 +88,9 @@ box.oninput = () => {
 $$(".code:not(.draw):not(.src)").forEach(c => {
   const b = el("button", { className: "copy", textContent: "Copy" });
   b.onclick = async () => {
-    try { await navigator.clipboard.writeText($("code", c).textContent); b.textContent = "Copied"; }
-    catch { getSelection().selectAllChildren($("code", c)); b.textContent = "Selected"; }
-    setTimeout(() => b.textContent = "Copy", 1500);
+    try { await navigator.clipboard.writeText($("code", c).textContent); b.textContent = T("Copied"); }
+    catch { getSelection().selectAllChildren($("code", c)); b.textContent = T("Selected"); }
+    setTimeout(() => b.textContent = T("Copy"), 1500);
   };
   c.append(b);
 });
@@ -87,7 +103,7 @@ if (document.body.classList.contains("lesson")) {
     for (const t of [...n.childNodes].filter(c => c.nodeType === 3)) {
       for (const w of list) {
         if (seen.has(w.w)) continue;
-        const m = new RegExp(`(?<![\\w-])${w.w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`, /^[A-Z]{2}/.test(w.w) ? "" : "i").exec(t.data);
+        const m = new RegExp(`(?<!\\w|\\w-)${w.w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\w|-\\w)`, /^[A-Z]{2}/.test(w.w) ? "" : "i").exec(t.data);
         if (!m) continue;
         seen.add(w.w);
         const rest = t.splitText(m.index); rest.splitText(m[0].length);
@@ -131,10 +147,10 @@ $$(".viz.flow").forEach(fig => {
     $$(".hot", svg).forEach(x => x.classList.remove("hot"));
     s?.n.forEach(n => $(`[data-n="${n}"]`, svg).classList.add("hot"));
     s?.e.forEach(([i]) => { const p = $(`[data-e="${i}"]`, svg); p.classList.add("hot"); if (p.nextElementSibling?.matches(".elabel")) p.nextElementSibling.classList.add("hot"); });
-    cap.textContent = s ? s.t : "Press Play to watch it, or Next to go step by step.";
-    count.textContent = s ? `Step ${at + 1} of ${steps().length}` : `${steps().length} step${steps().length > 1 ? "s" : ""}`;
+    cap.textContent = s ? s.t : T("Press Play to watch it, or Next to go step by step.");
+    count.textContent = T(s ? `Step ${at + 1} of ${steps().length}` : `${steps().length} step${steps().length > 1 ? "s" : ""}`);
     back.disabled = at < 0; next.disabled = at >= steps().length - 1;
-    play.textContent = playing ? "Pause" : at >= steps().length - 1 ? "Play again" : "Play";
+    play.textContent = T(playing ? "Pause" : at >= steps().length - 1 ? "Play again" : "Play");
     if (tabs) [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", i === st));
   }
   async function go(i) {

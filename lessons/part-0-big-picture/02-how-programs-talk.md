@@ -90,7 +90,7 @@ Now you should see `401`, because you are not logged in.
 
 <details><summary>401 or 403: which one means "please log in"?</summary>
 
-401. With 403 the server knows who you are, but you may not do this.
+It is 401. With 403 the server knows who you are, but you may not do this.
 </details>
 <details><summary>Why would another shop's source return 404 and not 403?</summary>
 
