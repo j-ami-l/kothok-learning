@@ -30,7 +30,7 @@ Written on 2026-12-23. The history is also in Git: `git log --oneline`.
 | 6 | The rate limit restarted by itself | The key changed after the first question | Give the visitor one id at the start |
 | 7 | The benchmark showed **0.0 ms** | It measured the message "Too many messages" | Check the outcome before you trust a time |
 | 8 | After Redis stopped for a moment, jobs hung | The laptop reload helper lived on while the worker inside was dead | `unhealthy` does not mean "restarted". See lesson 44 |
-| 9 | A safety drill passed although the code was broken on purpose | `arq --watch` says "reloading" but keeps the old code in memory. Kothok's laptop setup uses it too | After a change, prove that the new code runs. mini-kothok now uses `watchfiles`, which starts a new process |
+| 9 | A safety drill passed although the code was broken on purpose | `arq --watch` says "reloading" but keeps the old code in memory. Kothok's laptop setup used it too | After a change, prove that the new code runs. mini-kothok and Kothok (`docker-compose.override.yml`) now use `watchfiles`, which starts a new process |
 
 ## Checks that were run
 

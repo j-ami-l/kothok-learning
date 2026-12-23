@@ -27,7 +27,7 @@ First, always these three:
 |---|---|---|
 | Source stays `pending` | Worker is not running, or the job was never put in the queue | `docker compose ps worker`, then its logs |
 | Jobs hang after Redis was stopped | The reload helper lives, the worker inside is dead | `docker compose restart worker` |
-| Changed worker code in **Kothok**, old behaviour stays | `arq --watch` restarts without reading the code again | `docker compose restart worker` |
+| Changed worker code in **Kothok**, old behaviour stays | The worker still runs with the old `arq --watch` command, which never reads the code again | Get the version of `docker-compose.override.yml` that uses `watchfiles`, then `docker compose up -d worker` |
 | Source is `failed` | Reason is in the row | Read it before you try again |
 | Query gives **no rows**, but the data exists | RLS: no workspace set | Use `tenant_session`, or `set_config` in psql |
 | `new row violates row-level security policy` | Writing into another workspace | Good! Find out why your code tried |
