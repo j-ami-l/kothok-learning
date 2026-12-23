@@ -98,16 +98,23 @@ The shop's special words help on both sides: STT gets them as hints, TTS as a gu
 
 ## Level 3: deep
 
-**10. One dot, one strange pause.** Kothok collects words until a sentence ends ([engine.py](../../kothok/backend/app/modules/answer_engine/engine.py), `_split_complete_sentences`). It cuts after `.`, `!`, `?` or `।` when a space follows. We gave it a normal sentence:
+**10. One dot, one strange pause.** Kothok collects words until a sentence ends ([engine.py](../../kothok/backend/app/modules/answer_engine/engine.py), `_SENTENCE_END_RE`). A dot with a space after it looks like the end. While writing this guide we gave it a normal sentence, and found a real mistake:
 
 ```
- in    The charge is Tk. 60 inside Dhaka.
- out   "The charge is Tk."   "60 inside Dhaka."
+ in      The charge is Tk. 60 inside Dhaka.
+ before  "The charge is Tk."   "60 inside Dhaka."
+ now     "The charge is Tk. 60 inside Dhaka."
 ```
 
-The customer would hear a stop in the middle of the price. The [chunker](../../kothok/backend/app/modules/sources/chunker.py) already knows this trap and keeps `Tk. 60` together. The voice path does not, yet. In chat nobody notices, because there the words are not cut into sentences. **Lesson: a new way out needs its own tests**, also when the engine is the same.
+The customer would have heard a stop in the middle of the price. The simple repair "never cut after Tk." is wrong too, because people also write the unit last. So the code looks at the **next character**:
 
-There is a second detail. The sentence is ready only when the **next** word has arrived, because the code waits for the space after the dot. That costs one word of time.
+| Text | Next character | Cut? |
+|---|---|---|
+| `Tk. 60` | a digit | No |
+| `60 tk. Outside Dhaka` | a letter | Yes |
+| `Dr. Karim` | not important | Never |
+
+In chat nobody noticed the mistake, because there the words are not cut into sentences. **Lesson: a new way out needs its own tests**, also when the engine is the same. There is a second detail: a sentence is ready only when the code has seen what comes after the dot. That costs one word of time.
 
 **11. Loud is not the same as speech.** We put a TV in the room (steady noise):
 

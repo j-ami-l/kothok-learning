@@ -1362,10 +1362,9 @@ t The worker removes the old note. Without this line, customers would hear 70 fo
 s main:value = await app.state.db.fetchval >> sql:value text NOT NULL || "80 taka", from database
 t The next question finds no note, asks the database, and gets the new price.
 
-@w-g20 From a sound to a sentence, and the dot that cuts a price
+@w-g20 From a sound to a sentence, and the dot that is not the end
 f turn experiments/voice/turn.py | our experiment | def loudness .. return [ ;; def is_speech .. return out ;; def turns .. return ends
-f eng k:backend/app/modules/answer_engine/engine.py | the voice path in Kothok | def _split_complete_sentences .. return parts ;; sentences, buffer = .. sources=(),
-f chunk k:backend/app/modules/sources/chunker.py | cuts pages into pieces | _NON_BREAKING_ABBREVS = .. ) ;; def _split_sentences .. return sentences
+f eng k:backend/app/modules/answer_engine/engine.py | the voice path in Kothok | _SENTENCE_END_RE = .. re.IGNORECASE, ;; def _split_complete_sentences .. return parts ;; sentences, buffer = .. sources=(),
 s turn:return [math.sqrt || 320 numbers → 0.21
 t Each frame of 20 milliseconds becomes one number: how loud it is.
 s turn:run = run + 1 +1 || 0.21 > 0.05 → speech
@@ -1376,7 +1375,7 @@ s turn:still += FRAME_MS +2 || 15 quiet frames = 300 ms
 t Fifteen quiet frames, one after the other: now the program believes that the turn is over.
 s eng:sentences, buffer = >> eng:def _split_complete_sentences || "The charge is Tk. 60 inside Dhaka. It"
 t The engine has written the answer. For voice it cuts the text into sentences, so that the first one can be spoken early.
-s eng:return parts || "The charge is Tk."  +  "60 inside Dhaka."
-t The dot after Tk looks like the end of a sentence. The customer would hear a stop in the middle of the price.
-s chunk:_NON_BREAKING_ABBREVS.search +1 >> chunk:_NON_BREAKING_ABBREVS = || "The charge is Tk. 60 inside Dhaka."
-t The chunker knows this trap and joins the pieces again. The voice path needs the same rule before it is built.
+s eng:bTk >> eng:parts = || "Tk." + space + "6" → a digit, no cut
+t The dot after Tk looks like the end of a sentence. But the next character is a digit, so the price stays in one piece.
+s eng:return parts || say now: "The charge is Tk. 60 inside Dhaka."  ·  wait: "It"
+t The finished sentence goes to TTS. The word "It" waits until its own sentence is complete.
