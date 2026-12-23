@@ -8,7 +8,8 @@ services:
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
   worker:
     volumes: ["./app:/srv/app"]
-    command: ["arq", "app.worker.WorkerSettings", "--watch", "app"]
+    # Not "arq --watch": that restarts the worker but keeps the old code in memory
+    command: ["watchfiles", "arq app.worker.WorkerSettings", "app"]
   # Plays a customer's website, on another address
   demo-site:
     build: .

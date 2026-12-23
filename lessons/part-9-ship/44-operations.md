@@ -72,6 +72,8 @@ Useful commands: `docker compose ps` · `docker compose logs --since 10m api` ·
 
 A health check should answer: "can this program do its work?" Docker restarts a program that **ends**. A program that hangs is only marked `unhealthy`; Compose alone does not restart it. Somebody, or something, must watch.
 
+**This really happened here.** Redis was stopped for some seconds. In laptop mode, the worker runs *inside* a reload helper that restarts it after you save a file. The worker crashed, but the helper stayed alive. So Docker saw a living container, showed `unhealthy`, and did nothing. All new sources stayed `pending`. In production mode there is no helper: the worker ends, Docker restarts it, and after a few seconds jobs run again. Same code, different wrapper, different result.
+
 ## In Kothok
 
 [architecture §11.7](../../../kothok/docs/02-architecture/architecture.md) · tasks REL-2, REL-3, REL-4 · risks R-15, R-19, R-20 in the [risk register](../../../kothok/docs/risk-register.md)

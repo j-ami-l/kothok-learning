@@ -82,7 +82,7 @@ Notice the word *first*. Building for a million users today costs time that thre
 ## Practice
 
 - 🟢 Draw the picture from memory. Mark with a colour: which boxes does one chat question touch?
-- 🟡 Do the "dead part" table in reality with mini-kothok: stop `worker`, then `redis`, then `db`, one at a time. Compare with the table. Where is mini-kothok weaker than the design?
+- 🟡 Do the "dead part" table in reality with mini-kothok: stop `worker`, then `redis`, then `db`, one at a time. (After Redis comes back, also run `docker compose restart worker`.) Compare with the table. Where is mini-kothok weaker than the design?
 - 🔴 A teacher asks: "Why not microservices?" and "Why not Qdrant?" and "Why not Python threads?" Answer each in two sentences, with one honest disadvantage of our choice.
 
 ## Check yourself

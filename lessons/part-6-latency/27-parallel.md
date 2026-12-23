@@ -68,7 +68,7 @@ A cache hit throws away an embedding that was already started. We pay a little C
 python3 practice/check.py async
 ```
 
-🔴 In mini-kothok, stop Redis (`docker compose stop redis`) and ask a question. The answer fails! Real Kothok treats this as a miss. Repair `answer()` in [answers.py](../../mini-kothok/app/answers.py) so a broken cache is only a warning. Test it, then start Redis again.
+🔴 In mini-kothok, stop Redis (`docker compose stop redis`) and ask a question. The answer fails! Real Kothok treats this as a miss. Repair `answer()` in [answers.py](../../mini-kothok/app/answers.py) so a broken cache is only a warning. Test it, then `docker compose start redis` and `docker compose restart worker`.
 
 <details><summary>Hint</summary>
 

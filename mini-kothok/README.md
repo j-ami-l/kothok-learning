@@ -42,6 +42,7 @@ Ports: **8100** app, **8101** demo customer website, **55432** database. They do
 | Measure latency | `docker compose exec api python bench.py` |
 | Run the tests | `docker compose exec api python -m unittest discover -s tests` |
 | See logs | `docker compose logs -f api worker` |
+| Repair hanging jobs (after Redis stopped) | `docker compose restart worker` |
 | Look in the database | `docker compose exec db psql -U admin mini` |
 | Stop, keep the data | `docker compose down` |
 | Stop and **delete the data** | `docker compose down -v` |

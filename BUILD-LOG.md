@@ -1,0 +1,56 @@
+# Build log: what was done here, why, and what went wrong
+
+Written on 2026-12-23. The history is also in Git: `git log --oneline`.
+
+```
+ read Kothok ─► decide the order ─► build mini-kothok ─► labs ─► lessons ─► check everything
+```
+
+## Decisions
+
+| Decision | Why | Price |
+|---|---|---|
+| A separate folder beside `kothok/` with its own Git | You can break things without fear | Links go out with `../` |
+| Teach the **finished** product | You asked for the 100% version | Parts without code (📐) come from the design and may still change |
+| Build a small working copy | You understand a queue when you see a job wait in it | It has toys: see the table in its [README](mini-kothok/README.md) |
+| Toy model and toy embedding | No keys, no cost, same result each time | It sees letters, not meaning |
+| Plain SQL and small files | You can read everything in a day | Kothok uses SQLAlchemy and Alembic |
+| Labs use only Python itself | Nothing to install | Voice and crawler are practised as logic, not with real sound or websites |
+| Other ports, memory limits | Kothok can run at the same time | — |
+
+## What went wrong, and what it teaches
+
+| # | What happened | Cause | Lesson learned |
+|---|---|---|---|
+| 1 | Search failed: `column reference "id" is ambiguous` | Two joined tables both have `id` | Write `c.id` as soon as there is a JOIN |
+| 2 | That one error closed the whole chat | No `try` around a single answer | One bad answer must not end the line |
+| 3 | The first source stayed `pending` forever | It was made before the worker existed | Same as Kothok's PR 87: follow the job |
+| 4 | Two prices, both approved: the bot chose one | Conflicts were shown, but not blocked | Showing is not guarding. Now approval is refused (409) |
+| 5 | An answer ran many lines together | Chunks joined sentences with a space | Keep line breaks: they are structure |
+| 6 | The rate limit restarted by itself | The key changed after the first question | Give the visitor one id at the start |
+| 7 | The benchmark showed **0.0 ms** | It measured the message "Too many messages" | Check the outcome before you trust a time |
+| 8 | After Redis stopped for a moment, jobs hung | The laptop reload helper lived on while the worker inside was dead | `unhealthy` does not mean "restarted". See lesson 44 |
+| 9 | A safety drill passed although the code was broken on purpose | `arq --watch` says "reloading" but keeps the old code in memory. Kothok's laptop setup uses it too | After a change, prove that the new code runs. mini-kothok now uses `watchfiles`, which starts a new process |
+
+## Checks that were run
+
+| Check | Result |
+|---|---|
+| mini-kothok from an empty database, production style | Healthy; only port 8443 open; cookie has `Secure` |
+| Rule tests: login, isolation, conflict, reviewer | 4 pass |
+| 22 labs with their solutions | 66 of 66 pass |
+| 22 labs without solutions | All "not started", no false ✓ |
+| Backup, restore, compare | Same counts |
+| `bench.py` | Model p50 about 430 ms (400 of it is a planned wait), cache about 4 ms |
+| Widget on another address with hostile CSS | Keeps its own style; a wrong origin gets 403 |
+| Links | `python3 tools/check_links.py` |
+
+## Not covered by a running example
+
+- Real models, real speech, LiveKit: they need accounts and the F11 results. The lessons teach the design, the lab teaches the logic.
+- A real server. Lesson 43 has a laptop drill instead.
+- Google login and roles: read them in the real Kothok code (lesson 14).
+
+## When Kothok changes
+
+Lessons with 🧱 describe the code of 2026-12-23 (`dev`, commit `78351c9`). When a 📐 feature is built, compare the lesson with the code, correct it, and change the label. That is a good exercise too.

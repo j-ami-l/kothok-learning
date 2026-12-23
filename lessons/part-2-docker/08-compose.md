@@ -68,7 +68,7 @@ The last one shows that the name `db` becomes an inner address.
 
 ## Practice
 
-- 🟢 Stop Redis with `docker compose stop redis`. Ask for `/health`, then try the chat. What still works? Start it again.
+- 🟢 Stop Redis with `docker compose stop redis`. Ask for `/health`, then try the chat. What still works? Repair it: `docker compose start redis`, then `docker compose restart worker`. (On a laptop the worker does not come back by itself. [Lesson 44](../part-9-ship/44-operations.md) explains it.)
 - 🟡 Rename `.env` to `.env.off` and run `docker compose config`. Read the message. Rename it back.
 - 🔴 In `compose.yml`, remove the `depends_on` block of `api` and start from an empty database: `docker compose down -v`, then `up`. What happens, and which other line in the file still repairs it? (Hint: `restart`.) Restore with `git restore compose.yml`.
 
