@@ -76,3 +76,23 @@ Tick a box when you can **explain** the lesson in easy words, not only when you 
 - [ ] 43 [Deployment: VPS, HTTPS, Vercel](lessons/part-9-ship/43-deployment.md)
 - [ ] 44 [Operations: backup, load test, incidents](lessons/part-9-ship/44-operations.md)
 - [ ] 45 [Final project](lessons/part-9-ship/45-final-project.md)
+
+## Tool guides
+
+- [ ] 1 [The Python you need for Kothok](guides/g01-python.md)
+- [ ] 2 [FastAPI from zero](guides/g02-fastapi-zero.md)
+- [ ] 3 [FastAPI the way Kothok uses it](guides/g03-fastapi-in-kothok.md)
+- [ ] 4 [Why FastAPI is fast, and when it is not](guides/g04-fastapi-speed.md)
+- [ ] 5 [Pydantic, the guard for data](guides/g05-pydantic.md)
+- [ ] 6 [PostgreSQL and SQL, zero to deep](guides/g06-postgresql.md)
+- [ ] 7 [SQLAlchemy, asyncpg and Alembic](guides/g07-sqlalchemy.md)
+- [ ] 8 [Redis and arq, zero to deep](guides/g08-redis-arq.md)
+- [ ] 9 [RAG from zero](guides/g09-rag-zero.md)
+- [ ] 10 [Embeddings and pgvector](guides/g10-embeddings-pgvector.md)
+- [ ] 11 [Search that finds: trigrams, hybrid and reranker](guides/g11-hybrid-search.md)
+- [ ] 12 [Language models and prompts](guides/g12-language-models.md)
+- [ ] 13 [Is your RAG good? Measure it](guides/g13-rag-quality.md)
+- [ ] 14 [TypeScript and React from zero](guides/g14-typescript-react.md)
+- [ ] 15 [Next.js, two languages and Tailwind](guides/g15-nextjs.md)
+- [ ] 16 [Tests from zero: pytest and Vitest](guides/g16-testing.md)
+- [ ] 17 [The rest of the toolbox, and the map of everything](guides/g17-toolbox.md)

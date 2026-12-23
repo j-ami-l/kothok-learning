@@ -61,6 +61,12 @@ window.BN = {
   "And the folder node_modules (745 MB)? On this scale its square would be more than 4000 pixels wide: larger than most screens.": "আর node_modules ফোল্ডার (745 MB)? এই মাপে তার বর্গ হতো 4000 pixel-এর বেশি চওড়া: বেশিরভাগ পর্দার চেয়ে বড়।",
   "First load of each page": "প্রতিটা পাতার প্রথমবার আসা", "Kilobytes of JavaScript after gzip. 102 KB of each bar is shared by all pages.": "Gzip-এর পর কত kilobyte JavaScript। প্রতিটা দাগের 102 KB সব পাতার ভাগ করা।", "{}: shared {} KB": "{1}: ভাগ করা {2} KB", "{}: helpers {} KB": "{1}: সহায়ক {2} KB", "{}: only this page {} KB": "{1}: শুধু এই পাতার {2} KB",
   "shared by all (React, Next.js)": "সবার ভাগ করা (React, Next.js)", "helpers (translations, API client)": "সহায়ক (অনুবাদ, API client)", "only this page": "শুধু এই পাতার", "{}: {} ms": "{1}: {2} ms", "{}: {} KB": "{1}: {2} KB",
+  "Many people come at the same moment": "একই মুহূর্তে অনেক মানুষ আসে", "Each needs a wait of 100 ms. A simple model; the real measurement with 100 people is in the table below.": "প্রত্যেকের 100 ms অপেক্ষা লাগে। এটা সহজ একটা মডেল; 100 জনের আসল মাপ নিচের টেবিলে।",
+  "With {} people, the blocking way needs {} times longer than await.": "{1} জন হলে আটকে রাখা উপায়ে await-এর চেয়ে {2} গুণ সময় লাগে।", "def (40 threads)": "def (40টা thread)",
+  "A map of meaning": "মানের মানচিত্র", "Choose a question. The nearest texts by direction are found. The map is drawn by hand with two numbers; real models use hundreds.": "একটা প্রশ্ন বাছুন। দিক ধরে সবচেয়ে কাছের লেখা খুঁজে পাওয়া যায়। মানচিত্রটা হাতে আঁকা, দুটো সংখ্যা দিয়ে; আসল মডেলে থাকে শত শত।",
+  "Delivery inside Dhaka: 60 taka": "ঢাকার ভেতরে ডেলিভারি: 60 টাকা", "Outside Dhaka: 120 taka": "ঢাকার বাইরে: 120 টাকা", "Return within 7 days": "7 দিনের মধ্যে ফেরত", "Refund by bKash": "bKash-এ টাকা ফেরত", "Open 10 am to 8 pm": "সকাল 10টা থেকে রাত 8টা খোলা", "Closed on Friday": "শুক্রবার বন্ধ",
+  "What does shipping cost?": "পাঠাতে কত খরচ?", "Can I send it back?": "ফেরত পাঠানো যাবে?", "When can I come?": "কখন আসতে পারি?", "Do you sell helicopters?": "আপনারা কি helicopter বেচেন?",
+  "Something is always the nearest, also for a helicopter. The order alone never says: we don't know this.": "কিছু একটা সবসময়ই সবচেয়ে কাছে, helicopter-এর জন্যও। শুধু ক্রম কখনো বলে না: এটা আমরা জানি না।", "Nearest: {}. Similarity {}.": "সবচেয়ে কাছে: {1}। মিল {2}।", "the question": "প্রশ্ন", "the two nearest texts": "সবচেয়ে কাছের দুটো লেখা",
   // very general ones must stay last: the first match wins
   "{}:": "{1}:", "{} of {}": "{1} / {2}"
 };

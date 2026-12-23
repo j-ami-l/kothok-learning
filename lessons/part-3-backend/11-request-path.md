@@ -80,6 +80,8 @@ A worker job also calls it, and a job has no status codes. The service raises an
 
 A request passes doors: site, page, number, shape, identity, rules, data. Each door has one job. Routers speak HTTP; services know the business.
 
+**Go deeper, from zero:** [Guide 2: FastAPI from zero](../../guides/g02-fastapi-zero.md) · [Guide 3: FastAPI the way Kothok uses it](../../guides/g03-fastapi-in-kothok.md) · [Guide 5: Pydantic, the guard for data](../../guides/g05-pydantic.md)
+
 ---
 
 ← [10 Async: waiting without blocking](../part-3-backend/10-async.md) · [Syllabus](../../SYLLABUS.md) · [12 Database and migrations](../part-3-backend/12-database-migrations.md) →

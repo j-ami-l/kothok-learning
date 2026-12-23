@@ -94,6 +94,8 @@ Each model draws its own map. Coordinates from two different maps cannot be comp
 
 Search by meaning and by letters, join by place, filter inside. The order alone is not enough: you also need a minimum similarity to be able to say "not sure".
 
+**Go deeper, from zero:** [Guide 10: Embeddings and pgvector](../../guides/g10-embeddings-pgvector.md) · [Guide 11: Search that finds: trigrams, hybrid and reranker](../../guides/g11-hybrid-search.md)
+
 ---
 
 ← [21 Approval and knowledge releases](../part-4-knowledge/21-approval-releases.md) · [Syllabus](../../SYLLABUS.md) · [23 Grounded answers and "not sure"](../part-5-answers/23-grounded-answers.md) →

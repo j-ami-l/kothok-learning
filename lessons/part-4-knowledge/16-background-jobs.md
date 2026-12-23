@@ -81,6 +81,8 @@ The worker can be faster than you think. If the row does not exist yet, the job 
 
 Slow work goes to a worker through a queue. Good jobs carry ids, can run twice safely, retry only what can heal, and always finish with a clear status.
 
+**Go deeper, from zero:** [Guide 8: Redis and arq, zero to deep](../../guides/g08-redis-arq.md)
+
 ---
 
 ← [15 Uploads and file storage](../part-4-knowledge/15-uploads-storage.md) · [Syllabus](../../SYLLABUS.md) · [17 Parsing and Bangla text](../part-4-knowledge/17-parsing-bangla.md) →

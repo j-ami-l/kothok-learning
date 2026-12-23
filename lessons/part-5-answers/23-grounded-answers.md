@@ -98,6 +98,8 @@ Yes: the approved text is old, search found the wrong chunk, or the model mixed 
 
 Search first, then write only from what was found. Code decides when we don't know. Text from outside is data, never an order.
 
+**Go deeper, from zero:** [Guide 9: RAG from zero](../../guides/g09-rag-zero.md) · [Guide 12: Language models and prompts](../../guides/g12-language-models.md)
+
 ---
 
 ← [22 Hybrid search](../part-5-answers/22-hybrid-search.md) · [Syllabus](../../SYLLABUS.md) · [24 Streaming chat](../part-5-answers/24-streaming-chat.md) →

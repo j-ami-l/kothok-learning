@@ -69,6 +69,8 @@ Probably B. The budget for the first word is 400 ms, and 900 ms breaks it. But f
 
 Choose models with your own exam in your own language. Split the results, keep the exam fair, and repeat it when something changes.
 
+**Go deeper, from zero:** [Guide 13: Is your RAG good? Measure it](../../guides/g13-rag-quality.md)
+
 ---
 
 ← [28 Cache, fact lookup, reranker](../part-6-latency/28-cache-facts-rerank.md) · [Syllabus](../../SYLLABUS.md) · [30 Scenarios and simulated callers](../part-7-verification/30-test-callers.md) →

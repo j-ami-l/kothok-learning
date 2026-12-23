@@ -69,6 +69,8 @@ Good: a fact on the border appears whole in one of them. Bad: more rows, and the
 
 One chunk, one topic, with its title and origin. Cut at headings first, at sentences second, and never inside a number, a table row or a word.
 
+**Go deeper, from zero:** [Guide 9: RAG from zero](../../guides/g09-rag-zero.md)
+
 ---
 
 ← [18 The crawler and the SSRF guard](../part-4-knowledge/18-crawler.md) · [Syllabus](../../SYLLABUS.md) · [20 Facts: extract, missing, conflicting](../part-4-knowledge/20-facts.md) →

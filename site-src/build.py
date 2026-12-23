@@ -29,14 +29,14 @@ TEXT = {
            "try": "Try it here", "plain": "The same picture as text", "script": "This picture needs JavaScript.", "scroll": "Diagram, can be scrolled",
            "names": {"know": "knowledge", "cust": "people", "sys": "our programs", "ai": "AI models", "good": "✓ checked, good", "stop": "✕ stop or warning"},
            "levels": {"basic": "basic", "medium": "medium", "deep": "deep"}, "done": "Mark this lesson as finished", "pager": "Next and previous",
-           "where": "Lesson {} of 45, {}", "dives": "Deep dives", "ref": "Reference", "start": "Start", "site": "Learn Kothok", "skip": "Skip to the lesson",
+           "where": "Lesson {} of 45, {}", "dives": "Deep dives", "guides": "Tool guides: zero to deep", "guide": r"^Guide \d+: ", "ref": "Reference", "start": "Start", "site": "Learn Kothok", "skip": "Skip to the lesson",
            "menu": "Lessons", "search": "Search", "theme": "Light / dark", "theme_l": "Change light or dark colours", "all": "All lessons",
            "hint": "Try: cache, RLS, bundle", "search_l": "Search all lessons"},
     "bn": {"dir": "bn/", "picture": "## ছবি", "steps": "ধাপে-ধাপে", "step_h": "\n## ধাপে ধাপে", "lesson": r"^পাঠ \d+: ", "deep": r"^গভীরে \d+: ",
            "try": "এখানেই চেষ্টা করুন", "plain": "একই ছবি, লেখা দিয়ে (ইংরেজি)", "script": "এই ছবির জন্য JavaScript লাগে।", "scroll": "ছবি, পাশে সরানো যায়",
            "names": {"know": "জ্ঞান", "cust": "মানুষ", "sys": "আমাদের প্রোগ্রাম", "ai": "AI মডেল", "good": "✓ যাচাই করা, ভালো", "stop": "✕ থামা বা সতর্কতা"},
            "levels": {"basic": "সহজ", "medium": "মাঝারি", "deep": "গভীর"}, "done": "এই পাঠ শেষ হয়েছে", "pager": "আগের আর পরের",
-           "where": "45 পাঠের {} নম্বর, {}", "dives": "আরও গভীরে", "ref": "সহায়ক পাতা (ইংরেজি)", "start": "শুরু", "site": "Kothok শিখুন", "skip": "সরাসরি পাঠে যান",
+           "where": "45 পাঠের {} নম্বর, {}", "dives": "আরও গভীরে", "guides": "টুলের গাইড: শূন্য থেকে গভীর", "guide": r"^গাইড \d+: ", "ref": "সহায়ক পাতা (ইংরেজি)", "start": "শুরু", "site": "Kothok শিখুন", "skip": "সরাসরি পাঠে যান",
            "menu": "পাঠ", "search": "খুঁজুন", "theme": "রং", "theme_l": "আলো বা অন্ধকার রং বাছুন", "all": "সব পাঠ",
            "hint": "যেমন: cache, RLS, bundle", "search_l": "সব পাঠে খুঁজুন"}}
 PARTS_BN = {"Part 0": "পুরো ছবিটা", "Part 1": "পরিকল্পনা আর Git", "Part 2": "Docker", "Part 3": "Backend", "Part 4": "জ্ঞান ভেতরে যায়",
@@ -608,7 +608,7 @@ def same_files():
         return {"headings": len(re.findall(r"^#+ ", t, re.M)), "table rows": len(re.findall(r"^\|", t, re.M)), "questions": t.count("<details>"),
                 "steps": len(re.findall(r"^\*\*\d+\. ", t, re.M)), "pictures": re.findall(r"<!-- viz:\S+", t), "code blocks": sorted(code), "links": sorted(links)}
 
-    for folder in ("lessons", "deep-dives"):
+    for folder in ("lessons", "deep-dives", "guides"):
         en, bn = ({p.relative_to(base): p for p in (base / folder).rglob("*.md")} for base in (ROOT, ROOT / "bn"))
         for k in sorted(en.keys() ^ bn.keys()):
             problems.append(f"{k}: exists in only one language")
@@ -632,13 +632,14 @@ def plan(names):
             PAGES[p] = items[-1][2]
             order.append((p, p.name[:2], title, name))
         groups.append((name, items))
-    items = []
-    for p in sorted((base / "deep-dives").glob("*.md")):
-        title = re.sub(x["deep"], "", title_of(p))
-        items.append((p.name[:2], title, f"{x['dir']}deep/{p.stem}.html"))
-        PAGES[p] = items[-1][2]
-        order.append((p, p.name[:2], title, x["dives"]))
-    groups.append((x["dives"], items))
+    for folder, name, title_re, out in (("deep-dives", x["dives"], x["deep"], "deep"), ("guides", x["guides"], x["guide"], "guides")):
+        items = []
+        for p in sorted((base / folder).glob("*.md")):
+            key, title = p.name.split("-")[0], re.sub(title_re, "", title_of(p))
+            items.append((key, title, f"{x['dir']}{out}/{p.stem}.html"))
+            PAGES[p] = items[-1][2]
+            order.append((p, key, title, name))
+        groups.append((name, items))
     items = []
     for f in ["reference/glossary.md", "reference/commands.md", "reference/decisions.md", "reference/dependencies.md",
               "reference/troubleshooting.md", "mini-kothok/README.md", "SYLLABUS.md", "PROGRESS.md", "BUILD-LOG.md"]:
@@ -710,27 +711,29 @@ def home():
     lines = ""
     for name, items in GROUPS[:-1]:
         no, _, t = name.partition(": ")
-        q = (QUESTIONS_BN if b else QUESTIONS).get(no, "গতি, load, bundle, দলিল আর সংযোগ, আসল মাপ সহ।" if b else "Speed, loading, bundles, documents and connections, with real measurements.")
+        q = GUIDE_LINE[LANG] if name == TEXT[LANG]["guides"] else (QUESTIONS_BN if b else QUESTIONS).get(no, "গতি, load, bundle, দলিল আর সংযোগ, আসল মাপ সহ।" if b else "Speed, loading, bundles, documents and connections, with real measurements.")
         stops = "".join(f'<li data-key="{k}"><a href="{rel(here, h)}">{esc(x)}</a></li>' for k, x, h in items)
-        lines += f'<section class="part"><h3>{esc(t or no)}</h3><p>{esc(q)}</p><ol>{stops}</ol></section>'
-    first, speed, lines_ = (rel(here, GROUPS[g][1][n][2]) for g, n in ((0, 0), (10, 0), (10, 5)))
+        lines += f'<section class="part"><h3>{esc(name if name == TEXT[LANG]["guides"] else t or no)}</h3><p>{esc(q)}</p><ol>{stops}</ol></section>'
+    first, guide, speed, lines_ = (rel(here, GROUPS[g][1][n][2]) for g, n in ((0, 0), (11, 1), (10, 0), (10, 5)))
     if b:
         return f"""<div class="hero"><p class="ask-bn">ঢাকার ভিতরে ডেলিভারি চার্জ কত?</p>
 <h1>একটা প্রশ্নের পিছু নিয়ে পুরো Kothok ঘুরে দেখুন</h1>
-<p>কাস্টমার জানতে চায় ঢাকার ভেতরে ডেলিভারির খরচ কত। প্রায় এক সেকেন্ডে সে সত্যি উত্তর পায়, সাথে উৎস। মাঝখানে যা যা ঘটে, এই কোর্স তার সবটা বোঝায়: 45টা পাঠ, 6টা গভীর পাতা, আর ছোট একটা Kothok, যেটা আপনি ভাঙতে আর ঠিক করতে পারেন।</p>
-<p class="go"><a class="btn" id="continue" href="{first}">পাঠ 1 দিয়ে শুরু করুন</a> <a href="{speed}">API কত দ্রুত?</a> <a href="{lines_}">সব সংযোগ দেখুন</a></p></div>
+<p>কাস্টমার জানতে চায় ঢাকার ভেতরে ডেলিভারির খরচ কত। প্রায় এক সেকেন্ডে সে সত্যি উত্তর পায়, সাথে উৎস। মাঝখানে যা যা ঘটে, এই কোর্স তার সবটা বোঝায়: 45টা পাঠ, টুলের 17টা গাইড (শূন্য থেকে গভীর), 6টা গভীর পাতা, আর ছোট একটা Kothok, যেটা আপনি ভাঙতে আর ঠিক করতে পারেন।</p>
+<p class="go"><a class="btn" id="continue" href="{first}">পাঠ 1 দিয়ে শুরু করুন</a> <a href="{guide}">শূন্য থেকে FastAPI</a> <a href="{speed}">API কত দ্রুত?</a> <a href="{lines_}">সব সংযোগ দেখুন</a></p></div>
 {viz("home")}
 <h2>পথটা</h2><p class="lead">পথটা তথ্যের সাথে চলে: আগে কীভাবে বানাই, তারপর জ্ঞান ভেতরে যায়, উত্তর বের হয়, দ্রুত হয়, ঠিক বলে প্রমাণিত হয়, আর কাস্টমারের কাছে পৌঁছায়। ওপর থেকে নিচে যান।</p>
 <div class="parts">{lines}</div>"""
     return f"""<div class="hero"><p class="ask-bn" lang="bn">ঢাকার ভিতরে ডেলিভারি চার্জ কত?</p>
 <h1>Follow one question through the whole of Kothok</h1>
-<p>A customer asks what delivery inside Dhaka costs. In about a second they get a true answer with its source. This course explains everything that happens in between: 45 lessons, 6 deep dives, and a small Kothok you can break and repair.</p>
-<p class="go"><a class="btn" id="continue" href="{first}">Start with lesson 1</a> <a href="{speed}">How fast is the API?</a> <a href="{lines_}">See every connection</a></p></div>
+<p>A customer asks what delivery inside Dhaka costs. In about a second they get a true answer with its source. This course explains everything that happens in between: 45 lessons, 17 tool guides from zero to deep, 6 deep dives, and a small Kothok you can break and repair.</p>
+<p class="go"><a class="btn" id="continue" href="{first}">Start with lesson 1</a> <a href="{guide}">FastAPI from zero</a> <a href="{speed}">How fast is the API?</a> <a href="{lines_}">See every connection</a></p></div>
 {viz("home")}
 <h2>The route</h2><p class="lead">It follows the data: first how we build, then knowledge goes in, an answer comes out, it gets fast, it is proved right, and it reaches customers. Go from top to bottom.</p>
 <div class="parts">{lines}</div>"""
 
 
+GUIDE_LINE = {"en": "FastAPI, Pydantic, database, Redis, RAG, search, AI models, React and tests. Each one starts at zero.",
+              "bn": "FastAPI, Pydantic, database, Redis, RAG, search, AI মডেল, React আর test। প্রতিটা শূন্য থেকে শুরু।"}
 QUESTIONS = {"Part 0": "What are we building?", "Part 1": "How does an idea become an issue, then code?",
              "Part 2": "How does it all start with one command?", "Part 3": "How does one request travel safely?",
              "Part 4": "How does a website become approved knowledge?", "Part 5": "How does a question become a true answer?",

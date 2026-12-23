@@ -1075,3 +1075,224 @@ s +x | Library code that nobody imports falls off, for example more than 1000 ic
 s a>own i>own | Code for this page goes into its own small file.
 s r>sh | Code that every page needs goes into shared files.
 s own>b sh>b | The browser takes the shared files, some helpers and the page file. On the next page it already has the shared ones.
+
+@g02-path What FastAPI does before your function runs
+n b 0 0 c Browser
+n u 1 0 s Uvicorn / speaks HTTP
+n r 2 0 s Router / which function?
+n p 3 0 s Pydantic in / right shape?
+n f 2 1.2 g Your function / a few lines
+n o 1 1.2 s Pydantic out / response_model
+n x 3 1.2 x 422 / exact place
+e b u
+e u r
+e r p
+e p f
+e f o
+e o b
+e p x
+c Good input
+s b>u | A request arrives as plain text over the network.
+s u>r | Uvicorn makes a clean object of it and hands it to FastAPI.
+s r>p | Path and method choose the function. Now its types are used.
+s p>f | "7" becomes the number 7, and JSON becomes an object. Your function gets finished values.
+s f>o | You return data. Only the fields of response_model stay.
+s o>b | JSON, a status code, done.
+c Wrong input
+s b>u>r | Somebody asks for /sources/abc.
+s r>p | "abc" is not a number.
+s p>x | The answer is 422 with the exact place. Your function never ran.
+
+@g03-deps Who brings what: the chain of dependencies
+n set 0 0 s get_settings
+n usr 1 0 s current_user / cookie, session
+n ws 2 0 s workspace user / which shop?
+n rol 3 0 s require_role / owner or staff?
+n fn 3 1.2 g add_source / the real work
+n st 0 1.2 k get_file_storage
+n q 1 1.2 k get_job_queue
+n no 4 0 x 401 or 403
+e set usr
+e usr ws
+e ws rol
+e rol fn
+e st fn under
+e q fn
+e set st
+e rol no
+c An owner uploads a file
+s set>usr | FastAPI starts at the beginning of the chain: the settings.
+s usr>ws | The cookie says who it is. This runs only once in each request.
+s ws>rol | The user has chosen a shop.
+s rol>fn | The role is right. The door opens.
+s q>fn | The queue comes too. The function did not search for anything itself.
+c A reviewer tries it
+s set>usr>ws>rol | The same chain, with a real user.
+s rol>no | The role is not allowed: 403. The function never starts.
+
+@g04-loop One loop, many visitors
+n in 0 0.6 c Requests
+n loop 1 0.6 s Event loop / one waiter
+n db 2 0 k Database / waiting: await
+n th 2 0.6 s Thread pool / 40 threads
+n wk 2 1.2 s Worker / heavy thinking
+n bad 1 1.8 x time.sleep / in async def
+e in loop
+e loop db
+e loop th
+e loop wk
+e loop bad
+c Waiting with await
+s in>loop | A request comes. The loop starts your function.
+s loop>db | It asks the database and says: wake me later. The loop is free for others.
+c An old library that blocks
+s in>loop | The function is written with "def".
+s loop>th | It gets its own thread. The loop stays free. But only 40 fit at the same time.
+c Reading a big PDF
+s in>loop | This is thinking, not waiting.
+s loop>wk | The API only leaves a job. Another process does the heavy part.
+c The mistake
+s in>loop | The function is "async def", but it calls time.sleep.
+s loop>bad | The only waiter stands still. Everybody waits, even for /health.
+
+@g07-session What a session does for one request
+n rq 0 0 c Your function
+n se 1 0 s Session / the basket
+n po 2 0 s Pool / 5 + 10 connections
+n pg 3 0 k PostgreSQL
+n ok 2 1.2 g Commit / real for all
+n no 1 1.2 x Rollback / nothing changed
+e rq se
+e se po
+e po pg
+e pg ok
+e se no
+c Everything works
+s rq>se | "async with tenant_session": a new basket.
+s se>po | It borrows an open connection. Nobody opens a new one.
+s po>pg | First set_config: this transaction belongs to this shop. Then your SQL.
+s pg>ok | The block ends. Commit. The connection goes back to the pool.
+c An error in the middle
+s rq>se | The same beginning. Then your code raises an error.
+s se>no | Everything in the basket is thrown away. No half-finished change.
+
+@g08-job The life of a job
+n api 0 0 s API / enqueue
+n q 1 0 k Redis queue / ingest
+n w 2 0 s Worker / takes the job
+n ok 3 0 g Done
+n re 2 1.2 s Try again / after 2, 4 s
+n bad 3 1.2 x Failed / with a reason
+e api q
+e q w
+e w ok
+e w re
+e re q
+e w bad
+c Normal
+s api>q | The API writes the name of the function and two ids. Less than a millisecond of work.
+s q>w | A free worker takes it.
+s w>ok | Finished. The job leaves the list.
+c Storage is away for a moment
+s api>q>w | The worker starts, but the file storage does not answer.
+s w>re | "Retry": wait 2 seconds, next time 4.
+s re>q>w | The job comes again. So it must not hurt when it runs twice.
+s w>ok | This time it works.
+c The PDF is broken
+s api>q>w | The worker opens the file.
+s w>bad | Trying again would not help. The owner sees "failed", with the reason.
+
+@g09-rag The two halves of RAG
+n src 0 0 k Website, files
+n cl 1 0 s Clean and cut
+n em 2 0 a Embedding / text to numbers
+n ap 3 0 g Owner approves
+n db 4 0 k Chunks / in PostgreSQL
+n q 0 1.2 c Question
+n se 1 1.2 s Search / the best 8
+n pr 2 1.2 s Prompt / rules + chunks
+n lm 3 1.2 a Model writes
+n an 4 1.2 c Answer + source
+e src cl
+e cl em
+e em ap
+e ap db
+e q se
+e se pr
+e pr lm
+e lm an
+e db se tb
+c Prepare (once)
+s src>cl | The price list is read, cleaned and cut into small pieces.
+s cl>em | Each piece becomes a list of numbers that describes its meaning.
+s em>ap | Nothing is used before the owner says yes.
+s ap>db | Text and numbers lie in the same table.
+c Answer (each time)
+s q>se | "ঢাকার ভিতরে ডেলিভারি চার্জ কত?"
+s db>se | The search takes the best 8 approved chunks of this shop.
+s se>pr | Rules, chunks and question become one text.
+s pr>lm | The model reads this text, and only this text.
+s lm>an | "৬০ টাকা", with the source.
+
+@g12-prompt What goes into the model, and what comes out
+n ru 0 0 s Rules / from us
+n ev 0 0.8 k Evidence / approved chunks
+n qu 0 1.6 c Question / from outside
+n pr 1 0.8 s Prompt / one text
+n lm 2 0.8 a Language model
+n ch 3 0.8 g Checked, streamed
+n sa 3 1.8 x "Not sure" / + a human
+e ru pr
+e ev pr
+e qu pr
+e pr lm
+e lm ch
+e lm sa
+c A normal question
+s ru>pr | Five fixed rules, and the rules for this kind of business.
+s ev>pr | The chunks, marked as data. Tags inside them are made harmless.
+s qu>pr | The question is marked as data too. It gives no orders.
+s pr>lm | The model continues this text, token by token.
+s lm>ch | The words go out one by one, with the source at the end.
+c The model fails
+s pr>lm | The provider does not answer in time.
+s lm>sa | A fixed, safe text and a human. Never silence, never a guess.
+
+@g14-state The circle of React
+n st 0 0 k State / what is true now
+n dr 1 0 s Component / draws
+n pg 2 0 c Page / what you see
+n ev 2 1.2 c Click
+n ap 1 1.2 s API / in the background
+n se 0 1.2 s setState / a new value
+e st dr
+e dr pg
+e pg ev
+e ev ap
+e ap se
+e se st
+s st>dr | The state says: two sources, one of them is being read.
+s dr>pg | The component describes the page for exactly this state.
+s pg>ev | You click "Delete".
+s ev>ap | The API deletes the source.
+s ap>se | A new list without this source is given to setSources.
+s se>st | The state has changed, so React draws again. You never change the page by hand.
+
+@g15-server Server part and browser part
+n rq 0 0 c /bn/sources
+n sv 1 0 s Server component / no JS sent
+n ht 2 0 k HTML / readable at once
+n js 2 1.2 s JavaScript / "use client"
+n hy 3 0.6 g Hydration / buttons work
+n api 3 1.8 k API / the data
+e rq sv
+e sv ht
+e sv js
+e ht hy
+e js hy
+e hy api
+s rq>sv | The address chooses the folder. The server draws the page and the menu.
+s sv>ht | Finished HTML comes first. You can read already.
+s sv>js | Only parts with "use client" send JavaScript.
+s js>hy | React connects the buttons with the HTML that is already there.
+s hy>api | Now the page asks the API for the sources, with your cookie.

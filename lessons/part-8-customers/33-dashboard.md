@@ -78,6 +78,8 @@ Handwritten types are a promise nobody checks. When the backend renames a field,
 
 The dashboard is React parts with generated API types, two complete languages, and the backend as the only judge. When you poll, never let an old reply win.
 
+**Go deeper, from zero:** [Guide 14: TypeScript and React from zero](../../guides/g14-typescript-react.md) · [Guide 15: Next.js, two languages and Tailwind](../../guides/g15-nextjs.md)
+
 ---
 
 ← [32 Readiness Score, gates, report](../part-7-verification/32-readiness-score.md) · [Syllabus](../../SYLLABUS.md) · [34 The chat widget](../part-8-customers/34-widget.md) →

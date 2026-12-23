@@ -77,3 +77,5 @@ python3 practice/check.py i18n
 ## সারাংশ
 
 Dashboard মানে React-এর টুকরো, মেশিনে বানানো API type, সম্পূর্ণ দুই ভাষা, আর একমাত্র বিচারক backend। Polling করলে পুরোনো জবাবকে কখনো জিততে দেবেন না।
+
+**শূন্য থেকে গভীরে:** [গাইড 14: শূন্য থেকে TypeScript আর React](../../guides/g14-typescript-react.md) · [গাইড 15: Next.js, দুই ভাষা আর Tailwind](../../guides/g15-nextjs.md)

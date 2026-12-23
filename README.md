@@ -28,7 +28,9 @@ It opens http://localhost:8200. Only your laptop can see it. Stop it with `Ctrl+
 | [PROGRESS.md](PROGRESS.md) | Your checklist. Tick a box when you can *explain* the lesson |
 | `lessons/` | The lessons, simple to deep |
 | `deep-dives/` | Six pages with real measurements: [API speed](deep-dives/d1-how-fast-is-the-api.md) · [many people at once](deep-dives/d2-many-people-at-once.md) · [how a page loads](deep-dives/d3-how-a-page-loads.md) · [bundling](deep-dives/d4-how-bundling-works.md) · [the design documents](deep-dives/d5-how-we-keep-the-design-documents.md) · [every connection](deep-dives/d6-every-connection.md) |
-| `bn/` | The same lessons and deep dives in Bangla |
+| `guides/` | 17 guides from zero to deep: Python, FastAPI, Pydantic, PostgreSQL, SQLAlchemy, Redis, RAG, embeddings, search, AI models, React, Next.js, tests. Start with [FastAPI from zero](guides/g02-fastapi-zero.md), or find a topic on [the map](guides/g17-toolbox.md) |
+| [experiments/](experiments/README.md) | Two small programs that you start and measure: FastAPI and the database |
+| `bn/` | The same lessons, guides and deep dives in Bangla |
 | `practice/` | Small coding exercises that check themselves |
 | [mini-kothok/](mini-kothok/README.md) | A small working copy of Kothok's ideas, built in 9 steps with Docker |
 | `reference/` | [Words](reference/glossary.md) · [commands](reference/commands.md) · [every dependency and why](reference/dependencies.md) · [every decision and why](reference/decisions.md) · [when things break](reference/troubleshooting.md) |

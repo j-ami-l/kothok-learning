@@ -111,6 +111,30 @@ Practice levels: 🟢 basic (follow it) · 🟡 medium (change it) · 🔴 deep 
 | 44 | [Operations: backup, load test, incidents](lessons/part-9-ship/44-operations.md) | REL-2 to REL-4 | 📐 | backup drill |
 | 45 | [Final project](lessons/part-9-ship/45-final-project.md) | all | — | build a feature |
 
+### Tool guides: zero to deep
+
+Each guide starts at zero with one tool or idea, and ends with how Kothok uses it. You can read them in order, or when a lesson sends you there. Guide 17 has a map of every concept.
+
+| Guide | Topic | Read it |
+|---|---|---|
+| 1 | [The Python you need for Kothok](guides/g01-python.md) | Before Part 3 |
+| 2 | [FastAPI from zero](guides/g02-fastapi-zero.md) | Lesson 11 |
+| 3 | [FastAPI the way Kothok uses it](guides/g03-fastapi-in-kothok.md) | Lesson 14 |
+| 4 | [Why FastAPI is fast, and when it is not](guides/g04-fastapi-speed.md) | Lesson 11 |
+| 5 | [Pydantic, the guard for data](guides/g05-pydantic.md) | Lesson 11 |
+| 6 | [PostgreSQL and SQL, zero to deep](guides/g06-postgresql.md) | Lesson 12 |
+| 7 | [SQLAlchemy, asyncpg and Alembic](guides/g07-sqlalchemy.md) | Lesson 13 |
+| 8 | [Redis and arq, zero to deep](guides/g08-redis-arq.md) | Lesson 16 |
+| 9 | [RAG from zero](guides/g09-rag-zero.md) | Lesson 19 |
+| 10 | [Embeddings and pgvector](guides/g10-embeddings-pgvector.md) | Lesson 22 |
+| 11 | [Search that finds: trigrams, hybrid and reranker](guides/g11-hybrid-search.md) | Lesson 22 |
+| 12 | [Language models and prompts](guides/g12-language-models.md) | Lesson 24 |
+| 13 | [Is your RAG good? Measure it](guides/g13-rag-quality.md) | Lesson 29 |
+| 14 | [TypeScript and React from zero](guides/g14-typescript-react.md) | Before lesson 33 |
+| 15 | [Next.js, two languages and Tailwind](guides/g15-nextjs.md) | Lesson 33 |
+| 16 | [Tests from zero: pytest and Vitest](guides/g16-testing.md) | Lesson 40 |
+| 17 | [The rest of the toolbox, and the map of everything](guides/g17-toolbox.md) | Any time |
+
 ### Deep dives
 
 Read them after the part they belong to.

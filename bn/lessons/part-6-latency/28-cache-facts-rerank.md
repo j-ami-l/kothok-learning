@@ -91,3 +91,5 @@ python3 practice/check.py cache
 ## সারাংশ
 
 Cache করুন workspace আর release ধরে। Fact lookup হয় নিখুঁত, নয় চুপ। Reranker সময়মতো এলে তবেই কাজে লাগে। দ্রুত ভালো, কিন্তু দ্রুত আর ভুল হলো সবচেয়ে খারাপ ফল।
+
+**শূন্য থেকে গভীরে:** [গাইড 8: Redis আর arq, শূন্য থেকে গভীর](../../guides/g08-redis-arq.md)

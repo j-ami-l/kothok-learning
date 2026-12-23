@@ -79,3 +79,5 @@ Worker-এর job-ও এটাকে ডাকে, আর job-এর কোন�
 ## সারাংশ
 
 একটা request পার হয় দরজার পর দরজা: সাইট, পাতা, নম্বর, গঠন, পরিচয়, নিয়ম, তথ্য। প্রতিটা দরজার একটাই কাজ। Router HTTP বোঝে; service ব্যবসা বোঝে।
+
+**শূন্য থেকে গভীরে:** [গাইড 2: শূন্য থেকে FastAPI](../../guides/g02-fastapi-zero.md) · [গাইড 3: Kothok যেভাবে FastAPI ব্যবহার করে](../../guides/g03-fastapi-in-kothok.md) · [গাইড 5: Pydantic, তথ্যের পাহারাদার](../../guides/g05-pydantic.md)

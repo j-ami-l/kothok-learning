@@ -44,19 +44,30 @@ Written on 2026-12-23. The history is also in Git: `git log --oneline`.
 | Reference pages, code pages and the text drawings stay English | They are lists and code, looked up while working | Bangla readers land on English pages there |
 | Real numbers for speed and bundles | Measured on 2026-12-23 in temporary containers, which were removed | Your laptop will show other numbers |
 
+## The tool guides
+
+| Decision | Why | Price |
+|---|---|---|
+| 17 guides next to the lessons | Lessons follow the product. FastAPI, React or RAG were only taught in pieces there: no dependency injection, no thread pool, no ASGI | Some ideas appear twice, once short and once deep. Guide 17 has the map |
+| Two experiments in `experiments/` | You can check the numbers yourself | They need the images of Kothok, and you must stop them afterwards |
+| The vector test uses random numbers | No model has been chosen yet (F11) | This is the hardest case for HNSW. Real texts give better hits. The guide says so |
+
+Measured on 2026-12-23: 100 people who each wait 100 ms need 118 ms with `await`, 331 ms with threads and 10,147 ms with `time.sleep` inside `async def`.
+
 ## Checks that were run
 
 | Check | Result |
 |---|---|
 | mini-kothok from an empty database, production style | Healthy; only port 8443 open; cookie has `Secure` |
 | Rule tests: login, isolation, conflict, reviewer | 4 pass |
-| 22 labs with their solutions | 66 of 66 pass |
-| 22 labs without solutions | All "not started", no false ✓ |
+| 25 labs with their solutions | 75 of 75 pass |
+| 25 labs without solutions | All "not started", no false ✓ |
 | Backup, restore, compare | Same counts |
 | `bench.py` | Model p50 about 430 ms (400 of it is a planned wait), cache about 4 ms |
 | Widget on another address with hostile CSS | Keeps its own style; a wrong origin gets 403 |
 | Website: every page, button and slider, at 1200 and 375 pixels | No errors, nothing wider than the screen |
 | Bangla website: 51 pages and the start page, at 1200 and 375 pixels | No script errors, all text fits in its box. Found and fixed: the start page was wider than the screen, in both languages |
+| Tool guides: all 147 pages of both languages again, at 1200 and 375 pixels | No script errors, nothing wider than the screen. Fixed: two labels on the map of meaning covered each other |
 | Links | `python3 tools/check_links.py` |
 
 ## Not covered by a running example

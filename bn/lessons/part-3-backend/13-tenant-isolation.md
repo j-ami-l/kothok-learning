@@ -97,3 +97,5 @@ docker compose exec db psql "postgresql://app:app@127.0.0.1/mini"
 ## সারাংশ
 
 আমাদের কোডে bug থাকলেও RLS-এর কারণে database অন্য tenant-এর সারি দেয় না। প্রতি transaction-এ workspace সেট করুন, দুর্বল role ব্যবহার করুন, আর কিছু সেট না থাকলে কিছুই দেখাবেন না।
+
+**শূন্য থেকে গভীরে:** [গাইড 7: SQLAlchemy, asyncpg আর Alembic](../../guides/g07-sqlalchemy.md)

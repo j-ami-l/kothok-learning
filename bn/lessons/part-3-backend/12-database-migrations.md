@@ -86,3 +86,5 @@ mini-kothok-এ:
 ## সারাংশ
 
 টেবিলের নিয়ম থাকে, আর সেগুলো রাখার সবচেয়ে শক্ত জায়গা database। Migration টেবিল বদলায় ধাপে ধাপে, প্রতিটা একবার, এক সারিতে।
+
+**শূন্য থেকে গভীরে:** [গাইড 6: PostgreSQL আর SQL, শূন্য থেকে গভীর](../../guides/g06-postgresql.md) · [গাইড 7: SQLAlchemy, asyncpg আর Alembic](../../guides/g07-sqlalchemy.md)

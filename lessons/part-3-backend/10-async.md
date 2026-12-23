@@ -86,6 +86,8 @@ Threads work too, but each costs memory, and shared data needs locks. For thousa
 
 `await` means "I am waiting, others may work". Overlap your waits. Never do heavy CPU work in the event loop.
 
+**Go deeper, from zero:** [Guide 1: The Python you need for Kothok](../../guides/g01-python.md) · [Guide 4: Why FastAPI is fast, and when it is not](../../guides/g04-fastapi-speed.md)
+
 ---
 
 ← [09 Kothok's Docker, line by line](../part-2-docker/09-kothok-docker-tour.md) · [Syllabus](../../SYLLABUS.md) · [11 The path of one request](../part-3-backend/11-request-path.md) →

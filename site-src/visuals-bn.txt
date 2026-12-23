@@ -265,6 +265,49 @@
 = take job | job নাও
 = word | শব্দ
 = done + sources | শেষ + উৎস
+= speaks HTTP | HTTP বোঝে
+= right shape? | গঠন ঠিক?
+= Your function | আপনার function
+= a few lines | কয়েকটা লাইন
+= exact place | ঠিক কোথায়
+= which shop? | কোন দোকান?
+= owner or staff? | owner না staff?
+= the real work | আসল কাজ
+= one waiter | একজন ওয়েটার
+= waiting: await | অপেক্ষা: await
+= 40 threads | 40টা thread
+= heavy thinking | ভারী চিন্তা
+= in async def | async def-এর ভেতরে
+= the basket | ঝুড়ি
+= 5 + 10 connections | 5 + 10 connection
+= real for all | সবার জন্য সত্যি
+= nothing changed | কিছুই বদলায়নি
+= takes the job | job নেয়
+= Try again | আবার চেষ্টা
+= after 2, 4 s | 2, 4 সেকেন্ড পরে
+= Clean and cut | পরিষ্কার আর কাটা
+= text to numbers | লেখা থেকে সংখ্যা
+= in PostgreSQL | PostgreSQL-এ
+= the best 8 | সেরা 8টা
+= rules + chunks | নিয়ম + chunk
+= Rules | নিয়ম
+= from us | আমাদের দেওয়া
+= Evidence | প্রমাণ
+= approved chunks | অনুমোদিত chunk
+= from outside | বাইরের
+= one text | একটা লেখা
+= Checked, streamed | যাচাই করা, stream
+= + a human | + একজন মানুষ
+= what is true now | এখন যা সত্যি
+= draws | আঁকে
+= Page | পাতা
+= what you see | যা দেখেন
+= in the background | পেছনে পেছনে
+= a new value | নতুন মান
+= no JS sent | JS যায় না
+= readable at once | এখনই পড়া যায়
+= buttons work | বোতাম কাজ করে
+= the data | তথ্য
 
 @01 সাইন আপ থেকে যাচাই করা agent, আবার শুরু থেকে
 s মালিক সাইন আপ করে একটা ওয়েবসাইটের ঠিকানা বা ফাইল দেয়। লাগে কয়েক মিনিট।
@@ -652,3 +695,95 @@ s Library-র যে কোড কেউ import করে না, তা ঝর�
 s এই পাতার কোড যায় তার নিজের ছোট ফাইলে।
 s সব পাতার যা লাগে, সেই কোড যায় ভাগ করা ফাইলে।
 s ব্রাউজার নেয় ভাগ করা ফাইল, কিছু সহায়ক আর পাতার ফাইল। পরের পাতায় ভাগ করাগুলো আগে থেকেই থাকে।
+@g02-path আপনার function চলার আগে FastAPI কী করে
+c ঠিক input
+s একটা request নেটওয়ার্ক দিয়ে সাধারণ লেখা হয়ে আসে।
+s Uvicorn তা থেকে গোছানো একটা object বানিয়ে FastAPI-কে দেয়।
+s Path আর method মিলে function ঠিক করে। এবার তার type-গুলো কাজে লাগে।
+s "7" হয় সংখ্যা 7, আর JSON হয় object। আপনার function তৈরি মান পায়।
+s আপনি তথ্য ফেরত দেন। থাকে শুধু response_model-এর ঘরগুলো।
+s JSON, একটা status code, শেষ।
+c ভুল input
+s কেউ চাইল /sources/abc।
+s "abc" কোনো সংখ্যা নয়।
+s উত্তর 422, সাথে ঠিক কোথায় ভুল। আপনার function চলেইনি।
+@g03-deps কে কী এনে দেয়: dependency-র শিকল
+c মালিক একটা ফাইল upload করে
+s FastAPI শিকলের শুরু থেকে শুরু করে: settings।
+s Cookie বলে সে কে। এক request-এ এটা একবারই চলে।
+s User একটা দোকান বেছে নিয়েছে।
+s ভূমিকা ঠিক। দরজা খোলে।
+s Queue-ও আসে। Function নিজে কিছুই খুঁজতে যায়নি।
+c একজন reviewer চেষ্টা করে
+s একই শিকল, আসল একজন user।
+s ভূমিকার অনুমতি নেই: 403। Function শুরুই হয় না।
+@g04-loop একটা loop, অনেক অতিথি
+c await দিয়ে অপেক্ষা
+s একটা request আসে। Loop আপনার function চালু করে।
+s সে database-কে জিজ্ঞেস করে বলে: পরে ডেকো। Loop অন্যদের জন্য ফাঁকা।
+c পুরোনো library, যেটা আটকে রাখে
+s Function-টা "def" দিয়ে লেখা।
+s সে নিজের একটা thread পায়। Loop ফাঁকা থাকে। তবে একসাথে শুধু 40টা জায়গা।
+c বড় একটা PDF পড়া
+s এটা অপেক্ষা নয়, চিন্তা।
+s API শুধু একটা job রেখে যায়। ভারী কাজটা করে আলাদা একটা process।
+c ভুলটা
+s Function-টা "async def", কিন্তু ভেতরে time.sleep ডাকে।
+s একমাত্র ওয়েটার দাঁড়িয়ে আছে। সবাই অপেক্ষা করে, /health-ও।
+@g07-session এক request-এ session কী করে
+c সব ঠিক চলে
+s "async with tenant_session": নতুন একটা ঝুড়ি।
+s সে খোলা একটা connection ধার নেয়। কেউ নতুন খোলে না।
+s আগে set_config: এই transaction এই দোকানের। তারপর আপনার SQL।
+s Block শেষ। Commit। Connection আবার pool-এ ফেরে।
+c মাঝখানে একটা error
+s শুরুটা একই। তারপর আপনার কোডে error হয়।
+s ঝুড়ির সব ফেলে দেওয়া হয়। আধা বদল থাকে না।
+@g08-job একটা job-এর জীবন
+c সাধারণ
+s API লেখে function-এর নাম আর দুটো id। এক millisecond-এরও কম কাজ।
+s ফাঁকা একটা worker সেটা নেয়।
+s শেষ। Job তালিকা থেকে চলে যায়।
+c Storage একটু সময় নেই
+s Worker শুরু করে, কিন্তু file storage উত্তর দেয় না।
+s "Retry": 2 সেকেন্ড অপেক্ষা, পরের বার 4।
+s Job আবার আসে। তাই দুবার চললেও যেন ক্ষতি না হয়।
+s এবার কাজ হয়।
+c PDF-টা নষ্ট
+s Worker ফাইলটা খোলে।
+s আবার চেষ্টা করে লাভ নেই। মালিক দেখে "failed", সাথে কারণ।
+@g09-rag RAG-এর দুই অর্ধেক
+c তৈরি করা (একবার)
+s দামের তালিকা পড়া হয়, পরিষ্কার হয়, আর ছোট টুকরোয় কাটা হয়।
+s প্রতিটা টুকরো হয় সংখ্যার তালিকা, যা তার মানে বোঝায়।
+s মালিক হ্যাঁ বলার আগে কিছুই ব্যবহার হয় না।
+s লেখা আর সংখ্যা একই টেবিলে থাকে।
+c উত্তর দেওয়া (প্রতিবার)
+s "ঢাকার ভিতরে ডেলিভারি চার্জ কত?"
+s Search এই দোকানের সেরা 8টা অনুমোদিত chunk নেয়।
+s নিয়ম, chunk আর প্রশ্ন মিলে একটা লেখা হয়।
+s মডেল এই লেখা পড়ে, শুধু এটাই।
+s "৬০ টাকা", সাথে উৎস।
+@g12-prompt মডেলে কী ঢোকে, আর কী বের হয়
+c সাধারণ একটা প্রশ্ন
+s পাঁচটা বাঁধা নিয়ম, আর এই ধরনের ব্যবসার নিয়ম।
+s Chunk-গুলো, তথ্য হিসেবে চিহ্ন দেওয়া। ভেতরের tag নিরীহ করা হয়।
+s প্রশ্নটাও তথ্য হিসেবে চিহ্ন দেওয়া। সে আদেশ দেয় না।
+s মডেল এই লেখাটাই চালিয়ে যায়, token-এর পর token।
+s শব্দগুলো একে একে বের হয়, শেষে উৎস।
+c মডেল কাজ করছে না
+s Provider সময়মতো উত্তর দেয় না।
+s বাঁধা, নিরাপদ একটা লেখা আর একজন মানুষ। কখনো চুপ নয়, কখনো আন্দাজ নয়।
+@g14-state React-এর চক্র
+s State বলে: দুটো source, একটা এখনও পড়া হচ্ছে।
+s Component ঠিক এই অবস্থার পাতাটা বর্ণনা করে।
+s আপনি "Delete" চাপেন।
+s API source-টা মুছে ফেলে।
+s এটা ছাড়া নতুন একটা তালিকা setSources-কে দেওয়া হয়।
+s State বদলেছে, তাই React আবার আঁকে। পাতা কখনো হাতে বদলাতে হয় না।
+@g15-server সার্ভারের অংশ আর ব্রাউজারের অংশ
+s ঠিকানা folder বেছে নেয়। সার্ভার পাতা আর মেনু আঁকে।
+s আগে আসে তৈরি HTML। এখনই পড়া যায়।
+s শুধু "use client" দেওয়া অংশ JavaScript পাঠায়।
+s আগে থেকে থাকা HTML-এর সাথে React বোতামগুলো জোড়া দেয়।
+s এবার পাতা আপনার cookie নিয়ে API-র কাছে source-গুলো চায়।

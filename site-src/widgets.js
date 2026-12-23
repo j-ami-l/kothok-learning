@@ -302,4 +302,37 @@ W["d4-pages"] = f => {
   }), el("div", { className: "legend" }, ...[["ai", "shared by all (React, Next.js)"], ["know", "helpers (translations, API client)"], ["cust", "only this page"]].map(([k, t]) => el("span", { className: "k-" + k, textContent: t }))));
 };
 
+W["g04-crowd"] = f => {
+  title(f, "Many people come at the same moment", "Each needs a wait of 100 ms. A simple model; the real measurement with 100 people is in the table below.");
+  let n = 100;
+  const out = el("div"), msg = live();
+  const draw = () => {
+    const rows = [["async def + await", 100 + n * .2, "good"], ["def (40 threads)", Math.ceil(n / 40) * 100 + n * .3, "know"], ["async def + time.sleep", n * 101, "stop"]];
+    out.replaceChildren(hbars(rows, rows[2][1], v => fmt(v)));
+    msg.textContent = T(`With ${n} people, the blocking way needs ${Math.round(rows[2][1] / rows[0][1])} times longer than await.`);
+  };
+  add(f, slider("People at the same time:", 2, 200, n, v => { n = v; draw(); }), out, msg);
+  draw();
+};
+
+W["g10-map"] = f => {
+  title(f, "A map of meaning", "Choose a question. The nearest texts by direction are found. The map is drawn by hand with two numbers; real models use hundreds.");
+  const docs = [["Delivery inside Dhaka: 60 taka", 72, 21], ["Outside Dhaka: 120 taka", 82, 36], ["Return within 7 days", 40, 62], ["Refund by bKash", 58, 80], ["Open 10 am to 8 pm", 15, 76], ["Closed on Friday", 10, 90]];
+  const asks = [["What does shipping cost?", 78, 27], ["Can I send it back?", 40, 70], ["When can I come?", 9.5, 58], ["Do you sell helicopters?", 88, 4]];
+  const g = sv("svg", { viewBox: "0 0 640 330", class: "chart", style: "--w:640px", role: "img", "aria-label": T("A map of meaning") }), msg = live(), tabs = el("div", { className: "tabs" });
+  const x = v => 30 + v * 4.6, y = v => 300 - v * 2.9, len = p => Math.hypot(p[1], p[2]), cos = (a, b) => (a[1] * b[1] + a[2] * b[2]) / len(a) / len(b);
+  const pick = q => {
+    [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", asks[i] === q));
+    const near = [...docs].sort((a, b) => cos(b, q) - cos(a, q)).slice(0, 2), best = cos(near[0], q);
+    g.replaceChildren(...near.map(d => sv("line", { x1: x(0), y1: y(0), x2: x(d[1]), y2: y(d[2]), stroke: "var(--know)", "stroke-width": 2 })),
+      sv("line", { x1: x(0), y1: y(0), x2: x(q[1]), y2: y(q[2]), stroke: "var(--cust)", "stroke-width": 3, "stroke-dasharray": "6 4" }),
+      ...docs.flatMap(d => [sv("circle", { cx: x(d[1]), cy: y(d[2]), r: 7, fill: near.includes(d) ? "var(--know)" : "var(--sys)" }), sv("text", { x: x(d[1]) + 12, y: y(d[2]) + 4, class: near.includes(d) ? "v" : "" }, d[0])]),
+      sv("circle", { cx: x(q[1]), cy: y(q[2]), r: 8, fill: "var(--cust)" }));
+    msg.textContent = T(q === asks[3] ? "Something is always the nearest, also for a helicopter. The order alone never says: we don't know this." : `Nearest: ${near[0][0]}. Similarity ${best.toFixed(3)}.`);
+  };
+  asks.forEach(q => tabs.append(btn(q[0], () => pick(q))));
+  add(f, tabs, el("div", { className: "scroll" }, g), el("div", { className: "legend" }, el("span", { className: "k-cust", textContent: "the question" }), el("span", { className: "k-know", textContent: "the two nearest texts" })), msg);
+  pick(asks[0]);
+};
+
 document.querySelectorAll(".viz.widget").forEach(f => W[f.dataset.viz](f));

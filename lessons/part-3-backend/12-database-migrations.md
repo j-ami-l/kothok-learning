@@ -87,6 +87,8 @@ The table already has rows. `NOT NULL` without a default has no value for them, 
 
 Tables have rules, and the database is the strongest place to keep them. Migrations change tables step by step, once each, in one line of order.
 
+**Go deeper, from zero:** [Guide 6: PostgreSQL and SQL, zero to deep](../../guides/g06-postgresql.md) · [Guide 7: SQLAlchemy, asyncpg and Alembic](../../guides/g07-sqlalchemy.md)
+
 ---
 
 ← [11 The path of one request](../part-3-backend/11-request-path.md) · [Syllabus](../../SYLLABUS.md) · [13 Tenant isolation with RLS](../part-3-backend/13-tenant-isolation.md) →

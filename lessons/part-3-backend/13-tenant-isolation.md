@@ -98,6 +98,8 @@ Strong isolation, but 500 customers means 500 databases to migrate and back up. 
 
 RLS makes the database refuse other tenants' rows, even when our code has a bug. Set the workspace per transaction, use a weak role, and when nothing is set, show nothing.
 
+**Go deeper, from zero:** [Guide 7: SQLAlchemy, asyncpg and Alembic](../../guides/g07-sqlalchemy.md)
+
 ---
 
 ← [12 Database and migrations](../part-3-backend/12-database-migrations.md) · [Syllabus](../../SYLLABUS.md) · [14 Sign-in, sessions, CSRF, roles](../part-3-backend/14-auth.md) →

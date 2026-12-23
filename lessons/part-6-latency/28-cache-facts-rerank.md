@@ -92,6 +92,8 @@ If the customer leaves in the middle, half a sentence would be saved and given t
 
 Cache by workspace and release. Fact lookup must be exact or silent. The reranker helps only if it is on time. Fast is good, but fast and wrong is the worst result.
 
+**Go deeper, from zero:** [Guide 8: Redis and arq, zero to deep](../../guides/g08-redis-arq.md)
+
 ---
 
 ← [27 Parallel work](../part-6-latency/27-parallel.md) · [Syllabus](../../SYLLABUS.md) · [29 The Bangla benchmark: choosing models](../part-7-verification/29-benchmark.md) →

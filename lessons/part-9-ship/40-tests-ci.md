@@ -84,6 +84,8 @@ Each part works alone, but they are not connected. The missing worker (PR 87) an
 
 Tests protect rules, CI runs them for everyone. Use fakes for models and a real database for isolation. Make sure a test can fail.
 
+**Go deeper, from zero:** [Guide 16: Tests from zero: pytest and Vitest](../../guides/g16-testing.md)
+
 ---
 
 ← [39 Change monitoring and retesting](../part-8-customers/39-change-monitoring.md) · [Syllabus](../../SYLLABUS.md) · [41 Security as one picture](../part-9-ship/41-security.md) →
