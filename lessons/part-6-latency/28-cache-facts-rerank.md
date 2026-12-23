@@ -70,6 +70,12 @@ This pattern is called *graceful degradation*: a bit worse is better than late (
 
 [cache.py](../../../kothok/backend/app/modules/answer_engine/cache.py) · [facts_lookup.py](../../../kothok/backend/app/modules/answer_engine/facts_lookup.py) · [rerank.py](../../../kothok/backend/app/modules/answer_engine/rerank.py) · [test_cache_and_fact_lookup.py](../../../kothok/backend/tests/test_cache_and_fact_lookup.py)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-28 -->
+
 ## Practice: lab `cache` and mini step 5
 
 - 🟢 `cache_key` · 🟡 `fact_answer` · 🔴 `clear_winner`

@@ -99,6 +99,12 @@ Two lessons. A small `def` dependency is not free: if it only returns a value, w
  slow only under load? ─ yes ─► pool too small, CPU full, or no limits
 ```
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g04 -->
+
 ## Practice
 
 - 🟢 Run the measurement. Your numbers are different, the pattern is the same:

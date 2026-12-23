@@ -97,6 +97,12 @@ The customer never waits longer because of a small improvement.
 
 Each could help. Each must first win in the benchmark.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g11 -->
+
 ## Practice
 
 - 🟢 Lab `search`, second task: letters. 🔴 third task: RRF.

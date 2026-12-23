@@ -85,6 +85,12 @@ Now every `Term` in the project has the same rules.
 
 **12. Strict or friendly?** By default `"3"` becomes `3`. That is friendly for forms and URLs. For money you may want `Field(strict=True)`, so that a text is never quietly taken as a number.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g05 -->
+
 ## Practice
 
 - 🟢 In the FastAPI experiment, send a title with 201 letters. Read `loc` and `msg` in the answer.

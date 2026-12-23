@@ -88,6 +88,12 @@ A project has many names that nobody explains: uv, ruff, ONNX, structlog. You do
 
 The reason for every single package is in [every dependency and why](../reference/dependencies.md).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g17 -->
+
 ## Practice
 
 - 🟢 Run `make help` in `kothok/` and explain each command in one sentence.

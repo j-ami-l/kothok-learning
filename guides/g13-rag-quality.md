@@ -81,6 +81,12 @@ That is the third task of lab `rag`.
 
 **12. Small numbers shake.** 27 of 30 right is 90%. One question more or less is 3%. With 30 questions, a difference of 3% means nothing. Use more questions before you believe a small improvement.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g13 -->
+
 ## Practice: lab `rag`
 
 - 🟢 `recall_at_k` · 🟡 `mean_reciprocal_rank` · 🔴 `best_minimum`

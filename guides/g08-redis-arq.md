@@ -92,6 +92,12 @@ Only the **name** of the function and small values travel through Redis. Never s
 - The worker's settings: [worker.py](../../kothok/backend/app/worker.py)
 - The job with its four steps: [jobs.py](../../kothok/backend/app/modules/sources/jobs.py)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g08 -->
+
 ## Practice
 
 - 🟢 In `redis-cli`: set a key with 5 seconds, look with `TTL code`, wait, `GET` it again.

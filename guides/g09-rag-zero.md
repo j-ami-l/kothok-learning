@@ -99,6 +99,12 @@ So Kothok chose RAG ([ADR-0003](../../kothok/docs/03-decisions/adr/0003-rag-not-
 
 **10. The path in the code.** [engine.py](../../kothok/backend/app/modules/answer_engine/engine.py), function `stream_answer`: cache and facts start together, the question becomes a vector, search, reranker, prompt, stream. At each error the way ends in "not sure", never in a guess.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g09 -->
+
 ## Practice
 
 - 🟢 In mini-kothok, add the three chunks from above as one source, and ask in English and in Bangla. Which source is shown?

@@ -100,6 +100,12 @@ Use middleware for things that are true for **all** requests. Use a dependency f
 
 **13. What can still be better in Kothok?** Real code has open points. [queue.py](../../kothok/backend/app/core/queue.py) opens a new Redis connection for every job and closes it again. That is simple and safe for a few uploads. With many jobs, one pool opened in the lifespan would be better. Reading code this way is a skill: not "wrong", but "until when is it good enough?".
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g03 -->
+
 ## Practice
 
 - 🟢 In the experiment, call `POST /api/v1/sources` as `red-viewer`. Which code comes, and which function sent it?

@@ -5,7 +5,7 @@ Lessons link to the real code in [`../kothok`](../kothok/README.md), and use its
 
 ## Read it as a website
 
-This is the best way: animated diagrams, interactive pictures, search, and your progress. No Docker needed. Run this in this folder:
+This is the best way: animated diagrams, code walks (real files side by side, with a line from the calling code to the called code), interactive pictures, search, and your progress. No Docker needed. Run this in this folder:
 
 ```bash
 python3 learn.py

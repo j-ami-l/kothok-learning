@@ -110,6 +110,12 @@ app.include_router(sources_router, prefix="/api/v1")
 - পুরো একটা router: [sources/router.py](../../../kothok/backend/app/modules/sources/router.py)। প্রতিটা function ছোট: input পড়ো, service ডাকো, ফেরত দাও।
 - Production-এ `docs_url=None` দিয়ে `/docs` বন্ধ। অতিথিকে মানচিত্র ধরিয়ে দেওয়ার দরকার নেই।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-g02 -->
+
 ## অনুশীলন
 
 - 🟢 Experiment-এর `/docs`-এ `GET /api/v1/sources` ডাকুন, আগে token ছাড়া, তারপর `red-owner` দিয়ে।

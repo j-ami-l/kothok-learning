@@ -126,6 +126,12 @@ The danger: tests that need other settings must call `get_settings.cache_clear()
 | `except Exception: pass` | The error disappears | Catch the exact error, or log it |
 | `time.sleep` in `async def` | Everybody waits | `await asyncio.sleep` |
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g01 -->
+
 ## Practice
 
 - 🟢 Do the first task of lab `fastapi`: write the decorator from step 4 yourself.

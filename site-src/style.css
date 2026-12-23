@@ -102,6 +102,23 @@ li.lvl{list-style:none;margin:.7em 0 .7em -18px}ul:has(>li.lvl){padding-left:18p
 .ctl .main{background:var(--btn);color:var(--on-deep);font-weight:700;border-color:transparent}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.tabs [aria-pressed=true],.ctl [aria-pressed=true]{background:var(--btn);color:var(--on-deep)}
 .count{color:var(--mut);font-size:15px}
+/* code walks */
+.walk .map{margin-bottom:12px}.walk .map svg{margin:0}.walk .node{cursor:pointer}.walk .on .node:not(.hot){opacity:.72}.node .mono{font:700 13.5px JB,monospace}
+.stage{position:relative;display:grid;gap:14px}.stage.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px}
+.pane{border:1px solid var(--line);border-radius:9px;background:var(--bg);min-width:0;overflow:hidden}.pane[hidden]{display:none}
+.pane header{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:7px 12px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.4;background:var(--panel)}
+.pane header b{font:700 14px JB,monospace}.pane header span{color:var(--mut)}.pane header a,.pane header em{margin-left:auto;font-size:13px;font-style:normal;color:var(--mut)}
+.pane pre{margin:0;height:340px;overflow-y:auto;position:relative;padding:8px 0;font:13px/1.6 JB,Bangla,monospace;overscroll-behavior:auto}
+.pane pre span{display:block;min-height:1.6em;white-space:pre-wrap;overflow-wrap:anywhere;padding:0 16px 0 calc(46px + (var(--i,0) + 2)*1ch);text-indent:-2ch;border-left:4px solid transparent;position:relative}
+.pane pre span::before{content:attr(data-l);position:absolute;left:0;width:34px;text-align:right;text-indent:0;color:var(--mut);opacity:.7}
+.pane pre i{font-style:normal}.pane .gap{color:var(--mut)}.pane pre .far,.pane pre.fold .gap{display:none}.pane pre .cut{border-top:2px dashed var(--line)}
+.pane pre .hot{background:color-mix(in srgb,var(--know) 20%,transparent);border-left-color:var(--know)}.pane pre .to{background:color-mix(in srgb,var(--good) 18%,transparent);border-left-color:var(--good)}
+.viz .wire{position:absolute;inset:0;width:100%;height:100%;max-width:none;min-width:0;pointer-events:none;overflow:visible}
+.wire path{fill:none;stroke:var(--know);stroke-width:3}.wire circle{fill:var(--good);stroke:var(--panel);stroke-width:2}
+.wire .run{stroke-dasharray:var(--n);animation:wire .55s ease-out}@keyframes wire{from{stroke-dashoffset:var(--n)}to{stroke-dashoffset:0}}
+.data{grid-column:1/-1;border-radius:8px;background:color-mix(in srgb,var(--ai) 10%,transparent);padding:8px 14px;font-size:14px}.data[hidden]{display:none}
+.data pre{margin:2px 0 0;font:13px/1.6 JB,Bangla,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.stage.two{grid-template-columns:minmax(0,1fr);gap:14px}.pane pre{height:210px;font-size:12px}.pane pre.tall{height:400px}}
 /* interactive pictures */
 .widget label{display:block;margin:8px 0}.widget label.in{display:inline-flex;gap:8px;align-items:center;margin-right:18px}
 .widget input[type=range]{width:100%;accent-color:var(--know)}.widget input[type=checkbox]{width:18px;height:18px;accent-color:var(--good)}
@@ -136,7 +153,7 @@ dialog small{display:block;color:var(--mut)}mark{background:var(--mark);color:in
 .files{columns:2}
 @media(max-width:900px){body{grid-template-columns:minmax(0,1fr)}#menu{display:block}#route{display:none;position:fixed;inset:56px 0 0;height:auto;background:var(--bg);z-index:4}#route.open{display:block}kbd{display:none}.top{padding:0 12px;gap:7px}.top button{padding:5px 9px;font-size:14px}main{padding-top:22px}.viz{padding:14px 12px}.hbar{grid-template-columns:104px 1fr 72px}}
 @media(max-width:480px){.top{padding:0 8px;gap:5px}.top button,.top .lang{padding:4px 8px;font-size:14px}.brand{font-size:0}.brand b{font-size:22px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.top,#route,.say,.finish,.pager{display:none}body{display:block}}
 /* Bangla letters are taller, so lines need more room */
 :lang(bn) body{line-height:1.8}:lang(bn) h1{line-height:1.3;letter-spacing:0}:lang(bn) h2,:lang(bn) .viz figcaption{line-height:1.45}:lang(bn) .big{line-height:1.5}

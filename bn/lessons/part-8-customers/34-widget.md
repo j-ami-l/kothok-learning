@@ -53,6 +53,12 @@ Task F8-1, F8-2; [SRS](../../../../kothok/docs/01-requirements/srs.md)-এ FR-8.
 
 mini-kothok-এ: [widget.js](../../../mini-kothok/app/static/widget.js), [main.py](../../../mini-kothok/app/main.py)-তে `widget_chat`, [chat.py](../../../mini-kothok/app/chat.py)-তে `too_many`।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-34 -->
+
 ## অনুশীলন: mini ধাপ 8
 
 [mini-kothok README](../../../mini-kothok/README.md)-এর "Try the widget" অংশ অনুসরণ করুন।

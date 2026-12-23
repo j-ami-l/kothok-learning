@@ -40,6 +40,7 @@ Written on 2026-12-23. The history is also in Git: `git log --oneline`.
 | Only Python itself, no Node, no Docker | Starts in a second and is light for the laptop | A small Markdown reader of our own in `site-src/build.py` |
 | Diagrams are written as text in `site-src/visuals.txt` | Git shows what changed, and the builder finds lines that run through a box | You must learn a few short commands (see the top of that file) |
 | Bangla lessons are separate files in `bn/` | Easy to read and to change, also without the website | Two texts to keep the same. The builder stops with PROBLEM if headings, tables, code, links or diagram steps differ. It cannot see if a sentence is old |
+| Code walks take the code from the real files when the site is built (`site-src/walks.txt`) | The shown code and line numbers are always the real ones. Small invented files are marked "example file" | If Kothok changes a shown line, the builder says PROBLEM and the walk needs a small repair |
 | Technical words, commands and code stay English in Bangla | These are the words you meet in the code | Beginners need the word help (dotted words) |
 | Reference pages, code pages and the text drawings stay English | They are lists and code, looked up while working | Bangla readers land on English pages there |
 | Real numbers for speed and bundles | Measured on 2026-12-23 in temporary containers, which were removed | Your laptop will show other numbers |
@@ -67,6 +68,7 @@ Measured on 2026-12-23: 100 people who each wait 100 ms need 118 ms with `await`
 | Widget on another address with hostile CSS | Keeps its own style; a wrong origin gets 403 |
 | Website: every page, button and slider, at 1200 and 375 pixels | No errors, nothing wider than the screen |
 | Bangla website: 51 pages and the start page, at 1200 and 375 pixels | No script errors, all text fits in its box. Found and fixed: the start page was wider than the screen, in both languages |
+| Code walks: all 23, each step, in both languages, at 1200 and 375 pixels | No errors, every lit line is visible. Found and fixed: on phones some lit lines were outside the code box |
 | Tool guides: all 147 pages of both languages again, at 1200 and 375 pixels | No script errors, nothing wider than the screen. Fixed: two labels on the map of meaning covered each other |
 | Links | `python3 tools/check_links.py` |
 

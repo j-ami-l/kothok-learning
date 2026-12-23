@@ -53,6 +53,12 @@ Tasks F8-1, F8-2; FR-8.01 to FR-8.07 in the [SRS](../../../kothok/docs/01-requir
 
 In mini-kothok: [widget.js](../../mini-kothok/app/static/widget.js), `widget_chat` in [main.py](../../mini-kothok/app/main.py), `too_many` in [chat.py](../../mini-kothok/app/chat.py).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-34 -->
+
 ## Practice: mini step 8
 
 Follow "Try the widget" in the [mini-kothok README](../../mini-kothok/README.md).

@@ -67,6 +67,7 @@ window.BN = {
   "Delivery inside Dhaka: 60 taka": "ঢাকার ভেতরে ডেলিভারি: 60 টাকা", "Outside Dhaka: 120 taka": "ঢাকার বাইরে: 120 টাকা", "Return within 7 days": "7 দিনের মধ্যে ফেরত", "Refund by bKash": "bKash-এ টাকা ফেরত", "Open 10 am to 8 pm": "সকাল 10টা থেকে রাত 8টা খোলা", "Closed on Friday": "শুক্রবার বন্ধ",
   "What does shipping cost?": "পাঠাতে কত খরচ?", "Can I send it back?": "ফেরত পাঠানো যাবে?", "When can I come?": "কখন আসতে পারি?", "Do you sell helicopters?": "আপনারা কি helicopter বেচেন?",
   "Something is always the nearest, also for a helicopter. The order alone never says: we don't know this.": "কিছু একটা সবসময়ই সবচেয়ে কাছে, helicopter-এর জন্যও। শুধু ক্রম কখনো বলে না: এটা আমরা জানি না।", "Nearest: {}. Similarity {}.": "সবচেয়ে কাছে: {1}। মিল {2}।", "the question": "প্রশ্ন", "the two nearest texts": "সবচেয়ে কাছের দুটো লেখা",
+  "Map of the files": "ফাইলের মানচিত্র", "The values now": "এখন মানগুলো", "All the code of this file that the walk uses. Click the box again to go on.": "এই ফাইলের যতটুকু কোড এখানে লাগে তার সবটা। আবার ফিরতে বাক্সটায় চাপ দিন।",
   // very general ones must stay last: the first match wins
   "{}:": "{1}:", "{} of {}": "{1} / {2}"
 };

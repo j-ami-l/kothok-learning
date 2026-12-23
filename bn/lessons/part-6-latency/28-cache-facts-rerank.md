@@ -70,6 +70,12 @@ except TimeoutError:
 
 [cache.py](../../../../kothok/backend/app/modules/answer_engine/cache.py) · [facts_lookup.py](../../../../kothok/backend/app/modules/answer_engine/facts_lookup.py) · [rerank.py](../../../../kothok/backend/app/modules/answer_engine/rerank.py) · [test_cache_and_fact_lookup.py](../../../../kothok/backend/tests/test_cache_and_fact_lookup.py)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-28 -->
+
 ## অনুশীলন: lab `cache` আর mini ধাপ 5
 
 - 🟢 `cache_key` · 🟡 `fact_answer` · 🔴 `clear_winner`

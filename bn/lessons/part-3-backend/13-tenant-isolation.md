@@ -68,6 +68,12 @@ Kothok কোডে ছাঁকে **আর** database-এও ছাঁকে�
 
 [rls.py](../../../../kothok/backend/app/core/rls.py) প্রতিটা নতুন টেবিলের জন্য এই statement লেখে · [db.py](../../../../kothok/backend/app/core/db.py)-তে আছে `tenant_session` · [test_rls_isolation.py](../../../../kothok/backend/tests/test_rls_isolation.py) · [ADR-0007](../../../../kothok/docs/03-decisions/adr/0007-tenant-isolation-rls.md)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-13 -->
+
 ## অনুশীলন
 
 mini-kothok-এ আগে `red-shop`-এ একটা source যোগ করুন। তারপর **দুর্বল** role দিয়ে database খুলুন:

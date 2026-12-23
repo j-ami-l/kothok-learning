@@ -58,6 +58,12 @@ Task F7-3 থেকে F7-5, FR-7.05 থেকে FR-7.09। Reviewer-এর ন
 
 mini-kothok-এ [testing.py](../../../mini-kothok/app/testing.py)-র `run` status বসায়, আর [knowledge.py](../../../mini-kothok/app/knowledge.py)-র `make_live` দরজা পাহারা দেয়।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-32 -->
+
 ## অনুশীলন: lab `readiness` আর mini ধাপ 7
 
 - 🟢 `readiness` · 🟡 `blockers` · 🔴 `publish`

@@ -85,6 +85,12 @@ The **evidence** is the biggest part. Fewer and better chunks save money and tim
 
 **13. See inside with tracing.** For every answer Kothok records the time of each step: cache, facts, embed, retrieve, rerank, first token ([tracing.py](../../kothok/backend/app/core/tracing.py)). Without this you only know "it was slow".
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g12 -->
+
 ## Practice
 
 - 🟢 Lab `prompt`: build the prompt yourself.

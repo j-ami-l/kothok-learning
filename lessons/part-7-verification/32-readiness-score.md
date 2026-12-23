@@ -58,6 +58,12 @@ Tasks F7-3 to F7-5, FR-7.05 to FR-7.09. The reviewer rule is already in the pack
 
 In mini-kothok, `run` in [testing.py](../../mini-kothok/app/testing.py) sets the status, and `make_live` in [knowledge.py](../../mini-kothok/app/knowledge.py) guards the door.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-32 -->
+
 ## Practice: lab `readiness` and mini step 7
 
 - 🟢 `readiness` · 🟡 `blockers` · 🔴 `publish`

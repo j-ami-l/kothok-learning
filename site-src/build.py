@@ -28,14 +28,14 @@ TEXT = {
     "en": {"dir": "", "picture": "## Picture", "steps": "step-by-step", "step_h": "\n## Step by step", "lesson": r"^Lesson \d+: ", "deep": r"^Deep dive \d+: ",
            "try": "Try it here", "plain": "The same picture as text", "script": "This picture needs JavaScript.", "scroll": "Diagram, can be scrolled",
            "names": {"know": "knowledge", "cust": "people", "sys": "our programs", "ai": "AI models", "good": "✓ checked, good", "stop": "✕ stop or warning"},
-           "levels": {"basic": "basic", "medium": "medium", "deep": "deep"}, "done": "Mark this lesson as finished", "pager": "Next and previous",
+           "full": "Open the full file", "sim": "example file", "levels": {"basic": "basic", "medium": "medium", "deep": "deep"}, "done": "Mark this lesson as finished", "pager": "Next and previous",
            "where": "Lesson {} of 45, {}", "dives": "Deep dives", "guides": "Tool guides: zero to deep", "guide": r"^Guide \d+: ", "ref": "Reference", "start": "Start", "site": "Learn Kothok", "skip": "Skip to the lesson",
            "menu": "Lessons", "search": "Search", "theme": "Light / dark", "theme_l": "Change light or dark colours", "all": "All lessons",
            "hint": "Try: cache, RLS, bundle", "search_l": "Search all lessons"},
     "bn": {"dir": "bn/", "picture": "## ছবি", "steps": "ধাপে-ধাপে", "step_h": "\n## ধাপে ধাপে", "lesson": r"^পাঠ \d+: ", "deep": r"^গভীরে \d+: ",
            "try": "এখানেই চেষ্টা করুন", "plain": "একই ছবি, লেখা দিয়ে (ইংরেজি)", "script": "এই ছবির জন্য JavaScript লাগে।", "scroll": "ছবি, পাশে সরানো যায়",
            "names": {"know": "জ্ঞান", "cust": "মানুষ", "sys": "আমাদের প্রোগ্রাম", "ai": "AI মডেল", "good": "✓ যাচাই করা, ভালো", "stop": "✕ থামা বা সতর্কতা"},
-           "levels": {"basic": "সহজ", "medium": "মাঝারি", "deep": "গভীর"}, "done": "এই পাঠ শেষ হয়েছে", "pager": "আগের আর পরের",
+           "full": "পুরো ফাইল দেখুন", "sim": "উদাহরণ ফাইল", "levels": {"basic": "সহজ", "medium": "মাঝারি", "deep": "গভীর"}, "done": "এই পাঠ শেষ হয়েছে", "pager": "আগের আর পরের",
            "where": "45 পাঠের {} নম্বর, {}", "dives": "আরও গভীরে", "guides": "টুলের গাইড: শূন্য থেকে গভীর", "guide": r"^গাইড \d+: ", "ref": "সহায়ক পাতা (ইংরেজি)", "start": "শুরু", "site": "Kothok শিখুন", "skip": "সরাসরি পাঠে যান",
            "menu": "পাঠ", "search": "খুঁজুন", "theme": "রং", "theme_l": "আলো বা অন্ধকার রং বাছুন", "all": "সব পাঠ",
            "hint": "যেমন: cache, RLS, bundle", "search_l": "সব পাঠে খুঁজুন"}}
@@ -316,7 +316,135 @@ def svg(inner, w, h, title):
             '<path d="M0 .8 7 4 0 7.2z"/></marker></defs>' + inner + '<circle class="packet" r="7" cx="-20" cy="-20"/></svg>')
 
 
+# ---------- code walks: real files side by side, step by step ----------
+LANGS = {".py": "python", ".sql": "sql", ".js": "js", ".ts": "ts", ".tsx": "tsx", ".sh": "sh", ".yml": "sh", ".yaml": "sh"}
+
+
+def code_lines(text, suffix):
+    """Coloured code as a list of lines. A string over several lines is closed and opened again."""
+    out, opened = [], ""
+    for ln in color(text, LANGS.get(suffix, "")).split("\n"):
+        ln = opened + ln
+        opened = (re.findall(r'<i class="t\w">', ln) or [""])[-1] if ln.count("<i ") > ln.count("</i>") else ""
+        out.append(ln + ("</i>" if opened else ""))
+    return out
+
+
+def parse_walks():
+    out, cur, made = {}, None, None
+    for no, raw in enumerate((SRC / "walks.txt").read_text().splitlines(), 1):
+        def find(lines, text, start=0, among=None):
+            for i in range(start, len(lines)):
+                if text in lines[i] and (among is None or i + 1 in among):
+                    return i
+            problems.append(f"walks.txt:{no}: not found in the file: {text}")
+            return start
+        if raw.startswith(">") and made:
+            made["text"].append(raw[2:])
+            made["shown"] = [(1, len(made["text"]))]
+            continue
+        made = None
+        if not raw.strip() or raw.startswith("#"):
+            continue
+        op, rest = raw.split(" ", 1)
+        if raw[0] == "@":
+            cur = out[op[1:]] = {"title": rest, "files": {}, "steps": []}
+        elif op == "x":
+            key, rest = rest.split(" ", 1)
+            name, role = rest.split(" | ")
+            made = cur["files"][key] = {"name": name, "role": role, "path": None, "text": [], "shown": []}
+        elif op == "f":
+            key, rest = rest.split(" ", 1)
+            path, role, ranges = rest.split(" | ", 2)
+            path = KOTHOK / path[2:] if path.startswith("k:") else ROOT / path
+            if not path.is_file():
+                problems.append(f"walks.txt:{no}: no file {path}")
+                continue
+            # Notes for the checking tools only distract here
+            lines = [re.sub(r"\s+# (noqa: \w+|type: ignore\S*)$", "", x) for x in path.read_text().splitlines()]
+            shown, at = [], 0
+            for r in ranges.split(" ;; "):
+                a, dots, b = r.partition(" .. ")
+                i = find(lines, a.strip(), at)
+                j = find(lines, b.strip(), i) if dots else i
+                shown.append((i + 1, j + 1))
+                at = j + 1
+            cur["files"][key] = {"name": path.name, "role": role, "path": path, "text": lines, "shown": shown}
+        elif op == "s":
+            where, _, data = rest.partition(" || ")
+            ends = []
+            for part in where.split(" >> "):
+                key, _, text = part.partition(":")
+                f = cur["files"].get(key)
+                if not f:
+                    problems.append(f"walks.txt:{no}: unknown file {key}")
+                    continue
+                text, more = (m[1], int(m[2])) if (m := re.match(r"(.*) \+(\d+)$", text)) else (text, 0)
+                among = {n for a, b in f["shown"] for n in range(a, b + 1)}
+                i = find(f["text"], text.strip(), 0, among) + 1
+                ends.append([key, [n for n in range(i, i + more + 1) if n in among]])
+            cur["steps"].append({"at": ends, "d": data.strip(), "t": ""})
+        elif op == "t":
+            cur["steps"][-1]["t"] = rest.strip()
+        else:
+            problems.append(f"walks.txt:{no}: cannot read this line")
+    for w in out.values():  # two files with the same name also show their folder
+        names = [f["name"] for f in w["files"].values()]
+        for f in w["files"].values():
+            if names.count(f["path"].name if f["path"] else f["name"]) > 1:
+                f["name"] = f"{f['path'].parent.name}/{f['path'].name}"
+    return out
+
+
+def bangla_walks(base):
+    """The same walks with the titles, roles and captions of walks-bn.txt."""
+    out, texts, cur = {k: {**w, "files": {i: dict(f) for i, f in w["files"].items()}, "steps": [dict(x) for x in w["steps"]]} for k, w in base.items()}, {}, None
+    for ln in (SRC / "walks-bn.txt").read_text().splitlines():
+        if ln.startswith("@"):
+            key, title = ln[1:].split(" ", 1)
+            cur = texts[key] = {"title": title, "f": [], "t": []}
+        elif ln[:2] in ("f ", "t "):
+            cur[ln[0]].append(ln[2:].strip())
+    for key, w in out.items():
+        x = texts.get(key, {"title": "", "f": [], "t": []})
+        if len(x["f"]) != len(w["files"]) or len(x["t"]) != len(w["steps"]):
+            problems.append(f"walks-bn.txt @{key}: {len(x['f'])} files and {len(x['t'])} steps, but English has {len(w['files'])} and {len(w['steps'])}")
+            continue
+        w["title"] = x["title"]
+        for f, role in zip(w["files"].values(), x["f"]):
+            f["role"] = role
+        for st, cap in zip(w["steps"], x["t"]):
+            st["t"] = cap
+    return out
+
+
+def draw_walk(key):
+    w, x, panes = WALKS[key], TEXT[LANG], ""
+    for i, f in w["files"].items():
+        rows = code_lines("\n".join(f["text"]), Path(f["name"]).suffix)
+        body = ""
+        for n, (a, b) in enumerate(f["shown"]):
+            part = rows[a - 1:b]
+            ind = min((len(t) - len(t.lstrip()) for t in f["text"][a - 1:b] if t.strip()), default=0)
+            body += '<span class="gap">⋯</span>' if n or a > 1 and f["path"] else ""
+            for no, (row, src) in enumerate(zip(part, f["text"][a - 1:b]), a):
+                pad = max(0, len(src) - len(src.lstrip()) - ind)
+                body += f'<span data-l="{no}" style="--i:{pad}">{re.sub(r"^((?:<i class=.t[a-z].>)?) +", r"\1", row)}</span>'
+        link = ""
+        if f["path"]:
+            link = f'<a href="@@UP@@{code_page(f["path"])}#L{f["shown"][0][0]}">{x["full"]}</a>'
+        else:
+            link = f'<em>{x["sim"]}</em>'
+        panes += f'<section class="pane" data-f="{i}"><header><b>{esc(f["name"])}</b> <span>{esc(f["role"])}</span>{link}</header><pre class="code-in">{body}</pre></section>'
+    data = json.dumps({"files": [[i, f["name"], f["role"]] for i, f in w["files"].items()], "steps": w["steps"]}, ensure_ascii=False).replace("<", "\\u003c")
+    return (f'<figure class="viz walk" id="v-{key}"><figcaption>{esc(w["title"])}</figcaption><div class="scroll map" tabindex="0" aria-label="{x["scroll"]}"></div>'
+            f'<div class="stage">{panes}</div><script type="application/json">{data}</script></figure>')
+
+
 def viz(key, plain=""):
+    if key in WALKS:
+        used.add(key)
+        return draw_walk(key)
     text = f'<details class="plain"><summary>{TEXT[LANG]["plain"]}</summary>{plain}</details>' if plain else ""
     if key in VISUALS:
         v = VISUALS[key]
@@ -515,8 +643,7 @@ def code_page(target):
             body = "<ul class='files'>" + "".join(f"<li><code>{esc(f.name)}{'/' if f.is_dir() else ''}</code></li>" for f in sorted(target.iterdir()) if not f.name.startswith((".env", "__pycache__", ".git")) or f.name == ".env.example") + "</ul>"
         else:
             text = target.read_text(errors="replace")
-            lang = {".py": "python", ".sql": "sql", ".js": "js", ".ts": "ts", ".tsx": "tsx", ".sh": "sh"}.get(target.suffix, "sh" if target.suffix in (".yml", ".yaml") else "")
-            rows = color(text, lang).split("\n")
+            rows = code_lines(text, target.suffix)
             body = '<div class="code src"><pre>' + "".join(f'<span id="L{i}" data-l="{i}">{r}</span>\n' for i, r in enumerate(rows, 1)) + "</pre></div>"
         CODE[out] = (name, body)
     return out
@@ -529,6 +656,8 @@ def shell(out, title, body, cls="", active=""):
     twin = (out[3:] if LANG == "bn" else "bn/" + out) if cls in ("lesson", "home") else "bn/index.html"
     switch = f'<a class="lang" href="{up}{quote(twin)}" lang="{other}" hreflang="{other}">{"English" if other == "en" else "বাংলা"}</a>'
     words = f'<script src="{up}bn.js" defer></script>' if LANG == "bn" else ""
+    walk = f'<script src="{up}walks.js" defer></script>' if 'class="viz walk"' in body else ""
+    body = body.replace("@@UP@@", up)
     return f"""<!doctype html><html lang="{LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(re.sub('<[^>]+>', '', title))} · {x["site"]}</title><link rel="stylesheet" href="{up}style.css">
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script></head>
@@ -537,7 +666,7 @@ def shell(out, title, body, cls="", active=""):
 {switch}<button id="find">{x["search"]} <kbd>/</kbd></button><button id="theme" aria-label="{x["theme_l"]}">{x["theme"]}</button></header>
 <nav id="route" aria-label="{x["all"]}">{nav(up, active)}</nav><main id="main">{body}</main>
 <dialog id="search"><input type="search" placeholder="{x["hint"]}" aria-label="{x["search_l"]}"><ul></ul></dialog>
-<script src="{up}{x["dir"]}search.js" defer></script>{words}<script src="{up}app.js" defer></script><script src="{up}widgets.js" defer></script></body></html>"""
+<script src="{up}{x["dir"]}search.js" defer></script>{words}<script src="{up}app.js" defer></script><script src="{up}widgets.js" defer></script>{walk}</body></html>"""
 
 
 def nav(up, active):
@@ -556,9 +685,9 @@ def title_of(p):
 
 
 def main():
-    global VISUALS, WIDGETS, PAGES, GROUPS, CODE, LANG, used
+    global VISUALS, WALKS, WIDGETS, PAGES, GROUPS, CODE, LANG, used
     CODE, used, PAGES = {}, set(), {}
-    english = parse_visuals()
+    english, walks = parse_visuals(), parse_walks()
     WIDGETS = set(re.findall(r'^W\["([\w-]+)"\]', (SRC / "widgets.js").read_text(), re.M))
     names = re.findall(r"\*\*(Part \d: [^*]+)\*\*", (ROOT / "SYLLABUS.md").read_text())
     same_files()
@@ -573,6 +702,7 @@ def main():
     for lang in ("en", "bn"):
         LANG = lang
         VISUALS = english if lang == "en" else bangla(english)
+        WALKS = walks if lang == "en" else bangla_walks(walks)
         order, GROUPS = plans[lang]
         index = [make(files, order, i) for i in range(len(order))]
         files[TEXT[lang]["dir"] + "index.html"] = shell(TEXT[lang]["dir"] + "index.html", TEXT[lang]["start"], home(), "home")
@@ -587,14 +717,16 @@ def main():
     for out, text in files.items():
         (OUT / out).parent.mkdir(parents=True, exist_ok=True)
         (OUT / out).write_text(text)
-    for f in ("style.css", "app.js", "widgets.js", "bn.js"):
+    for f in ("style.css", "app.js", "widgets.js", "walks.js", "bn.js"):
         shutil.copy(SRC / f, OUT / f)
     shutil.copytree(SRC / "fonts", OUT / "fonts")
+    if missing := set(walks) - used:
+        problems.append(f"code walks never shown: {missing}")
     if missing := WIDGETS - used:
         problems.append(f"widgets never shown: {missing}")
     for x in dict.fromkeys(problems):
         print("PROBLEM", x)
-    print(f"{len(files) - len(scripts)} pages in 2 languages, {len(english)} animated diagrams, {len(WIDGETS)} interactive pictures → {OUT}")
+    print(f"{len(files) - len(scripts)} pages in 2 languages, {len(english)} animated diagrams, {len(WIDGETS)} interactive pictures, {len(walks)} code walks → {OUT}")
     return 1 if problems else 0
 
 

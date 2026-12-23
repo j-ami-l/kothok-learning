@@ -103,6 +103,12 @@ That is about 50 times slower, on the same machine. With a network between them 
 - The migrations: [alembic/versions](../../kothok/backend/alembic/versions)
 - SQL written by hand where speed counts: [retrieval.sql](../../kothok/backend/app/modules/answer_engine/retrieval.sql)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g06 -->
+
 ## Practice: lab `database`
 
 It uses SQLite, a small database that is part of Python.

@@ -68,6 +68,12 @@ Kothok filters in the code **and** in the database. In addition, CI has a test t
 
 [rls.py](../../../kothok/backend/app/core/rls.py) writes these statements for each new table · [db.py](../../../kothok/backend/app/core/db.py) has `tenant_session` · [test_rls_isolation.py](../../../kothok/backend/tests/test_rls_isolation.py) · [ADR-0007](../../../kothok/docs/03-decisions/adr/0007-tenant-isolation-rls.md)
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-13 -->
+
 ## Practice
 
 In mini-kothok, add a source in `red-shop` first. Then open the database as the **weak** role:

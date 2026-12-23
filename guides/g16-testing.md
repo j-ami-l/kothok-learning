@@ -100,6 +100,12 @@ Searching by role has a gift: if the test finds the button, a screen reader find
 
 **14. Break it on purpose.** Remove the role check from a route and run the tests. Do they become red? If not, a test is missing. This is called *mutation testing*, and you can do it by hand in one minute.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g16 -->
+
 ## Practice
 
 - 🟢 Run the tests of the FastAPI experiment, while it is running:

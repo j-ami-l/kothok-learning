@@ -93,6 +93,12 @@ select(Source).options(selectinload(Source.pages))   # two queries, not 101
 
 **12. প্রতি event loop-এ একটা engine।** Async engine যে loop-এ প্রথম ব্যবহার হয়, সেটারই থাকে। তাই Kothok-এর test প্রতিটার পরে `dispose()` আর `cache_clear()` ডাকে ([conftest.py](../../../kothok/backend/tests/conftest.py))।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-g07 -->
+
 ## অনুশীলন
 
 - 🟢 [db.py](../../../kothok/backend/app/core/db.py) ওপর থেকে নিচে পড়ুন। Engine, session factory, আর `true` শব্দটা খুঁজুন।

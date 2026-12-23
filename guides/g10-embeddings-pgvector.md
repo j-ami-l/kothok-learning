@@ -86,6 +86,12 @@ No error, no warning, only a worse answer. Kothok's [retrieval.py](../../kothok/
 
 **12. Give each chunk its context.** "It costs 60 taka." What does? Kothok keeps the heading (`heading_path`) next to the chunk. If the heading is part of the embedded text, the vector knows the topic.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g10 -->
+
 ## Practice
 
 - 🟢 Lab `search`, first task: write `similarity` yourself.

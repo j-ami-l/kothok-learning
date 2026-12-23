@@ -103,6 +103,12 @@ EXPLAIN ANALYZE SELECT * FROM source WHERE shop = 7;
 - Migration-গুলো: [alembic/versions](../../../kothok/backend/alembic/versions)
 - গতি যেখানে জরুরি, সেখানে হাতে লেখা SQL: [retrieval.sql](../../../kothok/backend/app/modules/answer_engine/retrieval.sql)
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-g06 -->
+
 ## অনুশীলন: lab `database`
 
 এতে SQLite ব্যবহার হয়, Python-এর সাথেই থাকা ছোট একটা database।

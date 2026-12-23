@@ -78,6 +78,12 @@ const t = useTranslations("sources");
 
 **13. `output: "standalone"`.** তখন build-এ থাকে শুধু চালাতে যা লাগে। পুরো `node_modules` ছাড়া Docker image ছোট হয় ([next.config.ts](../../../kothok/frontend/next.config.ts))।
 
+## কোড ধরে হাঁটুন
+
+লাইনগুলো কীভাবে জোড়া লাগে দেখুন। **চালান** চাপুন, বা ধাপে ধাপে যান। কোনো বাক্সে চাপ দিলে সেই ফাইলের এখানে ব্যবহার করা সব কোড দেখা যাবে।
+
+<!-- viz:w-g15 -->
+
 ## অনুশীলন
 
 - 🟢 কোন ফাইল `/en/settings/members` আঁকে? কিছু চালু না করেই খুঁজুন।

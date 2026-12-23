@@ -110,6 +110,12 @@ app.include_router(sources_router, prefix="/api/v1")
 - A full router: [sources/router.py](../../kothok/backend/app/modules/sources/router.py). Every function is short: read the input, call the service, return.
 - In production `/docs` is switched off with `docs_url=None`. No need to hand visitors a map.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g02 -->
+
 ## Practice
 
 - 🟢 In `/docs` of the experiment, call `GET /api/v1/sources` without a token, then with `red-owner`.

@@ -74,6 +74,12 @@ A JWT is a signed ticket that the server does not store. It is quick, but you ca
 
 mini-kothok uses a **signed cookie** instead ([security.py](../../mini-kothok/app/security.py)): `workspace.signature`. Change one letter and the signature is wrong.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-14 -->
+
 ## Practice: lab `auth`
 
 - 🟢 `token_to_store` · 🟡 `read_signed` · 🔴 `allow` (session, CSRF and role together)

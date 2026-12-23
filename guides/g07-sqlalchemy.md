@@ -93,6 +93,12 @@ select(Source).options(selectinload(Source.pages))   # two queries, not 101
 
 **12. An engine per event loop.** An async engine belongs to the loop in which it was used first. That is why Kothok's tests call `dispose()` and `cache_clear()` after each test ([conftest.py](../../kothok/backend/tests/conftest.py)).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g07 -->
+
 ## Practice
 
 - 🟢 Read [db.py](../../kothok/backend/app/core/db.py) from top to bottom. Find the engine, the session factory, and the word `true`.

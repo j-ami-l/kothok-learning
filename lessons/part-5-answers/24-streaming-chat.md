@@ -56,6 +56,12 @@ async def words(text):
         yield word          # give one, pause, continue later
 ```
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-24 -->
+
 ## Practice: mini step 4
 
 - 🟢 Open <http://localhost:8100>, press F12 → Network → WS, and ask a question. Read the messages one by one.

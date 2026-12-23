@@ -78,6 +78,12 @@ A test compares both files, so no text can be missing in one language. The middl
 
 **13. `output: "standalone"`.** The build then contains only the files that are needed to run. The Docker image becomes smaller, without the full `node_modules` ([next.config.ts](../../kothok/frontend/next.config.ts)).
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g15 -->
+
 ## Practice
 
 - 🟢 Which file draws `/en/settings/members`? Find it without starting anything.

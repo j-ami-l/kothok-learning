@@ -86,6 +86,12 @@ Only the newest question may change the list. `useRef` is a memory that does **n
 
 **13. When is a library worth it?** Loading, error, retry, old answers: you write this on every page. *TanStack Query* does it for you. It is in Kothok's plan, and not yet installed. For three pages your own code is fine; for thirty it is not.
 
+## Follow the code
+
+Watch the lines connect. Press **Play**, or go step by step. Click a box to see all of that file's code used here.
+
+<!-- viz:w-g14 -->
+
 ## Practice
 
 - 🟢 Open [SourcesManager.tsx](../../kothok/frontend/src/components/SourcesManager.tsx). Find every `useState` and say in one sentence what each remembers.
